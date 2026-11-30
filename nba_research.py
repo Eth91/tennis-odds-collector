@@ -346,7 +346,7 @@ def game_logs(mcon, pids, seasons, trk=None):
     return out
 
 
-# ── an unusually big last game (the Big Games tab): points, rebounds or assists far over his usual. A research list,
+# ── an unusually big last game (the Big Games view): points, rebounds or assists far over his usual. A research list,
 # never a pick: on 2023-25 tip lines the next game's over ran at the no-vig price (audit/big_game/PLAN.md: 48.6%
 # against 49.2% over 4,286 games). The rule is the audit's, with its amendment 1: against his last 40 games before it
 # (this season and last, 10+ of them), 2+ SD over their average and at least this far over it; or double his closing
@@ -1436,7 +1436,7 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
     boxes = team_boxes(mcon, sorted({t for g in games for t in (g["home"], g["away"])}), both)
     inj_report = injury_report(mcon, official, teams_listed, report_meta, games, idx, both, boxes=boxes)
     corr = correlations(props, logs)
-    # players whose last game was unusually big (the Big Games tab); on any failure the tab is empty and the page builds
+    # players whose last game was unusually big (the Big Games view); on any failure it is empty and the page builds
     try:
         vs = Path(vs_close) if vs_close else VS_CLOSE if lines is None else Path(lines).with_name("vs_close.json")
         big = big_games(mcon, games, cand, live, idx, official, both, trk, json.loads(vs.read_text()) if vs.exists() else {})

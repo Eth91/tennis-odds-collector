@@ -222,10 +222,15 @@ console.log(JSON.stringify([C.bigRungs([9.5, 4.5, 6.5, 5.5, 12.5, 3.5], 4.5, 11,
 
 def test_page_big_games():
     html = UI.page()
-    assert 'let MKT_TABS = ["live", "trends", "movers", "big",' in html and 'big: "Big Games"' in html
-    assert html.count('"movers", "big"') == 2                    # NBA's tabs only, and the tabs across every stat
+    # in the bottom bar, where the Flags list was (a saved Flags view opens it), and not one of Props' top tabs; the NFL
+    # and the NHL have no such view, so a saved one falls back to Props there
+    assert 'let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html
+    assert html.count('["big", "Big Games"]') == 1 and 'big: "Big Games"' not in html and '"movers", "big"' not in html
+    assert html.index('if (ST.view === "flags") ST.view = "big";') < html.index('if (!VIEWS.some(v => v[0] === ST.view)) ST.view = "props";')
+    assert "  big: '<svg " in html and "ICON.flags" not in html and "  flags: '<svg " not in html
     # its own view, before the "No props yet" states: the list is there before the books post a line
-    assert html.index('if (ST.market === "big") { bigRender(lst); return; }') < html.index("const onDate = D.props.filter(p => (gameOf(p.gid) || {}).date === ST.date), list = listProps();")
+    assert html.index('if (ST.view === "big") { bigRender(lst); return; }') < html.index("const onDate = D.props.filter(p => (gameOf(p.gid) || {}).date === ST.date), list = listProps();")
+    assert 'ST.view === "big" || ALL_TABS.indexOf(ST.market) >= 0 ? "Apply"' in html      # it lists no props to count
     # the server's order (most unusual first) is never changed on the page
     view = html[html.index("function bigRender("): html.index("// audit/big_game/PLAN.md (amendment 1)")]
     assert ".sort(" not in view and ".reverse(" not in view
