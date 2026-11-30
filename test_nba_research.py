@@ -259,17 +259,6 @@ def test_under_flags_reader():
     assert [(f["pid"], f["proj"], f["mins"]) for f in RS.under_flags(rc, [GD])] == [(1, 18.0, None), (4, 18.0, 30.1), (5, 18.0, 30.1)]
 
 
-@pytest.mark.skipif(NODE is None, reason="node not installed")
-def test_flag_grade():
-    d = pathlib.Path(tempfile.mkdtemp())
-    (d / "core.js").write_text(UI.JS_CORE)
-    (d / "t.js").write_text("""const C = require('./core.js');
-console.log(JSON.stringify([['over', 5.5, 6], ['over', 5.5, 5], ['under', 5.5, 5], ['under', 5.5, 6], ['over', 6, 6], ['under', 6, 6],
-  ['over', 5.5, null]].map(a => C.flagGrade(a[0], a[1], a[2]))));""")
-    out = json.loads(subprocess.run([NODE, str(d / "t.js")], capture_output=True, text=True, check=True, cwd=d).stdout)
-    assert out == ["hit", "miss", "hit", "miss", "push", "push", None]
-
-
 def test_slate_holds_until_6am_et():
     # 1:30 AM ET (11:30 PM MT): still Monday's slate, the late game and its props on it; 6:30 AM ET: Tuesday's
     late = built(NOW + dt.timedelta(hours=6))
@@ -560,12 +549,11 @@ def test_page_controls_work_on_iphone():
     # role changes (docs/player/roles.json), the Live tab (props under way from their closing boards: only there), game script
     assert 'fetch("player/roles.json")' in html and "function rolesView(" in html and 'data-iv="ro"' in html
     assert 'const ALL_TABS = ["live", "trends", "movers"];' in html and "list = list.filter(p => !p.closed);" in html
-    # the flags (D.flags: the under plays that ping) are the bottom bar's Flags view, in place of Markets (a saved
-    # Markets view opens Props), SHADOW · NOT A BET, each graded at its own line once final; a chip on the prop's row
-    # and a line on its page; a tap opens the prop or the player. The props section has no Flags tab. WOWY (nba_onoff's
-    # on/off splits) sits between Flags and Injuries, the bar four wide
-    assert 'let VIEWS = [["props", "Props"], ["flags", "Flags"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html and "mrow" not in html
-    assert 'if (["props", "flags", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";' in html and '"markets"' not in html
+    # the flags (D.flags: the under plays that ping) are a chip on the prop's row and a line on its page, SHADOW · NOT A
+    # BET; their list gave its place in the bottom bar to Big Games (a saved Flags view opens it, a saved Markets view
+    # opens Props). WOWY (nba_onoff's on/off splits) sits between Big Games and Injuries, the bar four wide
+    assert 'let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html and "mrow" not in html
+    assert 'if (["props", "big", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";' in html and '"markets"' not in html
     assert '.tbc[data-n="4"]{width:272px}' in html and 'fetch(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`' in html
     # the With / Without sheet's shortcut: each teammate's On/off link opens WOWY on his team with that teammate off the
     # court and the prop's stat, the prop's player marked; only where the sport has the WOWY view
@@ -577,12 +565,10 @@ def test_page_controls_work_on_iphone():
     assert '(!hk || gk(p) === (ws === "saves"))' in html and '(hk ? " TOI" : " mpg")' in html
     assert 'SPORT === "nhl" && r.pos === "G" ? `Started ${r.starts[0]} of the last ${r.starts[3]}, ${r.starts[1]} of ${r.starts[2]} before`' in html
     assert '${r.p === WOWY_ME ? " wme" : ""}' in html and 'setTimeout(() => { ST.view = "wowy"; save(); render(); window.scrollTo(0, 0); }, 480);' in html
-    assert '  if (ST.view === "flags") { lst.innerHTML = flagsView(); return; }' in html and 'flags: "Flags"' not in html
+    assert '  if (ST.view === "flags") ST.view = "big";' in html and "flagsView" not in html and 'flags: "Flags"' not in html
     assert 'if (ml) ml.style.display = ST.view === "props" ? "" : "none";' in html and 'if (ST.view === "props" && q.length >= 2)' in html
     assert "${flagChips(p)}</div>" in html and "const flagChips = p => flagsOf(p.id).length ?" in html
-    assert "f.date === ST.date && (ST.gid === \"all\" || f.gid === ST.gid)" in html
-    assert 'g.state === "final" ? flagGrade(f.side, f.line, p.live.value) : null' in html
-    assert '${p ? `data-id="${esc(id)}"` : `data-vp="${f.pid}"`}' in html and html.count("SHADOW · NOT A BET") == 3
+    assert html.count("SHADOW · NOT A BET") == 2 and '<h3>Flags</h3><div class="box0"><span class="tg tf" style="margin:0 0 4px">SHADOW · NOT A BET</span>' in html
     assert "function liveRow(p)" in html and 'st = liveStatus(x.v, x.line, over, live)' in html
     assert 'if (f.blow === "b" && !(Math.abs(l.margin) >= 15)) return false;' in html and 'tchip("blow", "b", "Blowouts")' in html
     assert "function gameScript(p, g, logs, line, side)" in html and '<span class="gsp">' in html
@@ -656,7 +642,7 @@ def test_page_never_hides_the_projection_record():
     # the user's rule: never conceal that the model lost to FanDuel's close or that the blend added nothing; not-a-bet stays
     assert "MODEL ESTIMATE · NOT A BET" in html and 'vs FanDuel close</span><b class="dn">Lost</b>' in html and 'Blend with the price</span><b>Added nothing</b>' in html
     assert "TUNING · IN-SAMPLE" in html and "(p.label ?" in html and "Pre-registered verdicts" in html
-    assert html.count('NOT A BET</span></h2>') == 4 and "NONE · RESEARCH ONLY" in html
+    assert html.count('NOT A BET</span></h2>') == 5 and "NONE · RESEARCH ONLY" in html
     # the verdict rows split the pre-registered sentences into claim / YES-NO / reason
     rx = r'/^(.*):\s*(YES|NO)\b\s*(.*?)\.?$/'
     assert rx in html

@@ -426,9 +426,10 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .pr.ror{height:82px;contain-intrinsic-size:auto 82px;width:100%;text-align:left}
 /* the Flags view: a row per under play */
 .tfl{background:rgba(255,255,255,.1);color:var(--l1)}
-.pr.flr{height:80px;contain-intrinsic-size:auto 80px;width:100%;text-align:left} .flr .who{right:92px} .flr .lin{font-size:13.6px;color:#b0b0b0}
-.frs{position:absolute;right:15.3px;top:12px;max-width:80px;text-align:right;font-size:12px;line-height:1.3} .frs i{font-style:normal;color:#8e8e8e}
-.frs b{font-size:12.5px} .frs .up{color:var(--grn)} .frs .dn{color:var(--red)}
+.tbg{background:rgba(10,132,255,.2);color:#74b9ff}
+.pr.bgr{height:132px;contain-intrinsic-size:auto 132px;text-align:left} .bgr .lin b{font-weight:600}
+.bgr .oc.o{left:auto;right:74px} .bgr .oc.e{left:auto;right:8px} .bgr .who{right:142px} .bgr .oc .mv{margin-left:3px} .bgr .oc .mv.up{color:var(--grn)} .bgr .oc .mv.dn{color:var(--red)}
+.bgf{position:absolute;left:69.5px;right:15.3px;top:53px;margin:0;line-height:17px} .bgr .bx6{top:79px}
 .ror .who{right:86px} .ror .lin{font-size:13.6px;color:#b0b0b0} .ror .lin b{color:#fff;font-weight:600} .ror small{font-size:11.5px;color:#7c7c7c}
 .ros{margin-top:2px;font-size:12.5px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ros span{color:var(--org)}
 .rod{position:absolute;right:15.3px;top:18px;font-size:19px;font-weight:800;text-align:right} .rod.up{color:var(--grn)} .rod.dn{color:var(--red)}
@@ -796,6 +797,16 @@ function windowed(logs, win, season, opp) {
   if (win === "last") return logs.filter(function (l) { return seasonOf(l.date) !== season; });
   return logs.slice();
 }
+// the lines a big last game's ladder shows: from the main line (else the lowest) up to the last one he cleared that game
+// (x), three at least and n at most (the first and the last kept, the rest spread between them)
+function bigRungs(lines, main, x, n) {
+  var ls = lines.filter(function (l) { return main === null || l >= main; }).sort(function (a, b) { return a - b; });
+  var top = ls.filter(function (l) { return l < x; }), out = [];
+  if (top.length < 3) top = ls.slice(0, 3);
+  if (top.length <= n) return top;
+  for (var i = 0; i < n; i++) out.push(top[Math.round(i * (top.length - 1) / (n - 1))]);
+  return out;
+}
 // a quarter's view of his game logs (docs/quarters/{pid}.json, nba_quarters; q = 1-4): each game the file has, with its
 // minutes and box score swapped for that quarter's; the stats no quarter has (usage, the tracking stats) blank. A game the
 // file lacks (its play-by-play off the box score, or not in yet) is left out
@@ -1049,12 +1060,6 @@ function liveStage(state, v, line, over) {
   if (state === "final") return 2;
   return v > line ? 1 : 0;                         // an over past its line; an under past it (bust)
 }
-// a flag graded at its own line, once the game is final: "hit", "miss" or "push"
-function flagGrade(side, line, v) {
-  if (v === null || v === undefined || line === null || line === undefined) return null;
-  if (v === line) return "push";
-  return (side === "under" ? v < line : v > line) ? "hit" : "miss";
-}
 // WOWY (nba_onoff, docs/onoff/{team}.json): a team's lineups [[five], seconds, team pts, opp pts, [[stat x n] x5]]
 // summed for each player with the chosen teammate `y` on the court and off it: players {pid: {on: [seconds, [stat x n]],
 // off: [...]}} (y's own time all "on") and the team's {on: [seconds, pts, opp pts], off: [...]}
@@ -1093,8 +1098,8 @@ function courtRead(zs, side, min, zmin) {
     : b.d !== null && s * b.d <= -min && s * b.z <= -zmin ? "warn" : "none";
   return {his: his, star: star, busiest: busiest, softest: softest, verdict: verdict};
 }
-if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, flagGrade: flagGrade, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
-  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
+if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
+  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, bigRungs: bigRungs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
   american: american, decimalOf: decimalOf, bestOver: bestOver, bestPrice: bestPrice, propRates: propRates, cupRate: cupRate,
   noVig: noVig, fairAt: fairAt, valueAt: valueAt, zscore: zscore, pmfGe: pmfGe, projProbs: projProbs, blendP: blendP,
   filterProps: filterProps, sortProps: sortProps, liveStage: liveStage, liveStatus: liveStatus, slateDay: slateDay, comboStats: comboStats};
@@ -1171,7 +1176,8 @@ function readHash() {
   if (![...h.keys()].length) { try { const pf = JSON.parse(localStorage.getItem("pickz_pref") || "{}") || {}; PREF.forEach(k => { if (typeof pf[k] === "string") ST[k] = pf[k]; }); } catch (e) {} }
   Object.keys(ST).forEach(k => { if (h.has(k)) ST[k] = h.get(k); });
   if (ST.view === "watch") Object.assign(ST, {view: "props", watch: "1"});    // the old Watchlist tab, now a filter
-  if (["props", "flags", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";
+  if (ST.view === "flags") ST.view = "big";                                   // the old Flags view: Big Games has its place
+  if (["props", "big", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";
   if (ST.sp !== "nfl" && ST.sp !== "nhl") ST.sp = "";
   useSport(ST.sp || "nba");
   if (!VIEWS.some(v => v[0] === ST.view)) ST.view = "props";
@@ -1186,8 +1192,11 @@ const save = () => {
 };
 function injTag(p) {
   const g = gameOf(p.gid), inj = D.injuries[g.date + "|" + p.pid];
-  if (!inj || !inj.official || inj.official.status === "Available") return "";
-  const s = inj.official.status, c = s === "Out" || s === "Doubtful" ? "to" : s === "Questionable" || s === "Day-To-Day" ? "tq" : "tp";
+  return inj && inj.official ? stTag(inj.official.status) : "";
+}
+function stTag(s) {
+  if (!s || s === "Available") return "";
+  const c = s === "Out" || s === "Doubtful" ? "to" : s === "Questionable" || s === "Day-To-Day" ? "tq" : "tp";
   return `<span class="tg ${c}">${esc(s === "Questionable" ? "Q" : s === "Doubtful" ? "DOUBT" : s === "Day-To-Day" ? "DTD" : s.toUpperCase())}</span>`;
 }
 function when(g) {
@@ -1202,7 +1211,7 @@ let MKT_TABS = ["live", "trends", "movers", "points", "assists", "rebounds", "th
 const ALL_TABS = ["live", "trends", "movers"];  // tabs that span every market
 // Trends (nba_research_score.trend_side): the L10 and L20 hit rates both 1+ SD from what the price implies, the same
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
-let VIEWS = [["props", "Props"], ["flags", "Flags"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
+let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
 const unit = m => (D.markets || {})[m] || m;
 // long names shorten to an initial, as on the reference ("M. Diabaté")
 const nameOf = n => n.length > 13 && n.indexOf(" ") > 0 ? n[0] + ". " + n.slice(n.indexOf(" ") + 1) : n;
@@ -1311,8 +1320,8 @@ function listProps() {
   return sortProps(list, sortKey(ST.sort), ST.dir, logsOf, ST.side, D.season, ST.book, D.cup);
 }
 // ── flags: the under plays that ping (D.flags, nba_research.under_flags from nba_role.sqlite): an under at −150 or
-// better, not threes, our projection 30–50% below the line. SHADOW, never a bet. In the Flags view (the bottom bar),
-// a chip on the prop's row and a line on its page ──
+// better, not threes, our projection 30–50% below the line. SHADOW, never a bet. A chip on the prop's row and a line on
+// its page ──
 let FLAGS_D = null, FLAGS_BY = new Map(), PROP_BY = new Map();
 function flagsOf(id) {                                  // a prop's flags (and the props by id), rebuilt with each payload
   if (FLAGS_D !== D) {
@@ -1324,24 +1333,63 @@ function flagsOf(id) {                                  // a prop's flags (and t
 const flagChips = p => flagsOf(p.id).length ? '<span class="tg tfl">🔵 UNDER</span>' : "";
 const flagWhen = s => s ? iso(s).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"}) : "";
 const flagInfo = f => [`proj ${(+f.proj).toFixed(1)}`, `${Math.round((1 - f.proj / f.line) * 100)}% below`].concat(f.mins !== null && f.mins !== undefined ? [`min ${(+f.mins).toFixed(1)}`] : []).join(" · ");
-function flagRow(f) {                                   // a tap opens the prop, or his player page when no prop is up
-  const id = f.gid + "|" + f.pid + "|" + f.market, p = PROP_BY.get(id), g = gameOf(f.gid);
-  let res = `<i>${esc(flagWhen(f.at))}</i>`;
-  if (p && p.live && g && g.state !== "pregame") {
-    const r = g.state === "final" ? flagGrade(f.side, f.line, p.live.value) : null;
-    res = r ? `<b class="${r === "hit" ? "up" : r === "miss" ? "dn" : ""}">${r.toUpperCase()} ${p.live.value}</b>` : `<b>LIVE ${p.live.value}</b>`;
-  }
-  return `<button class="pr flr" ${p ? `data-id="${esc(id)}"` : `data-vp="${f.pid}"`}><span class="av">${head(f.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(f.player || ""))}<span class="cd">${esc(f.team || "")}</span></div>
-    <div class="lin num">Under ${f.line} ${esc(unit(f.market))} · ${f.price ? american(f.price) : "–"}</div>
-    <div class="ros">${esc(flagInfo(f))}</div></div><div class="frs">${res}</div></button>`;
+// ── Big Games (the bottom bar; D.big, nba_research.big_games): everyone on the slate whose last game was unusually big in points,
+// rebounds or assists, line or no line yet: that game against his average, his line for it against tonight's, the
+// minutes and the volume behind it, and tonight's over prices up to what he did. A research list, never a bet (bigSheet
+// has what the next game did on two seasons of lines). Its prop's rows in the Props view carry a chip ──
+const BIG_VU = {points: "FGA", rebounds: "reb chances", assists: "pot. ast"};
+let BIG_D = null, BIG_BY = new Map();
+function bigOf(id) {
+  if (BIG_D !== D) { BIG_D = D; BIG_BY = new Map((D.big || []).map(e => [e.gid + "|" + e.pid + "|" + e.market, e])); }
+  return BIG_BY.get(id) || null;
 }
-function flagsView() {                                  // the day's (and game's) plays, as logged
+const bigInj = e => {                                   // D.injuries has the players with props; the report has them all
+  const t = injTag({gid: e.gid, pid: e.pid}), r = t ? null : (((D.inj_report || {})[e.date + "|" + e.team] || {}).players || []).find(x => x.pid === e.pid);
+  return t || (r ? stTag(r.status) : "");
+};
+const bigChip = p => { const e = bigOf(p.id); return e ? `<span class="tg tbg">${e.x} LAST</span>` : ""; };
+function bigRow(e, p) {
+  const main = p ? p.main : null, was = e.was ? e.was[0] : null, mv = main !== null && was !== null ? main - was : 0;
+  const facts = [e.back ? `<span>${ord(e.back[0])} game back</span>` : "", e.start ? "<span>New starter</span>" : "",
+    `${r1(e.min)} min (${r1(e.min_avg)})`, e.vol ? `${r1(e.vol[0])} ${BIG_VU[e.market]} (${r1(e.vol[1])})` : ""].filter(Boolean).join(" · ");
+  const rungs = p ? bigRungs(allLines(p).filter(l => bestPrice(p, l, ST.book, "over")), main, e.x, 6) : [];
+  const boxes = p ? rungs.map(l => `<div><i>${Math.floor(l) + 1}+</i><b>${american(bestPrice(p, l, ST.book, "over").odds)}</b></div>`).join("")
+    : e.l5.map((v, i) => `<div><i>${i === e.l5.length - 1 ? "LAST" : "&nbsp;"}</i><b>${v}</b></div>`).join("");
+  return `<button class="pr bgr" data-id="${p ? esc(p.id) : `v|${e.pid}|${e.market}`}"><span class="av">${head(e.pid)}</span>
+    <div class="who"><div class="nm">${esc(nameOf(e.name))}<span class="cd">${esc(e.team)}</span>${bigInj(e)}</div>
+    <div class="lin num"><b>${e.x} ${esc(unit(e.market))}</b> · avg ${e.avg.toFixed(1)}</div></div>
+    <div class="oc o"><i>WAS</i><b class="num">${was === null ? "–" : was}</b></div>
+    <div class="oc e"><i>NOW${mv ? `<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}</i><b class="num">${main === null ? "–" : main}</b></div>
+    <div class="ros bgf">${facts}</div>
+    <div class="bx6 num" aria-label="${p ? "Over prices" : "His last five"}">${boxes}</div></button>`;
+}
+function bigRender(lst) {                               // the ones with a line up first, then the ones still to come
   flagsOf("");
-  const fs = (D.flags || []).filter(f => f.date === ST.date && (ST.gid === "all" || f.gid === ST.gid));
-  return `<div class="lhd"><span><span class="tg tf" style="margin:0 6px 0 0">SHADOW · NOT A BET</span>unders 30–50% below our projection · −150 or better · no threes · not 6–42% over L5</span></div>` +
-    (fs.length ? `<div class="lhd"><span>${fs.length} ${fs.length === 1 ? "play" : "plays"}</span></div>` + fs.map(flagRow).join("")
-      : '<div class="empty"><b>No flags yet</b><div>Checked 30 minutes before each tip</div></div>');
+  const q = ST.q.trim().toLowerCase(), f = ST.watch ? favs() : null;
+  const es = (D.big || []).filter(e => e.date === ST.date && (gameOf(e.gid) || {}).state === "pregame" && (ST.gid === "all" || e.gid === ST.gid) &&
+    (ST.team === "all" || e.team === ST.team) && (!f || f.indexOf(e.pid) >= 0) &&
+    (!q || e.name.toLowerCase().indexOf(q) >= 0 || e.team.toLowerCase() === q));
+  const prop = e => { const p = PROP_BY.get(e.gid + "|" + e.pid + "|" + e.market); return p && !p.closed && allLines(p).some(l => bestPrice(p, l, ST.book, "over")) ? p : null; };
+  const up = es.filter(prop), wait = es.filter(e => !prop(e));
+  lst.innerHTML = `<div class="lhd"><span>${es.length} big last game${es.length === 1 ? "" : "s"} · his line then → now</span><span class="lhr"><button class="lk" id="bgi" aria-haspopup="dialog">How they do ›</button></span></div>` +
+    (es.length ? up.map(e => bigRow(e, prop(e))).join("") + (wait.length ? `<div class="lhd"><span>No line yet · his last five</span></div>` + wait.map(e => bigRow(e, null)).join("") : "")
+      : '<div class="empty"><b>No big last games</b></div>');
+  $("#bgi", lst).onclick = bigSheet;
+}
+// audit/big_game/PLAN.md (amendment 1): the next game's over on 2023-25 tip lines [games, over, the books' fair chance,
+// the return of betting every over at the better of FanDuel's and DraftKings' prices]
+const BIG_REC = [["All big games", 4286, 48.6, 49.2, -5.9], ["Line barely moved", 2433, 51.4, 50.0, -2.2], ["Line jumped", 1426, 45.2, 47.8, -9.9]];
+function bigSheet() {
+  const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+  openSheet(`<h2 id="sht">Big last games <span class="tg tf">NOT A BET</span></h2>
+    <table class="gst"><thead><tr><th style="text-align:left">Next game</th><th>Games</th><th>Over</th><th>Fair</th><th>Return</th></tr></thead><tbody>
+    ${BIG_REC.map(([lab, n, o, fr, ret]) => `<tr><td>${lab}</td><td>${n.toLocaleString()}</td><td>${o.toFixed(1)}%</td><td>${fr.toFixed(1)}%</td><td class="dn">−${Math.abs(ret).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+    ${kv("Proven edge", "None")}${kv("Lines tested", "2023–25, just before tip")}${kv("Early lines, ladder prices", "Not tested")}
+    ${kv("Line jumped", "Up 2+ pts, or 1+ reb / ast")}${kv("Fair", "Price without the book's cut")}
+    <div class="sg"><span>What counts</span></div>
+    ${kv("Over his average", "8 pts / 5 reb / 4 ast, 2+ SD")}${kv("Or over his line", "Double it, and by as much")}
+    ${kv("In brackets", "His average, last 40 games")}${kv("Order", "Most unusual first")}
+    <div class="acts stk"><button class="btn pri" id="bg-ok">Done</button></div>`, s => { $("#bg-ok", s).onclick = closeSheet; });
 }
 function row(p) {
   const g = gameOf(p.gid), r = rates(p), c = p.ctx || {}, side = ST.side;
@@ -1355,7 +1403,7 @@ function row(p) {
   const live = p.live && g.state !== "pregame" ? `<span class="tg ${g.state === "live" ? "tl" : "tn"}">${g.state === "live" ? "LIVE" : "FINAL"} ${p.live.value}</span>` : "";
   const mv = moveOf(p);
   return `<button class="pr" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}${live}${p.flag ? '<span class="tg tf">ENGINE</span>' : ""}${flagChips(p)}</div>
+    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}${live}${p.flag ? '<span class="tg tf">ENGINE</span>' : ""}${bigChip(p)}${flagChips(p)}</div>
     <div class="lin num">${ST.market === "movers" && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : p.main + " " + esc(unit(p.market))) + (ST.market === "movers" ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
     <div class="oc o"><i>ODDS</i><b class="num">${best ? american(best.odds) : "–"}</b></div>
     <div class="oc e"><i>VALUE</i><b class="num ${ev === null ? "" : ev > 0 ? "up" : "mu"}">${ev === null ? "–" : (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%"}</b></div>
@@ -1501,7 +1549,7 @@ function renderRows(ivFrom) {
     $$("[data-iv]", lst).forEach(b => b.onclick = () => { if (ST.iv !== b.dataset.iv) { const from = ST.iv; ST.iv = b.dataset.iv; save(); renderList(from); } });
     return;
   }
-  if (ST.view === "flags") { lst.innerHTML = flagsView(); return; }
+  if (ST.view === "big") { bigRender(lst); return; }
   if (ST.view === "wowy") { if (!$("#wov", lst)) lst.innerHTML = '<div id="wov"><div class="vsk"><div class="sk"></div><div class="sk"></div></div></div>'; wowyView(); return; }
   const onDate = D.props.filter(p => (gameOf(p.gid) || {}).date === ST.date), list = listProps();
   let body = null;
@@ -1533,7 +1581,7 @@ function renderRows(ivFrom) {
   frag.appendChild(h);
   list.forEach(p => {
     if (ST.market === "live") { const t = document.createElement("template"); t.innerHTML = liveRow(p).trim(); frag.appendChild(t.content.firstChild); return; }
-    const k = p.id + "|" + ST.side + "|" + ST.book + (ST.market === "movers" ? "|mv" : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
+    const k = p.id + "|" + ST.side + "|" + ST.book + (bigOf(p.id) ? "|big" + bigOf(p.id).x : "") + (ST.market === "movers" ? "|mv" : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
     let e = ROWS.get(k);
     if (!e) { const t = document.createElement("template"); t.innerHTML = row(p).trim(); e = t.content.firstChild; ROWS.set(k, e); }
     frag.appendChild(e);
@@ -1930,7 +1978,7 @@ function filterSheet() {
     <label class="fl"><span>Odds to</span><input id="f-omax" type="number" inputmode="numeric" placeholder="+150" value="${esc(dr.omax)}"></label></div>
     <div class="acts stk"><button class="btn" id="f-reset">Reset</button><button class="btn pri" id="f-ok"></button></div>`, s => {
     const read = () => { dr.team = $("#f-team", s).value; dr.book = $("#f-book", s).value; ["lmin", "lmax", "omin", "omax"].forEach(k => dr[k] = $("#f-" + k, s).value); };
-    const upd = () => { read(); const f = favs(), n = sortProps(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
+    const upd = () => { read(); const f = favs(), n = sortProps(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ST.view === "big" || ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
     $$("[data-sd]", s).forEach(b => b.onclick = () => { dr.side = b.dataset.sd; press("[data-sd]", x => x === b, s); upd(); });
     $$("[data-wl]", s).forEach(b => b.onclick = () => { dr.watch = b.dataset.wl; press("[data-wl]", x => x === b, s); upd(); });
     $$("[data-sort]", s).forEach(b => b.onclick = () => {
@@ -2141,7 +2189,7 @@ const ICON = {
   menu: '<svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h18M5 8h12M8 13h6"/></svg>',
   search: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="7.5" cy="7.5" r="5.5"/><path d="m12 12 4.5 4.5"/></svg>',
   props: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 5.5H21M8.5 12H21M8.5 18.5H21"/><circle cx="3.6" cy="5.5" r=".6" fill="currentColor"/><circle cx="3.6" cy="12" r=".6" fill="currentColor"/><circle cx="3.6" cy="18.5" r=".6" fill="currentColor"/></svg>',
-  flags: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.6 4.5L17.5 13h-12"/></svg>',
+  big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="14.5" width="4" height="6" rx="1"/><rect x="10" y="11.5" width="4" height="9" rx="1"/><rect x="16.5" y="3.5" width="4" height="17" rx="1"/></svg>',
   people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.6-.3 4.3 1.3 4.8 4.3"/></svg>',
   wowy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8.8" cy="12" r="6.3"/><circle cx="15.2" cy="12" r="6.3"/></svg>',
   injuries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M10 6.5h4V10h3.5v4H14v3.5h-4V14H6.5v-4H10z"/></svg>',
