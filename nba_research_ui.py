@@ -1381,7 +1381,7 @@ function bigRow(e, p) {
     `${r1(e.min)} min (${r1(e.min_avg)})`, e.vol ? `${r1(e.vol[0])} ${BIG_VU[e.market]} (${r1(e.vol[1])})` : ""].filter(Boolean).join(" · ");
   const rungs = p ? bigRungs(allLines(p).filter(l => bestPrice(p, l, ST.book, "over")), main, e.x, 6) : [];
   const boxes = p ? rungs.map(l => `<div><i>${Math.floor(l) + 1}+</i><b>${american(bestPrice(p, l, ST.book, "over").odds)}</b></div>`).join("")
-    : e.l5.map((v, i) => `<div><i>${i === e.l5.length - 1 ? "LAST" : ""}</i><b>${v}</b></div>`).join("");
+    : e.l5.map((v, i) => `<div><i>${i === e.l5.length - 1 ? "LAST" : "&nbsp;"}</i><b>${v}</b></div>`).join("");
   return `<button class="pr bgr" data-id="${p ? esc(p.id) : `v|${e.pid}|${e.market}`}"><span class="av">${head(e.pid)}</span>
     <div class="who"><div class="nm">${esc(nameOf(e.name))}<span class="cd">${esc(e.team)}</span>${bigInj(e)}</div>
     <div class="lin num"><b>${e.x} ${esc(unit(e.market))}</b> · avg ${e.avg.toFixed(1)}</div></div>
@@ -1409,12 +1409,12 @@ const BIG_REC = [["All big games", 4286, 48.6, 49.2, -5.9], ["Line barely moved"
 function bigSheet() {
   const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   openSheet(`<h2 id="sht">Big last games <span class="tg tf">NOT A BET</span></h2>
-    <table class="gst"><thead><tr><th>Next game</th><th>Games</th><th>Over</th><th>Fair</th><th>Return</th></tr></thead><tbody>
+    <table class="gst"><thead><tr><th style="text-align:left">Next game</th><th>Games</th><th>Over</th><th>Fair</th><th>Return</th></tr></thead><tbody>
     ${BIG_REC.map(([lab, n, o, fr, ret]) => `<tr><td>${lab}</td><td>${n.toLocaleString()}</td><td>${o.toFixed(1)}%</td><td>${fr.toFixed(1)}%</td><td class="dn">−${Math.abs(ret).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
     ${kv("Proven edge", "None")}${kv("Lines tested", "2023–25, just before tip")}${kv("Early lines, ladder prices", "Not tested")}
     ${kv("Line jumped", "Up 2+ pts, or 1+ reb / ast")}${kv("Fair", "Price without the book's cut")}
     <div class="sg"><span>What counts</span></div>
-    ${kv("Over his average", "8+ pts, 5+ reb or 4+ ast, and 2+ SD")}${kv("Or over his line", "Double it, and by as much")}
+    ${kv("Over his average", "8 pts / 5 reb / 4 ast, 2+ SD")}${kv("Or over his line", "Double it, and by as much")}
     ${kv("In brackets", "His average, last 40 games")}${kv("Order", "Most unusual first")}
     <div class="acts stk"><button class="btn pri" id="bg-ok">Done</button></div>`, s => { $("#bg-ok", s).onclick = closeSheet; });
 }
