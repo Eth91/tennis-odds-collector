@@ -55,3 +55,13 @@ and what its caption says about the next game.
 
 **On the page:** ordered by how unusual the game was (z), with his line for the big game and tonight's side by side.
 Nothing is called a bet.
+
+## Amendment 1 (2026-11-30, after the result above, before its own run)
+- **Why:** Nurkic's 11 assists on 11/27 do qualify, but only just (2 SD bar 10.86: average 4.83, SD 3.02). The user
+  remembered the game as 10 assists, which would have missed, because he had a few 10+ games in a bigger role last
+  season. A 10 against a 3.5 line is exactly what the user wants to see.
+- **Change:** a game also counts when he at least doubled that game's line (closing main line) and beat it by the same
+  8 points / 5 rebounds / 4 assists.
+- **This was picked after seeing the first result.** The same test is rerun on the wider rule and both results are kept
+  (`--or-line`). The page's caption uses the wider rule's numbers, because that is what the page lists. The order
+  (by z) and the pass rule do not change.

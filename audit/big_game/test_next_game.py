@@ -2,7 +2,7 @@
 """audit/big_game/PLAN.md: after an unusually big game (points, rebounds or assists), how does his next game go against
 the line? 2023-24 and 2024-25 tip lines. Read-only; prints the tables and writes JSON.
 
-    python3 audit/big_game/test_next_game.py LOADER_DIR GAMELOGS ODDS OUT
+    python3 audit/big_game/test_next_game.py LOADER_DIR GAMELOGS ODDS OUT [--or-line]
       LOADER_DIR  a folder with nba_roles_l3.py (git show 86566ba0d9:nba_roles_l3.py), for its tip_lines
 """
 import datetime as dt
@@ -17,6 +17,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2]), sys.argv[1]]
 import nba_roles_l3 as L3                                                      # noqa: E402
 
 GAMELOGS, ODDS, OUT = sys.argv[2:5]
+OR_LINE = "--or-line" in sys.argv                                             # amendment 1
 SEASONS = ("2023-24", "2024-25")
 STAT = {"points": "pts", "rebounds": "reb", "assists": "ast"}
 MIN_DIFF = {"points": 8, "rebounds": 5, "assists": 4}
@@ -68,6 +69,8 @@ def rows(by, lines):
                 avg, sd = mean_sd([b[k] for b in base])
                 big = g[k] >= avg + Z * sd and g[k] - avg >= MIN_DIFF[m]
                 was = lines.get((g["date"], pid, m))
+                if OR_LINE and was and g[k] >= 2 * was[0] and g[k] - was[0] >= MIN_DIFF[m]:
+                    big = True
                 why = "Back" if back else "Minutes" if mn >= 6 else "Shots" if m == "points" and sh >= 5 else "Plain"
                 out.append({"pid": pid, "market": m, "season": g["season"], "date": nx["date"], "big": big, "x": g[k],
                             "avg": avg, "line": ln[0], "over": ln[1], "nv": ln[3], "y": nx[k], "why": why,
