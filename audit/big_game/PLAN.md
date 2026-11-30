@@ -32,3 +32,26 @@ and what its caption says about the next game.
   events in each. Otherwise the list is ordered by how unusual the game was (z).
 - With this many slices, one can pass by luck. Anything that passes is a lead, not an edge, and the page says so.
 - The caption states the all-slices result, good or bad.
+
+## Result (2026-11-30, result.20261130.json)
+3,537 big games with a next-game tip line, 2023-25. **Nothing passes: by tip, the books have priced the big game.**
+
+| slice | n | over | no-vig | gap (95%) | return |
+|---|---|---|---|---|---|
+| all | 3,537 | 48.3% | 49.1% | -0.8% (-2.5, +0.9) | -6.4% |
+| points | 1,573 | 49.5% | 49.4% | +0.1% (-2.5, +2.7) | -4.8% |
+| rebounds | 1,103 | 48.2% | 48.9% | -0.7% (-3.5, +2.3) | -6.0% |
+| assists | 861 | 46.3% | 49.1% | -2.7% (-6.1, +0.7) | -9.9% |
+| line moved little | 2,090 | 50.9% | 49.9% | +1.0% (-1.1, +3.2) | -2.9% |
+| line moved (1+ reb/ast, 2+ pts) | 1,020 | 44.7% | 47.8% | -3.1% (-6.2, +0.3) | -10.9% |
+
+- **Line lag:** it has the widest spread of any split, and it points the way the user describes. A line that barely moved
+  does better than one that already jumped. It is not proven: the gap by season is -0.4% / +2.4%, and every return is
+  negative.
+- **Ladder:** where the line moved little, the next game reached 1.5x the line 19.6% of the time, against 16.2% for the
+  control. 2x was 6.0% against 5.5%. The control matches the stat, season and line but not the player, and this data has
+  no alt prices, so it says nothing about profit.
+- **Not tested:** openers (the user's bet came hours before tip) and alt-line prices.
+
+**On the page:** ordered by how unusual the game was (z), with his line for the big game and tonight's side by side.
+Nothing is called a bet.
