@@ -65,3 +65,15 @@ Nothing is called a bet.
 - **This was picked after seeing the first result.** The same test is rerun on the wider rule and both results are kept
   (`--or-line`). The page's caption uses the wider rule's numbers, because that is what the page lists. The order
   (by z) and the pass rule do not change.
+
+## Amendment 1 result (result_amend1.20261130.json)
+4,286 big games. Same conclusion: **nothing passes.**
+
+| slice | n | over | no-vig | gap (95%) | return |
+|---|---|---|---|---|---|
+| all | 4,286 | 48.6% | 49.2% | -0.5% (-2.0, +0.9) | -5.9% |
+| line moved little | 2,433 | 51.4% | 50.0% | +1.4% (-0.6, +3.5) | -2.2% |
+| line moved (1+ reb/ast, 2+ pts) | 1,426 | 45.2% | 47.8% | -2.6% (-5.6, +0.4) | -9.9% |
+
+The line-lag split is still the widest with enough games, and it is still unproven. The first rule's run reproduces
+byte for byte.

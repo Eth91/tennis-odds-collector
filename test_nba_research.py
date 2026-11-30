@@ -559,7 +559,7 @@ def test_page_controls_work_on_iphone():
     assert '(ST.iv === "lu" ? (SPORT === "nfl" ? depthView() : SPORT === "nhl" ? nhlLinesView() : lineupsView()) : ST.iv === "ro" ?' in html and "function luTeam(t, e, key)" in html and 'isNew(pid) ? " · NEW" : ""' in html
     # role changes (docs/player/roles.json), the Live tab (props under way from their closing boards: only there), game script
     assert 'fetch("player/roles.json")' in html and "function rolesView(" in html and 'data-iv="ro"' in html
-    assert 'const ALL_TABS = ["live", "trends", "movers"];' in html and "list = list.filter(p => !p.closed);" in html
+    assert 'const ALL_TABS = ["live", "trends", "movers", "big"];' in html and "list = list.filter(p => !p.closed);" in html
     # the flags (D.flags: the under plays that ping) are the bottom bar's Flags view, in place of Markets (a saved
     # Markets view opens Props), SHADOW · NOT A BET, each graded at its own line once final; a chip on the prop's row
     # and a line on its page; a tap opens the prop or the player. The props section has no Flags tab. WOWY (nba_onoff's
@@ -656,7 +656,7 @@ def test_page_never_hides_the_projection_record():
     # the user's rule: never conceal that the model lost to FanDuel's close or that the blend added nothing; not-a-bet stays
     assert "MODEL ESTIMATE · NOT A BET" in html and 'vs FanDuel close</span><b class="dn">Lost</b>' in html and 'Blend with the price</span><b>Added nothing</b>' in html
     assert "TUNING · IN-SAMPLE" in html and "(p.label ?" in html and "Pre-registered verdicts" in html
-    assert html.count('NOT A BET</span></h2>') == 4 and "NONE · RESEARCH ONLY" in html
+    assert html.count('NOT A BET</span></h2>') == 5 and "NONE · RESEARCH ONLY" in html
     # the verdict rows split the pre-registered sentences into claim / YES-NO / reason
     rx = r'/^(.*):\s*(YES|NO)\b\s*(.*?)\.?$/'
     assert rx in html

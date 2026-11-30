@@ -429,6 +429,10 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .pr.flr{height:80px;contain-intrinsic-size:auto 80px;width:100%;text-align:left} .flr .who{right:92px} .flr .lin{font-size:13.6px;color:#b0b0b0}
 .frs{position:absolute;right:15.3px;top:12px;max-width:80px;text-align:right;font-size:12px;line-height:1.3} .frs i{font-style:normal;color:#8e8e8e}
 .frs b{font-size:12.5px} .frs .up{color:var(--grn)} .frs .dn{color:var(--red)}
+.tbg{background:rgba(10,132,255,.2);color:#74b9ff}
+.pr.bgr{height:132px;contain-intrinsic-size:auto 132px;text-align:left} .bgr .lin b{font-weight:600}
+.bgr .oc.o{left:auto;right:74px} .bgr .oc.e{left:auto;right:8px} .bgr .who{right:142px} .bgr .oc .mv{margin-left:3px} .bgr .oc .mv.up{color:var(--grn)} .bgr .oc .mv.dn{color:var(--red)}
+.bgf{position:absolute;left:69.5px;right:15.3px;top:53px;margin:0;line-height:17px} .bgr .bx6{top:79px}
 .ror .who{right:86px} .ror .lin{font-size:13.6px;color:#b0b0b0} .ror .lin b{color:#fff;font-weight:600} .ror small{font-size:11.5px;color:#7c7c7c}
 .ros{margin-top:2px;font-size:12.5px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ros span{color:var(--org)}
 .rod{position:absolute;right:15.3px;top:18px;font-size:19px;font-weight:800;text-align:right} .rod.up{color:var(--grn)} .rod.dn{color:var(--red)}
@@ -796,6 +800,16 @@ function windowed(logs, win, season, opp) {
   if (win === "last") return logs.filter(function (l) { return seasonOf(l.date) !== season; });
   return logs.slice();
 }
+// the lines a big last game's ladder shows: from the main line (else the lowest) up to the last one he cleared that game
+// (x), three at least and n at most (the first and the last kept, the rest spread between them)
+function bigRungs(lines, main, x, n) {
+  var ls = lines.filter(function (l) { return main === null || l >= main; }).sort(function (a, b) { return a - b; });
+  var top = ls.filter(function (l) { return l < x; }), out = [];
+  if (top.length < 3) top = ls.slice(0, 3);
+  if (top.length <= n) return top;
+  for (var i = 0; i < n; i++) out.push(top[Math.round(i * (top.length - 1) / (n - 1))]);
+  return out;
+}
 // a quarter's view of his game logs (docs/quarters/{pid}.json, nba_quarters; q = 1-4): each game the file has, with its
 // minutes and box score swapped for that quarter's; the stats no quarter has (usage, the tracking stats) blank. A game the
 // file lacks (its play-by-play off the box score, or not in yet) is left out
@@ -1094,7 +1108,7 @@ function courtRead(zs, side, min, zmin) {
   return {his: his, star: star, busiest: busiest, softest: softest, verdict: verdict};
 }
 if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, flagGrade: flagGrade, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
-  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
+  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, bigRungs: bigRungs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
   american: american, decimalOf: decimalOf, bestOver: bestOver, bestPrice: bestPrice, propRates: propRates, cupRate: cupRate,
   noVig: noVig, fairAt: fairAt, valueAt: valueAt, zscore: zscore, pmfGe: pmfGe, projProbs: projProbs, blendP: blendP,
   filterProps: filterProps, sortProps: sortProps, liveStage: liveStage, liveStatus: liveStatus, slateDay: slateDay, comboStats: comboStats};
@@ -1186,8 +1200,11 @@ const save = () => {
 };
 function injTag(p) {
   const g = gameOf(p.gid), inj = D.injuries[g.date + "|" + p.pid];
-  if (!inj || !inj.official || inj.official.status === "Available") return "";
-  const s = inj.official.status, c = s === "Out" || s === "Doubtful" ? "to" : s === "Questionable" || s === "Day-To-Day" ? "tq" : "tp";
+  return inj && inj.official ? stTag(inj.official.status) : "";
+}
+function stTag(s) {
+  if (!s || s === "Available") return "";
+  const c = s === "Out" || s === "Doubtful" ? "to" : s === "Questionable" || s === "Day-To-Day" ? "tq" : "tp";
   return `<span class="tg ${c}">${esc(s === "Questionable" ? "Q" : s === "Doubtful" ? "DOUBT" : s === "Day-To-Day" ? "DTD" : s.toUpperCase())}</span>`;
 }
 function when(g) {
@@ -1198,8 +1215,8 @@ function when(g) {
 }
 const vs = p => p.team ? (p.home ? "vs " : "@ ") + p.opp : "";
 // ── list ──
-let MKT_TABS = ["live", "trends", "movers", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast"];
-const ALL_TABS = ["live", "trends", "movers"];  // tabs that span every market
+let MKT_TABS = ["live", "trends", "movers", "big", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast"];
+const ALL_TABS = ["live", "trends", "movers", "big"];  // tabs that span every market
 // Trends (nba_research_score.trend_side): the L10 and L20 hit rates both 1+ SD from what the price implies, the same
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
 let VIEWS = [["props", "Props"], ["flags", "Flags"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
@@ -1343,6 +1360,64 @@ function flagsView() {                                  // the day's (and game's
     (fs.length ? `<div class="lhd"><span>${fs.length} ${fs.length === 1 ? "play" : "plays"}</span></div>` + fs.map(flagRow).join("")
       : '<div class="empty"><b>No flags yet</b><div>Checked 30 minutes before each tip</div></div>');
 }
+// ── big games (D.big, nba_research.big_games): everyone on the slate whose last game was unusually big in points,
+// rebounds or assists, line or no line yet: that game against his average, his line for it against tonight's, the
+// minutes and the volume behind it, and tonight's over prices up to what he did. A research list, never a bet (bigSheet
+// has what the next game did on two seasons of lines). Its prop's rows in the other tabs carry a chip ──
+const BIG_VU = {points: "FGA", rebounds: "reb chances", assists: "pot. ast"};
+let BIG_D = null, BIG_BY = new Map();
+function bigOf(id) {
+  if (BIG_D !== D) { BIG_D = D; BIG_BY = new Map((D.big || []).map(e => [e.gid + "|" + e.pid + "|" + e.market, e])); }
+  return BIG_BY.get(id) || null;
+}
+const bigInj = e => {                                   // D.injuries has the players with props; the report has them all
+  const t = injTag({gid: e.gid, pid: e.pid}), r = t ? null : (((D.inj_report || {})[e.date + "|" + e.team] || {}).players || []).find(x => x.pid === e.pid);
+  return t || (r ? stTag(r.status) : "");
+};
+const bigChip = p => { const e = bigOf(p.id); return e ? `<span class="tg tbg">${e.x} LAST</span>` : ""; };
+function bigRow(e, p) {
+  const main = p ? p.main : null, was = e.was ? e.was[0] : null, mv = main !== null && was !== null ? main - was : 0;
+  const facts = [e.back ? `<span>${ord(e.back[0])} game back</span>` : "", e.start ? "<span>New starter</span>" : "",
+    `${r1(e.min)} min (${r1(e.min_avg)})`, e.vol ? `${r1(e.vol[0])} ${BIG_VU[e.market]} (${r1(e.vol[1])})` : ""].filter(Boolean).join(" · ");
+  const rungs = p ? bigRungs(allLines(p).filter(l => bestPrice(p, l, ST.book, "over")), main, e.x, 6) : [];
+  const boxes = p ? rungs.map(l => `<div><i>${Math.floor(l) + 1}+</i><b>${american(bestPrice(p, l, ST.book, "over").odds)}</b></div>`).join("")
+    : e.l5.map((v, i) => `<div><i>${i === e.l5.length - 1 ? "LAST" : ""}</i><b>${v}</b></div>`).join("");
+  return `<button class="pr bgr" data-id="${p ? esc(p.id) : `v|${e.pid}|${e.market}`}"><span class="av">${head(e.pid)}</span>
+    <div class="who"><div class="nm">${esc(nameOf(e.name))}<span class="cd">${esc(e.team)}</span>${bigInj(e)}</div>
+    <div class="lin num"><b>${e.x} ${esc(unit(e.market))}</b> · avg ${e.avg.toFixed(1)}</div></div>
+    <div class="oc o"><i>WAS</i><b class="num">${was === null ? "–" : was}</b></div>
+    <div class="oc e"><i>NOW${mv ? `<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}</i><b class="num">${main === null ? "–" : main}</b></div>
+    <div class="ros bgf">${facts}</div>
+    <div class="bx6 num" aria-label="${p ? "Over prices" : "His last five"}">${boxes}</div></button>`;
+}
+function bigRender(lst) {                               // the ones with a line up first, then the ones still to come
+  flagsOf("");
+  const q = ST.q.trim().toLowerCase(), f = ST.watch ? favs() : null;
+  const es = (D.big || []).filter(e => e.date === ST.date && (gameOf(e.gid) || {}).state === "pregame" && (ST.gid === "all" || e.gid === ST.gid) &&
+    (ST.team === "all" || e.team === ST.team) && (!f || f.indexOf(e.pid) >= 0) &&
+    (!q || e.name.toLowerCase().indexOf(q) >= 0 || e.team.toLowerCase() === q));
+  const prop = e => { const p = PROP_BY.get(e.gid + "|" + e.pid + "|" + e.market); return p && !p.closed && allLines(p).some(l => bestPrice(p, l, ST.book, "over")) ? p : null; };
+  const up = es.filter(prop), wait = es.filter(e => !prop(e));
+  lst.innerHTML = `<div class="lhd"><span>${es.length} big last game${es.length === 1 ? "" : "s"} · his line then → now</span><span class="lhr"><button class="lk" id="bgi" aria-haspopup="dialog">How they do ›</button></span></div>` +
+    (es.length ? up.map(e => bigRow(e, prop(e))).join("") + (wait.length ? `<div class="lhd"><span>No line yet · his last five</span></div>` + wait.map(e => bigRow(e, null)).join("") : "")
+      : '<div class="empty"><b>No big last games</b></div>');
+  $("#bgi", lst).onclick = bigSheet;
+}
+// audit/big_game/PLAN.md (amendment 1): the next game's over on 2023-25 tip lines [games, over, the books' fair chance,
+// the return of betting every over at the better of FanDuel's and DraftKings' prices]
+const BIG_REC = [["All big games", 4286, 48.6, 49.2, -5.9], ["Line barely moved", 2433, 51.4, 50.0, -2.2], ["Line jumped", 1426, 45.2, 47.8, -9.9]];
+function bigSheet() {
+  const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+  openSheet(`<h2 id="sht">Big last games <span class="tg tf">NOT A BET</span></h2>
+    <table class="gst"><thead><tr><th>Next game</th><th>Games</th><th>Over</th><th>Fair</th><th>Return</th></tr></thead><tbody>
+    ${BIG_REC.map(([lab, n, o, fr, ret]) => `<tr><td>${lab}</td><td>${n.toLocaleString()}</td><td>${o.toFixed(1)}%</td><td>${fr.toFixed(1)}%</td><td class="dn">−${Math.abs(ret).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+    ${kv("Proven edge", "None")}${kv("Lines tested", "2023–25, just before tip")}${kv("Early lines, ladder prices", "Not tested")}
+    ${kv("Line jumped", "Up 2+ pts, or 1+ reb / ast")}${kv("Fair", "Price without the book's cut")}
+    <div class="sg"><span>What counts</span></div>
+    ${kv("Over his average", "8+ pts, 5+ reb or 4+ ast, and 2+ SD")}${kv("Or over his line", "Double it, and by as much")}
+    ${kv("In brackets", "His average, last 40 games")}${kv("Order", "Most unusual first")}
+    <div class="acts stk"><button class="btn pri" id="bg-ok">Done</button></div>`, s => { $("#bg-ok", s).onclick = closeSheet; });
+}
 function row(p) {
   const g = gameOf(p.gid), r = rates(p), c = p.ctx || {}, side = ST.side;
   const best = p.main === null ? null : bestPrice(p, p.main, ST.book, side), fs = fairSide(p, p.main, side), cs = chanceSide(p, p.main, side);
@@ -1355,7 +1430,7 @@ function row(p) {
   const live = p.live && g.state !== "pregame" ? `<span class="tg ${g.state === "live" ? "tl" : "tn"}">${g.state === "live" ? "LIVE" : "FINAL"} ${p.live.value}</span>` : "";
   const mv = moveOf(p);
   return `<button class="pr" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}${live}${p.flag ? '<span class="tg tf">ENGINE</span>' : ""}${flagChips(p)}</div>
+    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}${live}${p.flag ? '<span class="tg tf">ENGINE</span>' : ""}${bigChip(p)}${flagChips(p)}</div>
     <div class="lin num">${ST.market === "movers" && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : p.main + " " + esc(unit(p.market))) + (ST.market === "movers" ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
     <div class="oc o"><i>ODDS</i><b class="num">${best ? american(best.odds) : "–"}</b></div>
     <div class="oc e"><i>VALUE</i><b class="num ${ev === null ? "" : ev > 0 ? "up" : "mu"}">${ev === null ? "–" : (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%"}</b></div>
@@ -1503,6 +1578,7 @@ function renderRows(ivFrom) {
   }
   if (ST.view === "flags") { lst.innerHTML = flagsView(); return; }
   if (ST.view === "wowy") { if (!$("#wov", lst)) lst.innerHTML = '<div id="wov"><div class="vsk"><div class="sk"></div><div class="sk"></div></div></div>'; wowyView(); return; }
+  if (ST.market === "big") { bigRender(lst); return; }
   const onDate = D.props.filter(p => (gameOf(p.gid) || {}).date === ST.date), list = listProps();
   let body = null;
   if (!D.games.some(g => g.date === ST.date)) body = '<div class="empty"><b>No games</b></div>';
@@ -1533,7 +1609,7 @@ function renderRows(ivFrom) {
   frag.appendChild(h);
   list.forEach(p => {
     if (ST.market === "live") { const t = document.createElement("template"); t.innerHTML = liveRow(p).trim(); frag.appendChild(t.content.firstChild); return; }
-    const k = p.id + "|" + ST.side + "|" + ST.book + (ST.market === "movers" ? "|mv" : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
+    const k = p.id + "|" + ST.side + "|" + ST.book + (bigOf(p.id) ? "|big" + bigOf(p.id).x : "") + (ST.market === "movers" ? "|mv" : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
     let e = ROWS.get(k);
     if (!e) { const t = document.createElement("template"); t.innerHTML = row(p).trim(); e = t.content.firstChild; ROWS.set(k, e); }
     frag.appendChild(e);
@@ -2129,7 +2205,7 @@ let TEAMS = {ATL: ["Atlanta Hawks", "#C8102E"], BOS: ["Boston Celtics", "#007A33
 let POSN = {PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "Power Forward", C: "Center", G: "Guard",
   F: "Forward", "G-F": "Guard-Forward", "F-G": "Forward-Guard", "F-C": "Forward-Center", "C-F": "Center-Forward"};
 let TAB_ORDER = ["points", "assists", "rebounds", "threes", "pts_ast", "pts_reb", "reb_ast", "pra"];
-let TAB = {live: "Live", trends: "Trends", movers: "Movers", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A"};
+let TAB = {live: "Live", trends: "Trends", movers: "Movers", big: "Big Games", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A"};
 let GRPN = {G: "guards", F: "forwards", C: "centers"};
 const ICON = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
