@@ -440,6 +440,12 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .wtg{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
 .wyp{display:flex;gap:8px;overflow-x:auto;padding:10px 15.3px 2px;scrollbar-width:none} .wyp::-webkit-scrollbar{display:none}
 .wyp .lus{flex:0 0 68px} .wyp .lus[aria-pressed="true"]{border-color:#fff;background:#262626}
+.wyp .lus{position:relative} .wyb{position:absolute;z-index:2;top:4px;right:5px;padding:0 4px;border-radius:5px;background:var(--red);color:#fff;font-size:9px;font-weight:800;line-height:14px;text-decoration:none}
+.wyb.on{background:var(--grn);color:#000}
+.wym{display:flex;gap:10px;padding:10px 15.3px 0} .wyt{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.wyt b{min-width:0;flex:1;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wym .seg.mseg{width:96px}
+.wyl{gap:10px} .wyl span:first-child{flex:none} .wyl span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wyh{padding:10px 15.3px 0;font-size:12.5px;color:#9a9a9a} .wyh b{color:#fff;font-weight:600}
 .ror.wys{opacity:.6} .ror.wme{background:#262626;box-shadow:inset 3px 0 0 #fff;opacity:1}
 .mrn .wyk{display:block;margin-top:3px;font-size:12px;color:#fff;font-weight:600}
@@ -1077,6 +1083,33 @@ function wowySplit(lineups, y, n) {
   }
   return {players: players, team: team};
 }
+// the same sums for one or two teammates at once, each wanted on the court or off it: sel [[pid, on], ...]. A lineup is
+// "in" when every one of them is where he is wanted, else "out" (the rest of the team's time): {players: {pid: {in:
+// [seconds, [stat x n]], out: [...]}}, team: {in: [seconds, pts, opp pts], out: [...]}}
+function wowyCombo(lineups, sel, n) {
+  var zeros = function () { var z = []; for (var k = 0; k < n; k++) z.push(0); return z; };
+  var players = {}, team = {"in": [0, 0, 0], out: [0, 0, 0]};
+  for (var i = 0; i < lineups.length; i++) {
+    var L = lineups[i], side = "in";
+    for (var m = 0; m < sel.length; m++) if ((L[0].indexOf(sel[m][0]) >= 0) !== !!sel[m][1]) { side = "out"; break; }
+    team[side][0] += L[1]; team[side][1] += L[2]; team[side][2] += L[3];
+    for (var j = 0; j < L[0].length; j++) {
+      var p = L[0][j], o = players[p] || (players[p] = {"in": [0, zeros()], out: [0, zeros()]}), s = o[side];
+      s[0] += L[1];
+      for (var k = 0; k < n; k++) s[1][k] += L[4][j][k] || 0;
+    }
+  }
+  return {players: players, team: team};
+}
+// ST.wo, WOWY's choice: "pid" (off the court) or "pid+" (on it), up to two, comma-separated; a pid once, the first kept
+function wowySel(s) {
+  var out = [], seen = {}, a = String(s || "").split(",");
+  for (var i = 0; i < a.length && out.length < 2; i++) {
+    var m = /^(\d+)(\+?)$/.exec(a[i].trim());
+    if (m && !seen[m[1]]) { seen[m[1]] = 1; out.push([+m[1], m[2] === "+"]); }
+  }
+  return out;
+}
 // the NBA Matchup view's read of a court (the shot chart's six zones). zs, a zone each: sh, his share of his shots (or
 // assists, rebounds) there; me, how he does there against the league (+ better: FG% over the league's, or his share over
 // the league's share; null for too few); d, how far the defense is from the league (+ gives up more); z, that gap over
@@ -1098,7 +1131,7 @@ function courtRead(zs, side, min, zmin) {
     : b.d !== null && s * b.d <= -min && s * b.z <= -zmin ? "warn" : "none";
   return {his: his, star: star, busiest: busiest, softest: softest, verdict: verdict};
 }
-if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
+if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, wowyCombo: wowyCombo, wowySel: wowySel, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
   rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, bigRungs: bigRungs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
   american: american, decimalOf: decimalOf, bestOver: bestOver, bestPrice: bestPrice, propRates: propRates, cupRate: cupRate,
   noVig: noVig, fairAt: fairAt, valueAt: valueAt, zscore: zscore, pmfGe: pmfGe, projProbs: projProbs, blendP: blendP,
@@ -1834,24 +1867,40 @@ function wowyView(swap) {
     else ((doc && doc.lineups) || []).forEach(L => L[0].forEach(p => mins.set(p, (mins.get(p) || 0) + L[1])));
     // his team now (a player traded away keeps his lineups, not a place on the list), 30+ minutes, most first
     const roster = [...mins.keys()].filter(p => (!who.get(p) || who.get(p)[2] === t) && mins.get(p) >= 1800).sort((a, b) => mins.get(b) - mins.get(a));
-    const y = roster.indexOf(+ST.wo) >= 0 ? +ST.wo : roster.find(out) || roster[0];
-    const WS = wowyStats(), hk = SPORT === "nhl";
+    // who is off (or on) the court: one or two teammates (ST.wo, wowySel), the NHL one; none chosen: tonight's Out first
+    const hk = SPORT === "nhl", lim = hk ? 1 : 2;
+    let sel = wowySel(ST.wo).filter(s => roster.indexOf(s[0]) >= 0).slice(0, lim);
+    if (!sel.length && roster.length) sel = [[roster.find(out) || roster[0], false]];
+    const ys = sel.map(s => s[0]), y = ys[0];
+    const setSel = s => { ST.wo = s.map(x => x[0] + (x[1] ? "+" : "")).join(","); save(); wowyView(true); };
+    const WS = wowyStats();
     const ws = WS.some(x => x[0] === ST.ws) ? ST.ws : WS.some(x => x[0] === ST.market) ? ST.market : "points";
     const lab = WS.find(x => x[0] === ws)[1], parts = ws === "fga" ? ["fga"] : MARKET_PARTS[ws] || [ws];
     const mpg = p => doc.gp && doc.gp[p] ? Math.round(mins.get(p) / 60 / doc.gp[p]) + (hk ? " TOI" : " mpg") : Math.round(mins.get(p) / 60) + " min";
+    const ice = hk ? "ice" : "court";
+    const chip = p => { const k = ys.indexOf(p), s = k >= 0 ? sel[k] : null;
+      return `<button class="lus" data-wo="${p}" aria-pressed="${!!s}">${s ? `<s class="wyb${s[1] ? " on" : ""}">${s[1] ? "ON" : "OFF"}</s>` : ""}<span class="av">${head(p)}</span><b>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`; };
     el.innerHTML = `<nav class="mt rrl" aria-label="Team"><div class="mt-in" id="wtl"><span class="pill2"></span>${teams.map(x => `<button data-wt="${x}">${logo(x, "wtg")}${esc(x)}</button>`).join("")}</div></nav>` +
-      (roster.length ? `<div class="wyp" role="group" aria-label="${hk ? "Off the ice" : "Off the court"}">${roster.map(p => `<button class="lus" data-wo="${p}" aria-pressed="${p === y}"><span class="av">${head(p)}</span><b>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`).join("")}</div>
+      (roster.length ? `<div class="wyp" role="group" aria-label="${hk ? "On or off the ice" : "On or off the court, up to two"}">${roster.map(chip).join("")}</div>
+        <div class="wym">${sel.map((s, i) => `<div class="wyt"><b>${esc(lastName(nm(s[0])))}</b><div class="seg mseg" role="group" aria-label="${esc(lastName(nm(s[0])))} on the ${ice}"><button data-wn="${i}" data-on="0" aria-pressed="${!s[1]}">Off</button><button data-wn="${i}" data-on="1" aria-pressed="${s[1]}">On</button></div></div>`).join("")}</div>
         <nav class="mt rrl" aria-label="Stat"><div class="mt-in" id="wsl"><span class="pill2"></span>${WS.map(([k, l]) => `<button data-ws="${k}">${l}</button>`).join("")}</div></nav>` : "") +
       `<div id="wol"></div>`;
     $$("[data-wt]", el).forEach(b => b.onclick = () => { if (b.dataset.wt !== t) { ST.wt = b.dataset.wt; ST.wo = ""; WOWY_ME = null; save(); wowyView(true); } });
-    $$("[data-wo]", el).forEach(b => b.onclick = () => { if (+b.dataset.wo !== y) { ST.wo = b.dataset.wo; save(); wowyView(true); } });
+    // a chip: tapped in, off the court (a third replaces the second; the NHL's one replaces his); tapped again, out (not the last)
+    $$("[data-wo]", el).forEach(b => b.onclick = () => {
+      const p = +b.dataset.wo, k = ys.indexOf(p);
+      if (k >= 0) { if (sel.length > 1) setSel(sel.filter((_, i) => i !== k)); return; }
+      setSel(sel.slice(0, lim - 1).concat(sel.length < lim ? sel.slice(lim - 1) : [], [[p, false]]));
+    });
+    $$("[data-wn]", el).forEach(b => b.onclick = () => { const i = +b.dataset.wn, on = b.dataset.on === "1";
+      if (sel[i] && sel[i][1] !== on) setSel(sel.map((s, j) => j === i ? [s[0], on] : s)); });
     $$("[data-ws]", el).forEach(b => b.onclick = () => { if (b.dataset.ws !== ws) { ST.ws = b.dataset.ws; save(); wowyView(true); } });
     // each rail scrolled to its pressed button, once the list below is written too (one layout)
     const centre = (rl, x0) => { const b = $('[aria-pressed="true"]', rl), x = x0 === undefined ? rl.scrollLeft : x0;
       rl.scrollLeft = b && (b.offsetLeft < x || b.offsetLeft + b.offsetWidth > x + rl.clientWidth) ? b.offsetLeft - (rl.clientWidth - b.offsetWidth) / 2 : x; };
-    [["#wtl", "[data-wt]", b => b.dataset.wt === t], ["#wsl", "[data-ws]", b => b.dataset.ws === ws]].forEach(([r, sel, on]) => {
+    [["#wtl", "[data-wt]", b => b.dataset.wt === t], ["#wsl", "[data-ws]", b => b.dataset.ws === ws]].forEach(([r, sl, on]) => {
       const rl = $(r, el); if (!rl) return;
-      press(sel, on, rl); slide(rl, true); afterWrites(() => centre(rl));
+      press(sl, on, rl); slide(rl, true); afterWrites(() => centre(rl));
     });
     const wy = $(".wyp", el);
     if (wy) afterWrites(() => centre(wy, sx));
@@ -1859,26 +1908,38 @@ function wowyView(swap) {
     if (swap) swapIn(wl);
     if (!doc || !roster.length) { wl.innerHTML = '<div class="empty"><b>No lineups yet</b></div>'; return; }
     const at = {}; doc.stats.forEach((k, i) => { at[k] = i; });
-    const sp = doc.with ? wowyPairs(doc, y) : wowySplit(doc.lineups, y, doc.stats.length);
+    // "in": the time they are where they are wanted; "out": the rest of the team's time
+    const sp = doc.with ? (() => { const r = wowyPairs(doc, y), a = sel[0][1] ? "on" : "off", z = sel[0][1] ? "off" : "on", P = {};
+        Object.keys(r.players).forEach(k => { P[k] = {"in": r.players[k][a], out: r.players[k][z]}; });
+        return {players: P, team: {"in": r.team[a], out: r.team[z]}}; })()
+      : wowyCombo(doc.lineups, sel, doc.stats.length);
     const rate = s => s[0] ? parts.reduce((a, k) => a + s[1][at[k]], 0) / s[0] * (hk ? 3600 : 2160) : null;      // per 36 (NHL: per 60)
     const net = s => s[0] ? (s[1] - s[2]) / s[0] * (hk ? 3600 : 2880) : null, sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
-    const per = hk ? "per 60" : "per 36", PER = hk ? "PER 60" : "PER 36", ice = hk ? "ice" : "court";
+    const per = hk ? "per 60" : "per 36", PER = hk ? "PER 60" : "PER 36";
     const mm = s => String(Math.round(s / 60)).replace(/\B(?=(\d{3})+$)/g, ",");   // 1,234 (toLocaleString is slow a row)
     const q = ST.q.trim().toLowerCase(), si = doc.stats.indexOf("saves");
     // the NHL: the skaters' stats list the skaters, saves the goalies (a goalie not on the slate: his saves say so)
     const gk = p => (who.get(p) || [])[3] === "G" || (si >= 0 && !!doc.toi && !!doc.toi[p] && doc.toi[p][1][si] > 0);
-    const rows = roster.filter(p => p !== y && sp.players[p] && (!hk || gk(p) === (ws === "saves")) && (!q || nm(p).toLowerCase().indexOf(q) >= 0)).map(p => {
-      const o = sp.players[p], on = rate(o.on), off = rate(o.off);
-      return {p: p, on: on, off: off, onS: o.on[0], offS: o.off[0], d: on !== null && off !== null ? off - on : null};
+    const rows = roster.filter(p => ys.indexOf(p) < 0 && sp.players[p] && (!hk || gk(p) === (ws === "saves")) && (!q || nm(p).toLowerCase().indexOf(q) >= 0)).map(p => {
+      const o = sp.players[p], a = rate(o.in), b = rate(o.out);
+      return {p: p, a: a, b: b, inS: o.in[0], outS: o.out[0], d: a !== null && b !== null ? a - b : null};
     });
-    const sure = r => r.d !== null && r.offS >= WOWY_MIN && r.onS >= WOWY_MIN;
-    rows.sort((a, b) => (sure(b) - sure(a)) || (sure(a) ? b.d - a.d : b.offS - a.offS));
-    const T = sp.team, last = esc(lastName(nm(y)));
-    wl.innerHTML = `<div class="wyh"><b>${esc(nameOf(nm(y)))}</b> off the ${ice} ${mm(T.off[0])} min, on ${mm(T.on[0])}${net(T.on) !== null && net(T.off) !== null ? ` · ${esc(t)} ${sgn(net(T.on))} with him, ${sgn(net(T.off))} without (net ${hk ? "goals per 60" : "per 48"})` : ""}</div>
-      <div class="lhd"><span>${rows.length} teammates · ${esc(lab)} ${per}</span><span>With → without ${last}</span></div>` +
+    const sure = r => r.d !== null && r.outS >= WOWY_MIN && r.inS >= WOWY_MIN;
+    rows.sort((a, b) => (sure(b) - sure(a)) || (sure(a) ? b.d - a.d : b.inS - a.inS));
+    // the words: one ("without Brunson", against "With") or two ("without Brunson & Towns", "with Hart, without Towns", against "Rest")
+    const T = sp.team, L = s => esc(lastName(nm(s[0]))), one = sel.length === 1, s0 = sel[0];
+    const ons = sel.filter(s => s[1]), offs = sel.filter(s => !s[1]);
+    const filt = one ? `${s0[1] ? "with" : "without"} ${L(s0)}`
+      : !offs.length ? `with ${sel.map(L).join(" & ")}` : !ons.length ? `without ${sel.map(L).join(" & ")}` : `with ${L(ons[0])}, without ${L(offs[0])}`;
+    const base = one ? (s0[1] ? "Without" : "With") : "Rest";
+    const title = one ? `<b>${esc(nameOf(nm(y)))}</b> ${s0[1] ? "on" : "off"} the ${ice} ${mm(T.in[0])} min, ${s0[1] ? "off" : "on"} ${mm(T.out[0])}`
+      : `<b>${filt.charAt(0).toUpperCase() + filt.slice(1)}</b> ${mm(T.in[0])} min, the rest ${mm(T.out[0])}`;
+    const nets = net(T.in) !== null && net(T.out) !== null ? ` · ${esc(t)} ${sgn(net(T.in))} ${one ? (s0[1] ? "with him" : "without him") : "then"}, ${sgn(net(T.out))} ${one ? (s0[1] ? "without" : "with") : "the rest"} (net ${hk ? "goals per 60" : "per 48"})` : "";
+    wl.innerHTML = `<div class="wyh">${title}${nets}</div>
+      <div class="lhd wyl"><span>${rows.length} teammates · ${esc(lab)} ${per}</span><span>${base} → ${filt}</span></div>` +
       (rows.length ? rows.map(r => `<button class="pr ir ir0 ror${sure(r) ? "" : " wys"}${r.p === WOWY_ME ? " wme" : ""}" data-vp="${r.p}"><span class="av">${head(r.p)}</span><div class="who"><div class="nm">${esc(nameOf(nm(r.p)))}<span class="cd">${esc(t)}</span></div>
-        <div class="lin">${r.on === null ? "—" : r.on.toFixed(1)} → <b>${r.off === null ? "—" : r.off.toFixed(1)}</b> ${esc(lab.toLowerCase())}</div>
-        <div class="ros">${r.offS ? `${mm(r.offS)} min without · ${mm(r.onS)} with` : `Never on the ${ice} without ${last}`}${sure(r) || !r.offS ? "" : " · small sample"}</div></div>
+        <div class="lin">${r.b === null ? "—" : r.b.toFixed(1)} → <b>${r.a === null ? "—" : r.a.toFixed(1)}</b> ${esc(lab.toLowerCase())}</div>
+        <div class="ros">${r.inS ? `${mm(r.inS)} min ${one ? filt : "then"} · ${mm(r.outS)} ${base.toLowerCase()}` : `Never on the ${ice} ${filt}`}${sure(r) || !r.inS ? "" : " · small sample"}</div></div>
         ${r.d === null ? "" : `<span class="rod ${r.d >= 0 ? "up" : "dn"}">${r.d >= 0 ? "▲" : "▼"}${Math.abs(r.d).toFixed(1)}<i>${PER}</i></span>`}</button>`).join("")
       : '<div class="empty"><b>No teammates</b></div>');
     const me = $(".wme", wl);

@@ -127,3 +127,26 @@ def test_wowy_split_sums_a_player_with_and_without_a_teammate():
     assert out["players"]["1"] == {"on": [600, [10, 1]], "off": [300, [9, 0]]}
     assert out["players"]["2"] == {"on": [720, [7, 5]], "off": [300, [1, 1]]}
     assert out["players"]["5"]["off"][0] == 0                                         # his own time: all "on"
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_wowy_combo_two_teammates_on_or_off_and_the_choice_string():
+    lineups = [[[1, 2, 3, 4, 5], 600, 20, 10, [[10, 1], [4, 2], [0, 0], [0, 0], [0, 0]]],
+               [[1, 2, 3, 4, 6], 300, 6, 9, [[9, 0], [1, 1], [0, 0], [0, 0], [2, 0]]],
+               [[1, 3, 4, 6, 7], 200, 5, 1, [[7, 2], [0, 0], [0, 0], [0, 0], [0, 0]]],
+               [[2, 3, 4, 5, 6], 120, 2, 2, [[3, 3], [0, 0], [0, 0], [0, 0], [0, 0]]]]
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "core.js").write_text(UI.JS_CORE)
+    calls = ["C.wowyCombo(L, [[5, false]], 2)", "C.wowyCombo(L, [[2, false], [5, false]], 2)",
+             "C.wowyCombo(L, [[2, true], [5, false]], 2)", "C.wowyCombo(L, [[2, true], [5, true]], 2)", "C.wowySplit(L, 5, 2)",
+             "C.wowySel('5')", "C.wowySel('5+,7')", "C.wowySel('5,5+,7,9')", "C.wowySel('x,')"]
+    (d / "t.js").write_text("const C = require('./core.js'), L = %s;\nconsole.log(JSON.stringify([%s]));" % (json.dumps(lineups), ", ".join(calls)))
+    one, off2, mix, on2, split, s1, s2, s3, s4 = json.loads(subprocess.run([NODE, str(d / "t.js")], capture_output=True, text=True, check=True, cwd=d).stdout)
+    # one teammate off: wowySplit's off is "in", its on "out"
+    assert one["team"] == {"in": split["team"]["off"], "out": split["team"]["on"]}
+    assert all(one["players"][k] == {"in": v["off"], "out": v["on"]} for k, v in split["players"].items())
+    assert off2["team"] == {"in": [200, 5, 1], "out": [1020, 28, 21]}                 # 2 and 5 both off: the third five only
+    assert off2["players"]["1"] == {"in": [200, [7, 2]], "out": [900, [19, 1]]}
+    assert mix["team"]["in"] == [300, 6, 9] and mix["players"]["1"]["in"] == [300, [9, 0]]   # 2 on, 5 off
+    assert on2["team"]["in"] == [720, 22, 12] and on2["players"]["1"]["in"] == [600, [10, 1]]  # both on
+    assert s1 == [[5, False]] and s2 == [[5, True], [7, False]] and s3 == [[5, False], [7, False]] and s4 == []
