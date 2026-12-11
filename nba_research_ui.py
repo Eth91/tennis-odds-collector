@@ -549,7 +549,11 @@ transition:color .25s}
 .tlg img{width:30px;height:30px}
 .hro-i{position:absolute;right:4px;bottom:0;height:143px;width:auto}
 .sg2{position:relative;height:93px;padding:0 15.3px}
-.cells{position:absolute;left:15.3px;top:14.1px;display:grid;grid-template-columns:73px 73.4px auto;row-gap:11.4px}
+.cells{position:absolute;left:15.3px;top:14.1px;display:grid;grid-template-columns:73px 92px auto;row-gap:11.4px}
+.lnc b{gap:0} .lnc #lnb{min-width:30px;padding:0 3px;border:0;background:none;color:#fff;font:inherit;text-align:center}
+.lst{position:relative;width:22px;height:22px;flex:none;padding:0;border:1px solid #3a3a3a;border-radius:11px;background:#181818;color:#fff;font-size:16px;font-stretch:100%;line-height:1}
+.lst::after{content:"";position:absolute;inset:-9px -4px}
+.lst:active{background:#2a2a2a;transform:scale(.88)}
 .cells>div,.cells>button{min-width:0;padding:0;border:0;background:none;text-align:left;color:#fff}
 .cells i{display:block;font-style:normal;font-size:12.6px;line-height:14px;color:#a1a1a1;white-space:nowrap}
 .cells b{display:flex;align-items:center;gap:1px;margin-top:3px;font-size:14.9px;font-stretch:62%;line-height:17px;font-weight:400;white-space:nowrap}
@@ -2712,7 +2716,7 @@ function updateProp(mode) {
   // cells
   if (!rest) $("#pcells").innerHTML = `<div class="cells">
       <div><i>${esc(winLab)}${DT.q ? " " + DT.q + "Q" : ""} AVG</i><b>${s.avg === null ? "–" : tri(s.avg > line) + r1(s.avg)}</b></div>
-      <button id="lnb"><i>LINE</i><b>${line}<span class="cv">›</span></b></button>
+      <div class="lnc"><i>LINE</i><b><button class="lst" data-lst="-1" aria-label="Lower the line">−</button><button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${line}</button><button class="lst" data-lst="1" aria-label="Raise the line">+</button></b></div>
       <div><i>PROP</i><b>${esc(NAME[p.market])}</b></div>
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
@@ -3091,6 +3095,8 @@ function bindLive(p, logs, without) {
   $$("[data-ll]", pg).forEach(b => b.onclick = () => { const l = +b.dataset.ll; if (DT.line !== l) { DT.line = l; updateProp(); keep(`[data-ll="${l}"]`); } });
   const clr = $("#clr", pg); if (clr) clr.onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); cupWindow(was); updateProp(); };
   $("#lnb", pg).onclick = () => lineSheet(p);
+  // the LINE cell's − / +: half a point a tap (NFL yards from 20: 5), the hit rates, chart and books with it
+  $$("[data-lst]", pg).forEach(b => b.onclick = () => { const l = lineStep(p, DT.line, +b.dataset.lst); if (l !== DT.line) { DT.line = l; updateProp(); keep(`[data-lst="${b.dataset.lst}"]`); } });
   const lnp = $("#lnp", pg); if (lnp) lnp.onclick = () => lineSheet(p);
   $("#psb", pg).onclick = () => openSheet(`<h2 id="sht">Position rank</h2>${c.pos_rank
     ? `<div class="kv"><span>Rank</span><b>${ord(c.pos_rank)} of ${c.pos_n}</b></div><div class="kv"><span>Group</span><b>${esc((GRPN[MU_GROUP(c.pos)] || "position").replace(/^./, x => x.toUpperCase()))}</b></div><div class="kv"><span>Stat</span><b>${esc(NAME[p.market])} per game</b></div><div class="kv"><span>Season</span><b>${esc(c.pos_season || "")}</b></div>`
@@ -3148,6 +3154,11 @@ function dualRange(el, lo, hi, cur, inset, paint, done) {
   show();
 }
 let MU_GROUP = pos => ({PG: "G", SG: "G", G: "G", SF: "F", PF: "F", F: "F", C: "C"})[pos] || ({G: "G", F: "F", C: "C"})[(pos || "")[0]];
+// one step of the line from v, up (+1) or down (-1): half a point (NFL yards from 20: 5), never under 0.5, on the .5 grid
+function lineStep(p, v, dir) {
+  const stp = SPORT === "nfl" && /yds/.test(p.market) && (dir > 0 ? v >= 20 : v > 20) ? 5 : .5;
+  return Math.max(0.5, Math.round((v + dir * stp) * 2) / 2);
+}
 function lineSheet(p) {
   const lines = allLines(p);
   const rows = lines.map(l => {
