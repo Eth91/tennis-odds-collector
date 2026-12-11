@@ -551,9 +551,9 @@ transition:color .25s}
 .sg2{position:relative;height:93px;padding:0 15.3px}
 .cells{position:absolute;left:15.3px;top:14.1px;display:grid;grid-template-columns:73px 92px auto;row-gap:11.4px}
 .lnc b{gap:0} .lnc #lnb{min-width:30px;padding:0 3px;border:0;background:none;color:#fff;font:inherit;text-align:center}
-.lst{position:relative;width:22px;height:22px;flex:none;padding:0;border:1px solid #3a3a3a;border-radius:11px;background:#181818;color:#fff;font-size:16px;font-stretch:100%;line-height:1}
-.lst::after{content:"";position:absolute;inset:-9px -4px}
-.lst:active{background:#2a2a2a;transform:scale(.88)}
+.lstp{position:relative;width:22px;height:22px;flex:none;padding:0;border:1px solid #3a3a3a;border-radius:11px;background:#181818;color:#fff;font-size:16px;font-stretch:100%;line-height:1}
+.lstp::after{content:"";position:absolute;inset:-9px -4px}
+.lstp:active{background:#2a2a2a;transform:scale(.88)}
 .cells>div,.cells>button{min-width:0;padding:0;border:0;background:none;text-align:left;color:#fff}
 .cells i{display:block;font-style:normal;font-size:12.6px;line-height:14px;color:#a1a1a1;white-space:nowrap}
 .cells b{display:flex;align-items:center;gap:1px;margin-top:3px;font-size:14.9px;font-stretch:62%;line-height:17px;font-weight:400;white-space:nowrap}
@@ -2716,7 +2716,7 @@ function updateProp(mode) {
   // cells
   if (!rest) $("#pcells").innerHTML = `<div class="cells">
       <div><i>${esc(winLab)}${DT.q ? " " + DT.q + "Q" : ""} AVG</i><b>${s.avg === null ? "–" : tri(s.avg > line) + r1(s.avg)}</b></div>
-      <div class="lnc"><i>LINE</i><b><button class="lst" data-lst="-1" aria-label="Lower the line">−</button><button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${line}</button><button class="lst" data-lst="1" aria-label="Raise the line">+</button></b></div>
+      <div class="lnc"><i>LINE</i><b><button class="lstp" data-lst="-1" aria-label="Lower the line">−</button><button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${line}</button><button class="lstp" data-lst="1" aria-label="Raise the line">+</button></b></div>
       <div><i>PROP</i><b>${esc(NAME[p.market])}</b></div>
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
