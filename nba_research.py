@@ -1286,7 +1286,7 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
     now = now or dt.datetime.now(dt.timezone.utc)
     if sched is None:
         import nba_rosters as R
-        sched = R.schedule()
+        sched = R.schedule(cup_final=True)               # the Cup championship is on the slate (its night has no other)
     base = (now.astimezone(ET) - dt.timedelta(hours=SLATE_ROLL_H)).date()
     day = lambda k: (base + dt.timedelta(days=k)).isoformat()
     cand = [g for g in sched if g["date_et"] in (day(0), day(1), day(2))]

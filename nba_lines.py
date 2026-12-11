@@ -275,7 +275,7 @@ def cycle(books=None, only_gids=None):
     books = books or DEFAULT_BOOKS
     now = dt.datetime.now(dt.timezone.utc)
     ts = now.replace(microsecond=0, tzinfo=None).isoformat()
-    sched = R.schedule()                                  # raises R.Blind — caller handles
+    sched = R.schedule(cup_final=True)                    # raises R.Blind — caller handles; the Cup final's props too
     boxes, _ = R.season_boxes(sched)
     today_et = now.astimezone(ET).date().isoformat()
     index, inote = R.player_index(today_et)               # raises R.Blind if unusable

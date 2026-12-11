@@ -29,7 +29,7 @@ def setup(mod):
     d = pathlib.Path(tempfile.mkdtemp())
     mod.DB = d / "l.sqlite"
     saved = {k: getattr(mod.R, k) for k in ("schedule", "season_boxes", "player_index", "state")}
-    mod.R.schedule = lambda: [G1, G2]
+    mod.R.schedule = lambda **k: [G1, G2]
     mod.R.season_boxes = lambda sched: ({}, None)
     mod.R.player_index = lambda day: ({}, "")
     mod.R.state = lambda day, boxes, index=None: ({}, {}, {})
