@@ -150,3 +150,20 @@ def test_wowy_combo_two_teammates_on_or_off_and_the_choice_string():
     assert mix["team"]["in"] == [300, 6, 9] and mix["players"]["1"]["in"] == [300, [9, 0]]   # 2 on, 5 off
     assert on2["team"]["in"] == [720, 22, 12] and on2["players"]["1"]["in"] == [600, [10, 1]]  # both on
     assert s1 == [[5, False]] and s2 == [[5, True], [7, False]] and s3 == [[5, False], [7, False]] and s4 == []
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_wowy_usage_is_his_share_of_his_fives_possessions():
+    # stats [fga, fta, tov]; lineup 1 has 5 on (he is 1), lineup 2 has 5 off
+    lineups = [[[1, 2, 3, 4, 5], 600, 20, 10, [[10, 5, 1], [5, 0, 1], [3, 0, 0], [2, 0, 0], [0, 0, 0]]],
+               [[1, 2, 3, 4, 6], 300, 6, 9, [[9, 0, 1], [1, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]]]
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "core.js").write_text(UI.JS_CORE)
+    (d / "t.js").write_text("const C = require('./core.js'), L = %s, U = [0, 1, 2];\n"
+                            "const r = C.wowyCombo(L, [[5, false]], 3, U), q = C.wowyCombo(L, [[5, false]], 3);\n"
+                            "console.log(JSON.stringify([C.usgOf(r.players[1].in, U), C.usgOf(r.players[1].out, U), r.players[1], q.players[1]]));" % json.dumps(lineups))
+    off, on, p1, plain = json.loads(subprocess.run([NODE, str(d / "t.js")], capture_output=True, text=True, check=True, cwd=d).stdout)
+    assert abs(off - 100 * 10 / 11) < 1e-9                          # 5 off: his 10 of the five's 11
+    assert abs(on - 100 * 13.2 / 24.2) < 1e-9                       # 5 on: 10 + .44 x 5 + 1 = 13.2 of 13.2 + 6 + 3 + 2
+    assert p1["in"][2] == 11 and abs(p1["out"][2] - 24.2) < 1e-9
+    assert len(plain["in"]) == 2                                    # no `use`: the old shape

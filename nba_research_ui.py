@@ -1089,22 +1089,31 @@ function wowySplit(lineups, y, n) {
 }
 // the same sums for one or two teammates at once, each wanted on the court or off it: sel [[pid, on], ...]. A lineup is
 // "in" when every one of them is where he is wanted, else "out" (the rest of the team's time): {players: {pid: {in:
-// [seconds, [stat x n]], out: [...]}}, team: {in: [seconds, pts, opp pts], out: [...]}}
-function wowyCombo(lineups, sel, n) {
+// [seconds, [stat x n]], out: [...]}}, team: {in: [seconds, pts, opp pts], out: [...]}}. use, [fga, fta, tov] indexes
+// (optional): each side also gets a third number, the possessions his five used while he was on (FGA + .44 FTA + TOV,
+// all five), so his usage is his own used over that
+function wowyCombo(lineups, sel, n, use) {
   var zeros = function () { var z = []; for (var k = 0; k < n; k++) z.push(0); return z; };
+  var fresh = function () { return use ? [0, zeros(), 0] : [0, zeros()]; };
   var players = {}, team = {"in": [0, 0, 0], out: [0, 0, 0]};
   for (var i = 0; i < lineups.length; i++) {
-    var L = lineups[i], side = "in";
+    var L = lineups[i], side = "in", tu = 0;
     for (var m = 0; m < sel.length; m++) if ((L[0].indexOf(sel[m][0]) >= 0) !== !!sel[m][1]) { side = "out"; break; }
     team[side][0] += L[1]; team[side][1] += L[2]; team[side][2] += L[3];
+    if (use) for (var u = 0; u < L[4].length; u++) tu += usedOf(L[4][u], use);
     for (var j = 0; j < L[0].length; j++) {
-      var p = L[0][j], o = players[p] || (players[p] = {"in": [0, zeros()], out: [0, zeros()]}), s = o[side];
+      var p = L[0][j], o = players[p] || (players[p] = {"in": fresh(), out: fresh()}), s = o[side];
       s[0] += L[1];
       for (var k = 0; k < n; k++) s[1][k] += L[4][j][k] || 0;
+      if (use) s[2] += tu;
     }
   }
   return {players: players, team: team};
 }
+// possessions a stat line used: FGA + .44 FTA + TOV (use: their indexes)
+function usedOf(st, use) { return (st[use[0]] || 0) + .44 * (st[use[1]] || 0) + (st[use[2]] || 0); }
+// usage %: his used over his five's, on one side of wowyCombo (null without any)
+function usgOf(s, use) { return s[2] ? 100 * usedOf(s[1], use) / s[2] : null; }
 // ST.wo, WOWY's choice: "pid" (off the court) or "pid+" (on it), up to two, comma-separated; a pid once, the first kept
 function wowySel(s) {
   var out = [], seen = {}, a = String(s || "").split(",");
@@ -1135,7 +1144,7 @@ function courtRead(zs, side, min, zmin) {
     : b.d !== null && s * b.d <= -min && s * b.z <= -zmin ? "warn" : "none";
   return {his: his, star: star, busiest: busiest, softest: softest, verdict: verdict};
 }
-if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, wowyCombo: wowyCombo, wowySel: wowySel, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
+if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, wowyCombo: wowyCombo, wowySel: wowySel, usgOf: usgOf, usedOf: usedOf, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
   rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, bigRungs: bigRungs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
   american: american, decimalOf: decimalOf, bestOver: bestOver, bestPrice: bestPrice, propRates: propRates, cupRate: cupRate,
   noVig: noVig, fairAt: fairAt, valueAt: valueAt, zscore: zscore, pmfGe: pmfGe, projProbs: projProbs, blendP: blendP,
@@ -1822,7 +1831,7 @@ function tabbar() {
 const WOWY = new Map();
 const WOWY_MIN = 1200;                    // seconds apart (20 min) before a teammate's split is shown as more than a small sample
 const WOWY_STATS = [["points", "Points"], ["rebounds", "Rebounds"], ["assists", "Assists"], ["threes", "3PM"], ["pra", "PRA"],
-                    ["pts_reb", "P+R"], ["pts_ast", "P+A"], ["reb_ast", "R+A"], ["fga", "FGA"]];
+                    ["pts_reb", "P+R"], ["pts_ast", "P+A"], ["reb_ast", "R+A"], ["fga", "FGA"], ["usg", "Usage"]];
 let WOWY_ME = null, WOWY_GO = false;     // the player whose prop page sent us here (toWowy): his row marked, scrolled to once
 const NHL_WOWY = [["points", "Points"], ["goals", "Goals"], ["assists", "Assists"], ["shots", "SOG"], ["attempts", "Attempts"],
                   ["blocks", "Blocks"], ["hits", "Hits"], ["ppp", "PPP"], ["saves", "Saves"]];
@@ -1919,10 +1928,12 @@ function wowyView(swap) {
     const sp = doc.with ? (() => { const r = wowyPairs(doc, y), a = sel[0][1] ? "on" : "off", z = sel[0][1] ? "off" : "on", P = {};
         Object.keys(r.players).forEach(k => { P[k] = {"in": r.players[k][a], out: r.players[k][z]}; });
         return {players: P, team: {"in": r.team[a], out: r.team[z]}}; })()
-      : wowyCombo(doc.lineups, sel, doc.stats.length);
-    const rate = s => s[0] ? parts.reduce((a, k) => a + s[1][at[k]], 0) / s[0] * (hk ? 3600 : 2160) : null;      // per 36 (NHL: per 60)
+      : wowyCombo(doc.lineups, sel, doc.stats.length, ["fga", "fta", "tov"].map(k => at[k]));
+    // Usage: his share of the possessions his five used (usgOf), not a per-36 count
+    const ug = ws === "usg", use = ["fga", "fta", "tov"].map(k => at[k]);
+    const rate = s => ug ? usgOf(s, use) : s[0] ? parts.reduce((a, k) => a + s[1][at[k]], 0) / s[0] * (hk ? 3600 : 2160) : null;      // per 36 (NHL: per 60)
     const net = s => s[0] ? (s[1] - s[2]) / s[0] * (hk ? 3600 : 2880) : null, sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
-    const per = hk ? "per 60" : "per 36", PER = hk ? "PER 60" : "PER 36";
+    const per = ug ? "%" : hk ? "per 60" : "per 36", PER = ug ? "USG%" : hk ? "PER 60" : "PER 36";
     const mm = s => String(Math.round(s / 60)).replace(/\B(?=(\d{3})+$)/g, ",");   // 1,234 (toLocaleString is slow a row)
     const q = ST.q.trim().toLowerCase(), si = doc.stats.indexOf("saves");
     // the NHL: the skaters' stats list the skaters, saves the goalies (a goalie not on the slate: his saves say so)
@@ -1945,7 +1956,7 @@ function wowyView(swap) {
     wl.innerHTML = `<div class="wyh">${title}${nets}</div>
       <div class="lhd wyl"><span>${rows.length} teammates · ${esc(lab)} ${per}</span><span>${base} → ${filt}</span></div>` +
       (rows.length ? rows.map(r => `<button class="pr ir ir0 ror${sure(r) ? "" : " wys"}${r.p === WOWY_ME ? " wme" : ""}" data-vp="${r.p}"><span class="av">${head(r.p)}</span><div class="who"><div class="nm">${esc(nameOf(nm(r.p)))}<span class="cd">${esc(t)}</span></div>
-        <div class="lin">${r.b === null ? "—" : r.b.toFixed(1)} → <b>${r.a === null ? "—" : r.a.toFixed(1)}</b> ${esc(lab.toLowerCase())}</div>
+        <div class="lin">${r.b === null ? "—" : r.b.toFixed(1)} → <b>${r.a === null ? "—" : r.a.toFixed(1)}</b> ${ug ? "% usage" : esc(lab.toLowerCase())}</div>
         <div class="ros">${r.inS ? `${mm(r.inS)} min ${one ? filt : "then"} · ${mm(r.outS)} ${base.toLowerCase()}` : `Never on the ${ice} ${filt}`}${sure(r) || !r.inS ? "" : " · small sample"}</div></div>
         ${r.d === null ? "" : `<span class="rod ${r.d >= 0 ? "up" : "dn"}">${r.d >= 0 ? "▲" : "▼"}${Math.abs(r.d).toFixed(1)}<i>${PER}</i></span>`}</button>`).join("")
       : '<div class="empty"><b>No teammates</b></div>');
