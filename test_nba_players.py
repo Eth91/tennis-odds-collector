@@ -91,6 +91,8 @@ def test_roles_last_3_games_against_the_season_average_once_the_season_has_games
     e = next(r for r in rows if r["pid"] == 5)
     assert e["st"]["fga"] == [18.0, 13.0] and e["st"]["fg3a"] == [8.0, 5.5] and e["st"]["pot_ast"] == [9.0, 5.0] and e["st"]["reb_ch"] == [6.0, 6.0]
     assert rows[0]["st"]["pot_ast"] is None                                  # 1 tracked recent game: left out, not a move
+    # usage is one of the stats (the Roles switch's Usage): the same now / before as the row's usg
+    assert all("usg" in r["st"] and (r["st"]["usg"] is None or r["st"]["usg"] == r["usg"]) for r in rows)
     a = rows[0]
     # 30 a game lately against 20.6 over his 8 (15 x 5, 30 x 3); his starts against the 5 games before his last 3
     assert a["d_min"] == 9.4 and a["min"] == [30.0, 20.6] and a["starts"] == [3, 0, 5, 3] and a["base"] == "this season"

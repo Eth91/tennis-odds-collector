@@ -28,7 +28,7 @@ def _write(path, doc):
 
 # how far a stat a game must move over his last 3 games off his baseline for him to be listed on it (the page's Roles
 # switch); a player is in the file if any one of them moved that far
-ROLE_MOVE = {"min": 4.0, "fga": 3.0, "fg3a": 2.0, "pot_ast": 2.5, "reb_ch": 3.0}
+ROLE_MOVE = {"min": 4.0, "fga": 3.0, "fg3a": 2.0, "pot_ast": 2.5, "reb_ch": 3.0, "usg": 4.0}   # usg: usage %, in points
 ROLE_MIN = ROLE_MOVE["min"]
 TRACKED = ("pot_ast", "reb_ch")
 # the NBA's rebound chances are not comparable across seasons: 1.37-1.54 per box rebound in 2025-26, 1.89 in 2026-27 at

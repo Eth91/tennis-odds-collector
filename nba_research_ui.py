@@ -1698,8 +1698,8 @@ let ROLES = null;
 // the Roles switch: [key, chip, unit after the numbers, label under the move]; ROLE_TH stands in for a file without
 // thresholds (nba_players.ROLE_MOVE)
 let ROLE_ST = [["min", "Minutes", "min", "MIN"], ["fga", "FGA", "FGA", "FGA"], ["fg3a", "3PTA", "3PA", "3PTA"],
-                 ["pot_ast", "Potential Assists", "pot. ast", "POT AST"], ["reb_ch", "Rebound Chances", "reb ch.", "REB CH"]];
-let ROLE_TH = {min: 4, fga: 3, fg3a: 2, pot_ast: 2.5, reb_ch: 3};
+                 ["pot_ast", "Potential Assists", "pot. ast", "POT AST"], ["reb_ch", "Rebound Chances", "reb ch.", "REB CH"], ["usg", "Usage", "% usage", "USG%"]];
+let ROLE_TH = {min: 4, fga: 3, fg3a: 2, pot_ast: 2.5, reb_ch: 3, usg: 4};
 const rolesLoad = () => SPORT !== "nba" ? Promise.resolve(D.roles || null) : ROLES || (ROLES = fetch("player/roles.json").then(r => r.ok ? r.json() : null).catch(() => null));
 function rolesView(swap) {
   rolesLoad().then(j => {
@@ -1709,9 +1709,12 @@ function rolesView(swap) {
     const q = ST.q.trim().toLowerCase();
     // the stat the list is about (the switch): its now and before a game, listed if it moved its threshold, biggest move first
     const k = ROLE_ST.some(x => x[0] === ST.rs) ? ST.rs : ROLE_ST[0][0], sd = ROLE_ST.find(x => x[0] === k), th = (j && j.thresholds) || ROLE_TH;
-    const stat = r => r.st ? r.st[k] : k === "min" ? [r.min[0], r.min[1]] : null;     // a file from before the switch: minutes only
+    // a file from before the switch: minutes only; from before usage was a stat: the row's own usg
+    const stat = r => r.st && r.st[k] !== undefined ? r.st[k] : k === "min" ? [r.min[0], r.min[1]]
+      : k === "usg" && r.usg && r.usg[0] !== null && r.usg[1] !== null ? r.usg : null;
+    const tk = th[k] !== undefined ? th[k] : ROLE_TH[k];
     const rows = ((j && j.rows) || []).filter(r => teams.has(r.team) && (ST.team === "all" || r.team === ST.team) && (!q || r.name.toLowerCase().indexOf(q) >= 0))
-      .filter(r => { const v = stat(r); return v && Math.abs(v[0] - v[1]) >= th[k]; })
+      .filter(r => { const v = stat(r); return v && Math.abs(v[0] - v[1]) >= tk; })
       .sort((a, b) => Math.abs(stat(b)[0] - stat(b)[1]) - Math.abs(stat(a)[0] - stat(a)[1]));
     // the stat rail: built once, like the market rail up top (a pill slides to the stat, the rail scrolls it into view)
     if (!$(".rrl", el)) {
@@ -1736,7 +1739,7 @@ function rolesView(swap) {
                    SPORT === "nhl" && r.pos === "G" ? `Started ${r.starts[0]} of the last ${r.starts[3]}, ${r.starts[1]} of ${r.starts[2]} before`     // a goalie: his starts
                    : now >= .8 && was < .5 ? "Now starting" : now <= .2 && was >= .5 ? "Lost his start" : "",
                    r.out.length ? `<span>${r.out.map(n => esc(lastName(n))).join(", ")} out</span>` : "",
-                   r.usg[0] !== null && r.usg[1] !== null ? `USG ${Math.round(r.usg[1])} → ${Math.round(r.usg[0])}%` : ""].filter(Boolean);
+                   k !== "usg" && r.usg[0] !== null && r.usg[1] !== null ? `USG ${Math.round(r.usg[1])} → ${Math.round(r.usg[0])}%` : ""].filter(Boolean);
       return `<button class="pr ir ir0 ror" data-vp="${r.pid}"><span class="av">${head(r.pid)}</span><div class="who"><div class="nm">${esc(nameOf(r.name))}<span class="cd">${esc(r.team)}</span></div>
         <div class="lin">${v[1]} → <b>${v[0]}</b> ${sd[2]}</div>
         <div class="ros">${why.join(" · ")}</div></div>
