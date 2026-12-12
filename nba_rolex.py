@@ -242,7 +242,7 @@ class Names:
         c = sqlite3.connect(f"file:{lines_db}?immutable=1", uri=True)
         self.full = {}
         self.by_team = defaultdict(list)
-        for pid, name in c.execute("SELECT DISTINCT pid, player FROM board"):
+        for pid, name in c.execute("SELECT pid, player FROM quotes GROUP BY pid, player"):
             if pid is None:
                 continue
             t = norm(name)
@@ -250,16 +250,24 @@ class Names:
                 continue
             self.full[" ".join(t)] = pid
             for tm in team_of.get(pid, ()):
-                self.by_team[tm].append((pid, t))
+                self.by_team[tm].append((pid, t, bool(re.search(r"\bjr\b", name, re.I))))
 
     def in_team(self, team, token):
         """A starter token from a lineup alert ('Williams', 'Jalen Williams', 'Gilgeous-Alexander') -> pid or None."""
         t = norm(token)
         if not t:
             return None
-        hits = [p for p, nm in self.by_team.get(team, ()) if nm[-len(t):] == t or (len(t) == 1 and t[0] in nm[1:])]
-        hits = list(dict.fromkeys(hits))
-        return hits[0] if len(hits) == 1 else None
+        cands = self.by_team.get(team, ())
+        if re.search(r"\bjr\b", token, re.I):
+            cands = [c for c in cands if c[2]] or cands
+        for rule in (lambda nm: nm[-len(t):] == t, lambda nm: len(t) == 1 and t[0] in nm[1:],
+                     lambda nm: len(t) == 1 and nm[0] == t[0]):
+            hits = list(dict.fromkeys(p for p, nm, _jr in cands if rule(nm)))
+            if len(hits) == 1:
+                return hits[0]
+            if hits:
+                return None
+        return None
 
     def find(self, text):
         """Full player names in free text -> pids (longest first)."""
@@ -300,9 +308,10 @@ def parse_underdog(path, names, team_dates):
             team = TEAM_NICK[m.group(1).lower().strip()]
             d = game_date_for(j["t"], m.group(3))
             toks = [x.strip() for x in re.split(r",|\band\b", m.group(2)) if x.strip()]
-            pids = {names.in_team(team, x) for x in toks}
-            if len(toks) == 5 and None not in pids and len(pids) == 5:
-                ev.append(("lineup", team, d, t, pids))
+            got = [names.in_team(team, x) for x in toks]
+            pids = {p for p in got if p}
+            if len(toks) == 5 and len(pids) >= 4 and len(pids) == sum(1 for p in got if p):
+                ev.append(("lineup", team, d, t, pids))       # a starter with no props may stay unresolved
             else:
                 unparsed += 1
             continue
@@ -431,8 +440,327 @@ def plus(t, minutes):
     return (dt.datetime.fromisoformat(t) + dt.timedelta(minutes=minutes)).isoformat()[:19]
 
 
-if __name__ == "__main__" and sys.argv[1:2] == ["fit"]:
-    res = fit(sys.argv[2], sys.argv[3])
-    json.dump(res, open(sys.argv[4], "w"), indent=1)
-    for k, v in res.items():
-        print(f"{k:40s} n={v['n']:6d}  resid {v['resid']:+.2f} min")
+
+# ---------------------------------------------------------------- the test
+
+class GameLines:
+    def __init__(self, hist):
+        self.h = {k: ([x[0] for x in v], [x[1] for x in v]) for k, v in hist.items()}
+
+    def rung(self, key, t, tip):
+        """(time, line, over, under): the main rung at t, else the first two-sided one after t and before tip."""
+        if key not in self.h:
+            return None
+        ts, sts = self.h[key]
+        i = bisect.bisect_right(ts, t) - 1
+        if i >= 0:
+            r = main_rung(sts[i])
+            if r:
+                return (t, *r)
+        for j in range(max(i + 1, 0), len(ts)):
+            if ts[j] >= tip:
+                break
+            r = main_rung(sts[j])
+            if r:
+                return (ts[j], *r)
+        return None
+
+    def openers(self, tip):
+        out = set()
+        for ts, sts in self.h.values():
+            for t, st in zip(ts, sts):
+                if t < tip and main_rung(st):
+                    out.add(t)
+                    break
+        return out
+
+
+def last_mean(h, team, date, pid, col, n=10):
+    xs = [b[pid][col] for _d, _g, b in h.before(team, date) if pid in b and b[pid]["min"] > 0][-n:]
+    return sum(xs) / len(xs) if xs else None
+
+
+def usage(used, mins, team_used):
+    return 20.0 * (used / mins) / (team_used / 240.0) if mins > 0 and team_used > 0 else None
+
+
+def grade(actual, line, side, price):
+    if actual == line:
+        return 0.0, None
+    win = actual > line if side == "over" else actual < line
+    return (price - 1.0 if win else -1.0), win
+
+
+def beat_close(side, line, over, under, c):
+    """+1 beat, 0 tie, -1 not; c = the close's (line, over, under)."""
+    cl, co, cu = c
+    if cl != line:
+        up = cl > line
+        return 1 if (up if side == "over" else not up) else -1
+    p0, p1 = no_vig(over, under), no_vig(co, cu)
+    if abs(p1 - p0) < 1e-9:
+        return 0
+    return 1 if ((p1 > p0) if side == "over" else (p1 < p0)) else -1
+
+
+def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
+    fitd = json.load(open(fit_path))
+    rows, prev = load_box(matchup_db, "2026-27"), load_box(matchup_db, "2025-26")
+    groups = groups_of(prev)
+    groups.update(groups_of(rows))
+    priors = NR.Priors(prev, groups)
+    h = Hist(rows)
+    team_of = defaultdict(set)
+    for r in rows:
+        team_of[r["pid"]].add(r["team"])
+    names = Names(lines_db, team_of)
+    ud_ev, unparsed = parse_underdog(ud_path, names, None)
+    lineups, limits = defaultdict(list), defaultdict(list)
+    for e in ud_ev:
+        if e[0] == "lineup":
+            lineups[(e[1], e[2])].append((e[3], e[4]))
+        else:
+            limits[(e[1], e[2])].append((e[3], e[0], e[4]))
+    for v in list(lineups.values()) + list(limits.values()):
+        v.sort(key=lambda x: x[0])
+    reps = Reports(news_db)
+    L = Lines(lines_db)
+    mc = sqlite3.connect(f"file:{matchup_db}?immutable=1", uri=True)
+    games = mc.execute("SELECT gid, date, home, away FROM games WHERE season = '2026-27' AND gid LIKE '002%' "
+                       "ORDER BY date, gid").fetchall()
+    bets = {(cell, d): {} for cell in ("MODEL", "BLIND") for d in DELAYS}
+    info = {"lineup_alerts": sum(1 for e in ud_ev if e[0] == "lineup"), "limit_posts": sum(1 for e in ud_ev if e[0] == "limit"),
+            "nolimit_posts": sum(1 for e in ud_ev if e[0] == "nolimit"), "unparsed_posts": unparsed, "games": 0,
+            "moments": 0, "spot_moments": 0}
+    for gid, date, home, away in games:
+        if (gid, home) not in h.box or (gid, away) not in h.box:
+            continue
+        tip = L.tip(gid)
+        if not tip:
+            continue
+        gl = GameLines(L.game(gid, set(team_of)))
+        if not gl.h:
+            continue
+        info["games"] += 1
+        opens = gl.openers(tip)
+        for team in (home, away):
+            prior = h.before(team, date)
+            if len(prior) < 5:
+                continue
+            recent = {p for _d, _g, b in prior[-10:] for p, r in b.items() if r["min"] > 0}
+            rot = h.rotation(team, date)
+            team_used = sum(sum(r["fga"] + 0.44 * r["fta"] for r in b.values()) for _d, _g, b in prior) / len(prior)
+            prev_date = prior[-1][0]
+            prev_rep = reps.at(prev_date, team, "9999")
+            moments = set(reps.times(date, team)) | opens
+            for p in recent | rot:
+                moments |= {t for t in reps.ud_out.get((date, p), ())}
+                moments |= {x[0] for x in limits.get((p, date), ())}
+            moments |= {x[0] for x in lineups.get((team, date), ())}
+            lo = plus(tip, -36 * 60)
+            moments = sorted(t for t in moments if lo <= t < tip)
+            last_sig = None
+            for t in moments:
+                info["moments"] += 1
+                rep = reps.at(date, team, t)
+                out = {p for p, s in rep.items() if s in ("Out", "Doubtful")}
+                out |= {p for p in recent | rot if reps.ud_out_at(date, p, t)}
+                back = {}
+                for x in rot:
+                    rg = h.return_game(team, date, x)
+                    if not rg or x in out:
+                        continue
+                    if rg[0] == 1 and not (x in rep or prev_rep.get(x) in ("Out", "Doubtful")):
+                        continue                                   # not seen injured on this team: a trade, not a return
+                    if rg[0] == 1 and not rep:
+                        continue                                   # no report for tonight yet
+                    back[x] = rg
+                lu = [x for x in lineups.get((team, date), ()) if x[0] <= t]
+                starters = lu[-1][1] if lu else None
+                lim = {}
+                for p in recent | rot:
+                    v = [x for x in limits.get((p, date), ()) if x[0] <= t]
+                    if v and v[-1][1] == "limit":
+                        lim[p] = v[-1][2]
+                sig = (frozenset(out), tuple(sorted(back)), frozenset(starters or ()), tuple(sorted(lim.items())))
+                active = (recent - out) | set(back)
+                absent = rot & out
+                if sig != last_sig:
+                    pr = project(h, priors, groups, team, date, active, absent)
+                    adj = {}
+                    for p, v in pr.items():
+                        m, why = v["min"], []
+                        if starters is not None:
+                            ss = h.start_streak(team, date, p, p in starters)
+                            if ss:
+                                m += adjustment(fitd, f"{ss[0]} j{ss[1]} base {min_bucket(v['base_min'])}")
+                                why.append(ss)
+                        if p in back:
+                            j, miss = back[p]
+                            m += adjustment(fitd, f"return j{j} missed {miss_bucket(miss)}")
+                            why.append(("self_back", j))
+                        if p in lim:
+                            m = lim[p] if lim[p] else LIMIT_FACTOR * m
+                            why.append(("limit", 1))
+                        adj[p] = (apply_minutes(v, max(m, 0.0)), why)
+                    last_sig = sig
+                team_spots = [("teammate_out", n, x) for x in absent if (n := h.streak_out(team, date, x) + 1) <= MAX_J]
+                team_spots += [("teammate_back", rg[0], x) for x, rg in back.items()]
+                for p, (v, why) in adj.items():
+                    spots = [(k, j) for k, j, x in team_spots if x != p] + why
+                    if not spots:
+                        continue
+                    info["spot_moments"] += 1
+                    used0 = sum(b[p]["fga"] + 0.44 * b[p]["fta"] for _d, _g, b in prior[-5:] if p in b)
+                    min0 = sum(b[p]["min"] for _d, _g, b in prior[-5:] if p in b)
+                    u0, u1 = usage(used0, min0, team_used), usage(v["fga"] + 0.44 * v["fta"], v["min"], team_used)
+                    for market, col in MARKETS.items():
+                        m10 = last_mean(h, team, date, p, col)
+                        mu = v[col]
+                        if not m10 or m10 <= 0:
+                            continue
+                        dirn = "over" if mu >= m10 * (1 + DIR_PCT) else "under" if mu <= m10 * (1 - DIR_PCT) else None
+                        if not dirn:
+                            continue
+                        for d in DELAYS:
+                            tb = plus(t, d)
+                            cand = []
+                            for book in ("fd", "dk"):
+                                r = gl.rung((p, market, book), tb, tip)
+                                if not r:
+                                    continue
+                                ts_, line, o, u = r
+                                price = o if dirn == "over" else u
+                                ev = p_side(mu, market, line, dirn) * price - 1
+                                cand.append((ev, book, ts_, line, o, u, price))
+                            if not cand:
+                                continue
+                            rec = {"date": date, "gid": gid, "team": team, "pid": p, "market": market, "side": dirn,
+                                   "news_at": t, "mu": round(mu, 2), "last10": round(m10, 2), "min": round(v["min"], 1),
+                                   "base_min": round(v["base_min"], 1), "usg0": u0 and round(u0, 1),
+                                   "usg1": u1 and round(u1, 1), "spots": sorted(set(spots))}
+                            key = (gid, p, market, dirn)
+                            best = max(cand)
+                            if best[0] >= EV_MIN and key not in bets[("MODEL", d)]:
+                                bets[("MODEL", d)][key] = dict(rec, ev=round(best[0], 4), book=best[1], bet_at=best[2],
+                                                               line=best[3], over=best[4], under=best[5], price=best[6])
+                            if key not in bets[("BLIND", d)]:
+                                bl = min(cand, key=lambda c: ((c[3] if dirn == "over" else -c[3]), -c[6]))
+                                bets[("BLIND", d)][key] = dict(rec, ev=round(bl[0], 4), book=bl[1], bet_at=bl[2],
+                                                               line=bl[3], over=bl[4], under=bl[5], price=bl[6])
+        # grade this game's bets now (its lines are loaded)
+        for cell in bets.values():
+            for key, b in cell.items():
+                if b["gid"] != gid or "u" in b:
+                    continue
+                row = h.box[(gid, b["team"])].get(b["pid"])
+                if not row or row["min"] <= 0:
+                    b["u"] = None
+                    continue
+                actual = row[MARKETS[b["market"]]]
+                b["actual"] = actual
+                b["u"], b["win"] = grade(actual, b["line"], b["side"], b["price"])
+                c = gl.rung((b["pid"], b["market"], b["book"]), tip, plus(tip, 1))
+                ck = gl.h[(b["pid"], b["market"], b["book"])]
+                i = bisect.bisect_right(ck[0], tip) - 1
+                cr = main_rung(ck[1][i]) if i >= 0 else None
+                if cr:
+                    b["close"] = cr
+                    b["beat"] = beat_close(b["side"], b["line"], b["over"], b["under"], cr)
+                    cp = cr[1] if b["side"] == "over" else cr[2]
+                    b["u_close"] = grade(actual, cr[0], b["side"], cp)[0]
+    return bets, info
+
+
+def boot(rows, f, reps=2000, seed=7):
+    by = defaultdict(list)
+    for r in rows:
+        by[r["date"]].append(r)
+    ds = list(by)
+    rnd = random.Random(seed)
+    vals = []
+    for _ in range(reps):
+        s = [r for _k in range(len(ds)) for r in by[ds[rnd.randrange(len(ds))]]]
+        v = f(s)
+        if v is not None:
+            vals.append(v)
+    vals.sort()
+    return (vals[int(0.05 * len(vals))], vals[int(0.95 * len(vals)) - 1]) if vals else (None, None)
+
+
+def roi(rs):
+    return 100 * sum(r["u"] for r in rs) / len(rs) if rs else None
+
+
+def beat_rate(rs):
+    nt = [r for r in rs if r.get("beat") in (1, -1)]
+    return 100 * sum(r["beat"] == 1 for r in nt) / len(nt) if nt else None
+
+
+def summarize(rs, ci=True):
+    g = [r for r in rs if r.get("u") is not None]
+    if not g:
+        return {"n": 0}
+    dec = [r for r in g if r["win"] is not None]
+    wc = [r for r in g if "u_close" in r]
+    out = {"n": len(g), "win%": round(100 * sum(r["win"] for r in dec) / len(dec), 1) if dec else None,
+           "roi%": round(roi(g), 2), "beat_close%": beat_rate(g) and round(beat_rate(g), 1),
+           "ties": sum(r.get("beat") == 0 for r in g),
+           "roi_at_close%": round(roi(wc), 2) if wc else None, "dates": len({r["date"] for r in g})}
+    if ci:
+        out["roi_ci90"] = [round(x, 1) for x in boot(g, roi)]
+        out["beat_ci90"] = [x and round(x, 1) for x in boot(g, beat_rate)]
+    return out
+
+
+def verdict(s):
+    if not s.get("n"):
+        return "FAIL (no bets)"
+    lo = s["beat_ci90"][0]
+    if lo is not None and lo > 50 and s["roi%"] > 0 and s["roi%"] > (s["roi_at_close%"] or -1e9):
+        return "PASS"
+    if lo is not None and lo > 50:
+        return "PROMISING"
+    return "FAIL"
+
+
+def report(bets, info, out_dir):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    res = {"info": info, "cells": {}}
+    for (cell, d), bs in bets.items():
+        rs = list(bs.values())
+        s = summarize(rs)
+        s["verdict"] = verdict(s)
+        res["cells"][f"{cell} +{d}m"] = s
+        if d == 5:
+            sp = {}
+            split = {"spot": lambda r: sorted({k for k, _j in r["spots"]}),
+                     "game_j": lambda r: [f"j{min(j for _k, j in r['spots'])}"],
+                     "side": lambda r: [r["side"]], "book": lambda r: [r["book"]], "market": lambda r: [r["market"]]}
+            for nm, f in split.items():
+                grp = defaultdict(list)
+                for r in rs:
+                    for k in f(r):
+                        grp[k].append(r)
+                sp[nm] = {k: summarize(v, ci=False) for k, v in sorted(grp.items())}
+            res["cells"][f"{cell} +{d}m"]["splits"] = sp
+        with open(out / f"bets_{cell}_{d}m.jsonl", "w") as fh:
+            for r in rs:
+                fh.write(json.dumps(r, default=list) + "\n")
+    json.dump(res, open(out / "result.json", "w"), indent=1, default=list)
+    return res
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "fit":
+        res = fit(sys.argv[2], sys.argv[3])
+        json.dump(res, open(sys.argv[4], "w"), indent=1)
+        for k, v in res.items():
+            print(f"{k:40s} n={v['n']:6d}  resid {v['resid']:+.2f} min")
+    elif sys.argv[1] == "test":
+        b, i = run_test(*sys.argv[2:8])
+        r = report(b, i, sys.argv[8])
+        print(json.dumps(r["info"]))
+        for k, v in r["cells"].items():
+            print(k, {x: y for x, y in v.items() if x != "splits"})
