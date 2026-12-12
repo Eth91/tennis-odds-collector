@@ -1,0 +1,305 @@
+{
+ "info": {
+  "lineup_alerts": 668,
+  "limit_posts": 15,
+  "nolimit_posts": 7,
+  "unparsed_posts": 7,
+  "games": 341,
+  "moments": 57370,
+  "spot_moments": 342575
+ },
+ "cells": {
+  "MODEL +5m": {
+   "n": 3308,
+   "win%": 51.0,
+   "roi%": -2.73,
+   "beat_close%": 61.3,
+   "ties": 96,
+   "roi_at_close%": -2.69,
+   "dates": 40,
+   "roi_ci90": [
+    -4.8,
+    -0.4
+   ],
+   "beat_ci90": [
+    58.7,
+    63.5
+   ],
+   "verdict": "PROMISING",
+   "splits": {
+    "spot": {},
+    "game_j": {
+     "j0": {
+      "n": 3308,
+      "win%": 51.0,
+      "roi%": -2.73,
+      "beat_close%": 61.3,
+      "ties": 96,
+      "roi_at_close%": -2.69,
+      "dates": 40
+     }
+    },
+    "side": {
+     "over": {
+      "n": 334,
+      "win%": 45.2,
+      "roi%": -10.89,
+      "beat_close%": 63.7,
+      "ties": 15,
+      "roi_at_close%": -9.44,
+      "dates": 37
+     },
+     "under": {
+      "n": 2974,
+      "win%": 51.6,
+      "roi%": -1.82,
+      "beat_close%": 61.0,
+      "ties": 81,
+      "roi_at_close%": -1.93,
+      "dates": 40
+     }
+    },
+    "book": {
+     "dk": {
+      "n": 1712,
+      "win%": 51.6,
+      "roi%": -3.02,
+      "beat_close%": 59.8,
+      "ties": 49,
+      "roi_at_close%": -3.04,
+      "dates": 40
+     },
+     "fd": {
+      "n": 1596,
+      "win%": 50.3,
+      "roi%": -2.42,
+      "beat_close%": 62.9,
+      "ties": 47,
+      "roi_at_close%": -2.29,
+      "dates": 39
+     }
+    },
+    "market": {
+     "assists": {
+      "n": 751,
+      "win%": 50.9,
+      "roi%": -2.58,
+      "beat_close%": 62.3,
+      "ties": 23,
+      "roi_at_close%": -0.21,
+      "dates": 38
+     },
+     "points": {
+      "n": 976,
+      "win%": 51.6,
+      "roi%": -2.02,
+      "beat_close%": 57.8,
+      "ties": 25,
+      "roi_at_close%": -2.43,
+      "dates": 40
+     },
+     "rebounds": {
+      "n": 960,
+      "win%": 51.4,
+      "roi%": -1.94,
+      "beat_close%": 62.7,
+      "ties": 22,
+      "roi_at_close%": -2.45,
+      "dates": 39
+     },
+     "threes": {
+      "n": 621,
+      "win%": 49.4,
+      "roi%": -5.27,
+      "beat_close%": 63.3,
+      "ties": 26,
+      "roi_at_close%": -6.36,
+      "dates": 40
+     }
+    }
+   }
+  },
+  "MODEL +0m": {
+   "n": 3301,
+   "win%": 51.0,
+   "roi%": -2.66,
+   "beat_close%": 61.3,
+   "ties": 91,
+   "roi_at_close%": -2.61,
+   "dates": 40,
+   "roi_ci90": [
+    -4.8,
+    -0.4
+   ],
+   "beat_ci90": [
+    58.8,
+    63.5
+   ],
+   "verdict": "PROMISING"
+  },
+  "MODEL +15m": {
+   "n": 3320,
+   "win%": 51.1,
+   "roi%": -2.48,
+   "beat_close%": 61.2,
+   "ties": 99,
+   "roi_at_close%": -2.51,
+   "dates": 40,
+   "roi_ci90": [
+    -4.7,
+    -0.1
+   ],
+   "beat_ci90": [
+    58.7,
+    63.4
+   ],
+   "verdict": "PROMISING"
+  },
+  "BLIND +5m": {
+   "n": 5052,
+   "win%": 51.8,
+   "roi%": -3.18,
+   "beat_close%": 58.4,
+   "ties": 157,
+   "roi_at_close%": -2.72,
+   "dates": 40,
+   "roi_ci90": [
+    -5.7,
+    -0.4
+   ],
+   "beat_ci90": [
+    56.3,
+    60.2
+   ],
+   "verdict": "PROMISING",
+   "splits": {
+    "spot": {},
+    "game_j": {
+     "j0": {
+      "n": 5052,
+      "win%": 51.8,
+      "roi%": -3.18,
+      "beat_close%": 58.4,
+      "ties": 157,
+      "roi_at_close%": -2.72,
+      "dates": 40
+     }
+    },
+    "side": {
+     "over": {
+      "n": 1213,
+      "win%": 48.3,
+      "roi%": -6.44,
+      "beat_close%": 55.1,
+      "ties": 51,
+      "roi_at_close%": -4.99,
+      "dates": 40
+     },
+     "under": {
+      "n": 3839,
+      "win%": 53.0,
+      "roi%": -2.15,
+      "beat_close%": 59.4,
+      "ties": 106,
+      "roi_at_close%": -2.02,
+      "dates": 40
+     }
+    },
+    "book": {
+     "dk": {
+      "n": 2590,
+      "win%": 53.1,
+      "roi%": -2.32,
+      "beat_close%": 56.7,
+      "ties": 79,
+      "roi_at_close%": -2.18,
+      "dates": 40
+     },
+     "fd": {
+      "n": 2462,
+      "win%": 50.6,
+      "roi%": -4.08,
+      "beat_close%": 60.3,
+      "ties": 78,
+      "roi_at_close%": -3.33,
+      "dates": 40
+     }
+    },
+    "market": {
+     "assists": {
+      "n": 1081,
+      "win%": 51.5,
+      "roi%": -4.0,
+      "beat_close%": 58.9,
+      "ties": 30,
+      "roi_at_close%": -1.31,
+      "dates": 40
+     },
+     "points": {
+      "n": 1348,
+      "win%": 52.3,
+      "roi%": -1.36,
+      "beat_close%": 56.0,
+      "ties": 44,
+      "roi_at_close%": -1.5,
+      "dates": 40
+     },
+     "rebounds": {
+      "n": 1312,
+      "win%": 53.3,
+      "roi%": -0.5,
+      "beat_close%": 61.5,
+      "ties": 34,
+      "roi_at_close%": -0.34,
+      "dates": 40
+     },
+     "threes": {
+      "n": 1311,
+      "win%": 50.2,
+      "roi%": -7.05,
+      "beat_close%": 57.4,
+      "ties": 49,
+      "roi_at_close%": -7.53,
+      "dates": 40
+     }
+    }
+   }
+  },
+  "BLIND +0m": {
+   "n": 5052,
+   "win%": 51.8,
+   "roi%": -3.25,
+   "beat_close%": 58.4,
+   "ties": 155,
+   "roi_at_close%": -2.82,
+   "dates": 40,
+   "roi_ci90": [
+    -5.8,
+    -0.4
+   ],
+   "beat_ci90": [
+    56.2,
+    60.2
+   ],
+   "verdict": "PROMISING"
+  },
+  "BLIND +15m": {
+   "n": 5056,
+   "win%": 51.9,
+   "roi%": -3.17,
+   "beat_close%": 58.4,
+   "ties": 158,
+   "roi_at_close%": -2.81,
+   "dates": 40,
+   "roi_ci90": [
+    -5.6,
+    -0.4
+   ],
+   "beat_ci90": [
+    56.3,
+    60.2
+   ],
+   "verdict": "PROMISING"
+  }
+ }
+}

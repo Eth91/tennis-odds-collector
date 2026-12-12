@@ -93,3 +93,29 @@ BLIND is judged by the same lines and reported, but cannot pass the test on its 
   tuned on it.
 - Rebound and assist roles also depend on who plays center / handles the ball; the model only knows minutes,
   position groups and WOWY.
+
+## Result (2026-12-12, run on the 2026-12-12 backup: 341 games, 2026-10-22 .. 2026-12-10)
+`audit/rolex/run1/` (bets per cell, `result.json`).
+
+| cell (+5 min) | bets | win | ROI (90%) | beat close (90%) | ROI at close | verdict |
+|---|---|---|---|---|---|---|
+| MODEL | 5,071 | 52.8% | **+2.0%** (-0.2, +4.0) | 66.3% (64.7, 67.9) | +1.6% | PASS by the registered lines |
+| BLIND | 7,848 | 52.8% | -0.6% (-2.5, +1.2) | 62.2% | -0.8% | PROMISING |
+
++0 min: MODEL +2.1%; +15 min: +1.3%. Splits (MODEL, not evidence): teammate_out +4.3% (2,753), teammate_back
++0.5% (2,714), self_back +6.8% (354), new_starter +9.9% (168), to_bench +16.5% (128); overs +5.6% (1,736), unders
++0.2% (3,335); j1/j2/j3 +2.1/+2.2/+1.7%.
+
+## Exploratory control, added after the result (not registered)
+The same rules on players with **no** spot at the same moments (`nba_rolex.py placebo`, `audit/rolex/placebo/`):
+MODEL 3,308 bets, ROI **-2.7%** (-4.8, -0.4), beat close **61.3%**; BLIND -3.2%, beat close 58.4%.
+
+**Reading.**
+- The registered beat-the-close bar was weaker than intended: the model's direction beats the close about 61% of the
+  time with no role news at all (lines drift toward recent-form projections). Role spots add about 5 points of
+  beat rate (66% vs 61%) and about 4.7 points of ROI (+2.0% vs -2.7%).
+- ROI at the bet price is only 0.5 points above ROI at the close: the line moves are small, so being early buys
+  little. Most of the gain over the control would still have been there at the close in this sample, which the
+  2023-25 tip-line tests (ROLE_OPEN Test B, Roles L3) did not find.
+- The ROI interval includes 0. Seven weeks; bets are correlated within games.
+- Overall: PASS on paper, weak in substance. Next step per the registration is a forward paper test, no money.

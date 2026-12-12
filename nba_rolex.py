@@ -33,6 +33,7 @@ MARKETS = {"points": "pts", "rebounds": "reb", "assists": "ast", "threes": "fg3m
 DIR_PCT = 0.08                                   # role direction: projection >= 8% above / below his last 10
 EV_MIN = 0.05
 DELAYS = (5, 0, 15)                              # minutes from the news to the bet; 5 is primary
+PLACEBO = False                                  # exploratory control: players with NO spot, same rules
 
 
 # ---------------------------------------------------------------- box scores
@@ -608,7 +609,9 @@ def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
                 team_spots += [("teammate_back", rg[0], x) for x, rg in back.items()]
                 for p, (v, why) in adj.items():
                     spots = [(k, j) for k, j, x in team_spots if x != p] + why
-                    if not spots:
+                    if not spots and not PLACEBO:
+                        continue
+                    if spots and PLACEBO:
                         continue
                     info["spot_moments"] += 1
                     used0 = sum(b[p]["fga"] + 0.44 * b[p]["fta"] for _d, _g, b in prior[-5:] if p in b)
@@ -736,7 +739,7 @@ def report(bets, info, out_dir):
         if d == 5:
             sp = {}
             split = {"spot": lambda r: sorted({k for k, _j in r["spots"]}),
-                     "game_j": lambda r: [f"j{min(j for _k, j in r['spots'])}"],
+                     "game_j": lambda r: [f"j{min((j for _k, j in r['spots']), default=0)}"],
                      "side": lambda r: [r["side"]], "book": lambda r: [r["book"]], "market": lambda r: [r["market"]]}
             for nm, f in split.items():
                 grp = defaultdict(list)
@@ -758,7 +761,8 @@ if __name__ == "__main__":
         json.dump(res, open(sys.argv[4], "w"), indent=1)
         for k, v in res.items():
             print(f"{k:40s} n={v['n']:6d}  resid {v['resid']:+.2f} min")
-    elif sys.argv[1] == "test":
+    elif sys.argv[1] in ("test", "placebo"):
+        PLACEBO = sys.argv[1] == "placebo"
         b, i = run_test(*sys.argv[2:8])
         r = report(b, i, sys.argv[8])
         print(json.dumps(r["info"]))

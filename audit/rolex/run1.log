@@ -1,0 +1,8 @@
+{"lineup_alerts": 668, "limit_posts": 15, "nolimit_posts": 7, "unparsed_posts": 7, "games": 341, "moments": 57370, "spot_moments": 425120}
+MODEL +5m {'n': 5071, 'win%': 52.8, 'roi%': 2.03, 'beat_close%': 66.3, 'ties': 271, 'roi_at_close%': 1.56, 'dates': 39, 'roi_ci90': [-0.2, 4.0], 'beat_ci90': [64.7, 67.9], 'verdict': 'PASS'}
+MODEL +0m {'n': 5109, 'win%': 52.8, 'roi%': 2.07, 'beat_close%': 66.8, 'ties': 234, 'roi_at_close%': 1.67, 'dates': 39, 'roi_ci90': [-0.1, 4.1], 'beat_ci90': [65.3, 68.3], 'verdict': 'PASS'}
+MODEL +15m {'n': 5003, 'win%': 52.5, 'roi%': 1.28, 'beat_close%': 64.2, 'ties': 380, 'roi_at_close%': 0.96, 'dates': 39, 'roi_ci90': [-0.9, 3.3], 'beat_ci90': [62.4, 65.8], 'verdict': 'PASS'}
+BLIND +5m {'n': 7848, 'win%': 52.8, 'roi%': -0.63, 'beat_close%': 62.2, 'ties': 383, 'roi_at_close%': -0.83, 'dates': 39, 'roi_ci90': [-2.5, 1.2], 'beat_ci90': [60.8, 63.5], 'verdict': 'PROMISING'}
+BLIND +0m {'n': 7849, 'win%': 52.9, 'roi%': -0.44, 'beat_close%': 63.2, 'ties': 338, 'roi_at_close%': -0.67, 'dates': 39, 'roi_ci90': [-2.4, 1.4], 'beat_ci90': [61.9, 64.4], 'verdict': 'PROMISING'}
+BLIND +15m {'n': 7857, 'win%': 52.5, 'roi%': -1.3, 'beat_close%': 60.3, 'ties': 532, 'roi_at_close%': -1.45, 'dates': 39, 'roi_ci90': [-3.2, 0.5], 'beat_ci90': [58.9, 61.7], 'verdict': 'PROMISING'}
+python3 nba_rolex.py test $D/nba_matchup.20261212.sqlite      audit/rolex/run  63.97s user 5.51s system 67% cpu 1:43.26 total
