@@ -1830,8 +1830,8 @@ function tabbar() {
 // most minutes) and the stat are the view's own (ST.wt, ST.wo, ST.ws); a tap on a teammate opens his page ──
 const WOWY = new Map();
 const WOWY_MIN = 1200;                    // seconds apart (20 min) before a teammate's split is shown as more than a small sample
-const WOWY_STATS = [["points", "Points"], ["rebounds", "Rebounds"], ["assists", "Assists"], ["threes", "3PM"], ["pra", "PRA"],
-                    ["pts_reb", "P+R"], ["pts_ast", "P+A"], ["reb_ast", "R+A"], ["fga", "FGA"], ["usg", "Usage"]];
+const WOWY_STATS = [["points", "Points"], ["usg", "Usage"], ["rebounds", "Rebounds"], ["assists", "Assists"], ["threes", "3PM"], ["pra", "PRA"],
+                    ["pts_reb", "P+R"], ["pts_ast", "P+A"], ["reb_ast", "R+A"], ["fga", "FGA"]];
 let WOWY_ME = null, WOWY_GO = false;     // the player whose prop page sent us here (toWowy): his row marked, scrolled to once
 const NHL_WOWY = [["points", "Points"], ["goals", "Goals"], ["assists", "Assists"], ["shots", "SOG"], ["attempts", "Attempts"],
                   ["blocks", "Blocks"], ["hits", "Hits"], ["ppp", "PPP"], ["saves", "Saves"]];
