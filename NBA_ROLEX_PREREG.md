@@ -1,0 +1,95 @@
+# PRE-REGISTRATION: ROLEX, role changes bet at the first line after the news (games 1-3)
+
+Written 2026-12-12, before any 2026-27 price, close or result was read by this test. The only thing run so far is
+the 2025-26 fit below (box scores only, no lines).
+
+## The user's thesis (2026-12-12)
+"Build me a betting model that predicts players' usage for that game using their projected minutes; only bet on
+players whose usage likely goes up or down due to an injury or elevated role, or they have less of a role for any
+reason like coach's decision or injury, a guy returns from injury on a minutes limit etc. Most of this info can be
+received from Underdog NBA. That's the main way to make money in the NBA: betting on elevated roles before they
+change, usually possible in the first game with the role change, then the second, then the third. After that the
+books have mostly adjusted."
+
+## What earlier tests did not cover
+Roles L3, next-man-up and the injury-reaction tests all priced at the tip line (or tested stale lines without a
+model). ROLE_OPEN bets only openers posted after an Out report (17 forward bets in 7 weeks). This test prices every
+role change at the first line **after the news**, for the event types the user named, with a minutes x usage model.
+
+## Data (copies of the VM's 2026-12-12 nightly backup, sha256 checked)
+- Lines: `nba_lines` change log, FanDuel and DraftKings, 2026-10-22 .. 2026-12-12. Markets: points, rebounds,
+  assists, threes (the four with a fitted negative-binomial dispersion).
+- News: the official injury report every 15 minutes (`nba_news.snapshots`), Underdog's out/doubtful items
+  (`news_items`, source x) and the raw @UnderdogNBA log (lineup alerts, minutes limits).
+- Box scores: `nba_matchup.player_games` (2025-26 for the fit, 2026-27 for history and grading, to 2026-12-10).
+
+## The projection (`nba_rolex.py`)
+1. **Base:** `nba_role.project` v3 (ROLE_OPEN's model): minutes from his last 5 games, the minutes of tonight's
+   absent rotation players spread by minutes and position, a WOWY blend, team volume conserved. Rates blend this
+   season with 2025-26.
+2. **Who is in:** players who played for the team in its last 10 games, plus any rotation player back from an
+   absence, minus every player listed Out or Doubtful on the latest report at the moment (or posted out by Underdog).
+3. **Role corrections, fit on 2025-26** (minutes: actual minus v3, `audit/rolex/fit_2025_26.json`), added to his
+   projected minutes, volume scaled with them, when the event is known at the moment:
+
+   | event (games 1-3) | base < 15 min | 15-25 | 25+ |
+   |---|---|---|---|
+   | new starter (Underdog lineup alert), j1 / j2 / j3 | +8.3 / +6.3 / 0 (n 11) | +2.8 / +2.1 / +1.7 | 0 / +0.4 / -0.6 |
+   | sent to the bench after >= 3 starts, j1 / j2 / j3 | 0 (n < 30) | -3.0 / -3.1 / -2.1 | -4.4 / -3.8 / -3.2 |
+
+   Back from an absence (>= 2 games missed): j1 -0.4 / -0.9 / -1.8 for 2-4 / 5-9 / 10+ missed; j2 +0.6 / +0.9 / -0.5;
+   j3 +1.5 / +1.1 / +1.3. Buckets with n < 30 get 0.
+4. **Minutes limit** (Underdog post naming him, not a "no minutes limit" post): his minutes become the stated number
+   (a range's midpoint) or, with no number, 75% of his projection (an assumption, not fit). A minutes limit applies
+   to games 1-3 only if a post is found for that game.
+5. **Usage** (shown and logged, not a separate input): shot usage = (FGA + 0.44 FTA) per minute over the team's,
+   x 20, before and after the event.
+
+## The spots (B = the player bet)
+At a moment t, B is in a spot if any of these is known at t and is game 1, 2 or 3 of it:
+- **teammate_out:** a rotation teammate (>= 17 min over >= 3 games) Out/Doubtful, absence game n <= 3.
+- **teammate_back:** a rotation teammate who missed >= 2 straight games is in (not Out/Doubtful on a report for
+  tonight that lists the team), his return game j <= 3.
+- **self_back:** B himself, return game j <= 3.
+- **new_starter / to_bench:** from tonight's Underdog lineup alert (posted before tip).
+- **limit:** an Underdog minutes-limit post for B tonight.
+
+**Role direction:** the projection of the market's stat vs B's mean in his last 10 games: >= 8% above is up,
+>= 8% below is down, else no spot.
+
+## The moments
+For each team-game: every report mark for that game date, every Underdog out item, lineup alert and limit post for
+the team or its players, and each book's opener. At each moment t the projection is recomputed with what is known
+at t. **The bet price is the book's main rung at t + 5 minutes** (a phone ping and a person betting), or its first
+two-sided main rung after that if none is up. Also reported: + 0 and + 15 minutes.
+
+## The bets
+- **MODEL (primary):** B in a spot, the side matches the role direction (up = over, down = under), and the model's
+  P(side) x price - 1 >= 5% (negative binomial, `nba_role.NB_R`). The first moment that fires, per
+  (game, player, market, side); FanDuel or DraftKings, whichever has the higher EV at that moment.
+- **BLIND (the user's heuristic, secondary):** B in a spot with a direction, the direction's side, no EV filter,
+  first moment, best price of the two books.
+- A player who does not play is void (as the books do).
+
+## Measures
+- **ROI** at the bet price, flat 1 unit; win rate.
+- **Beat the close:** the same book's main rung at tip: an over beats the close if the closing line is higher, or
+  the same line with a higher no-vig over probability (mirror for unders). Ties reported apart.
+- **ROI at the close:** the same side at the tip's main rung, graded at that line (what earlier tests found priced).
+- 90% intervals by resampling game dates (2,000 reps).
+- Splits: spot type, game j (1/2/3), side, book, market, delay.
+
+## Verdict (MODEL, + 5 minutes)
+- **PASS:** beat-the-close rate's 90% lower bound > 50%, AND ROI > 0, AND ROI > ROI at the close. Then it goes to
+  a forward paper test with phone pings before any real money.
+- **PROMISING:** beat-the-close lower bound > 50% but ROI <= 0 (prices move our way; too few bets to show profit).
+- **FAIL:** otherwise.
+BLIND is judged by the same lines and reported, but cannot pass the test on its own.
+
+## Honest limits, stated now
+- Seven weeks (about 350 games). A few hundred bets give an ROI interval of about +/-10%: only a large edge shows.
+- Underdog news is reconstructed from the log's timestamps (the VM's read time, seconds to minutes after posting).
+- The 2026-27 season was already examined by ROLE_OPEN's forward record (17 bets) and Pickz pages; nothing here was
+  tuned on it.
+- Rebound and assist roles also depend on who plays center / handles the ball; the model only knows minutes,
+  position groups and WOWY.
