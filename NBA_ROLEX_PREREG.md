@@ -145,3 +145,11 @@ Scripts: `audit/rolex/why/why.py` (joins each bet to its box score) and `audit/r
   | FOCUS overs | 917 | +9.8% (+4.0, +15.6) | | +9.5% | +10.0% |
   | FOCUS unders | 920 | +3.8% (−1.9, +8.8) | | | |
 - **Warning from the control.** Players with no role change whose projected usage moves 2+ also made money: overs +8.8% (864 bets), unders +3.1%. So the FOCUS edge may be "projected usage up → over", not the news.
+
+### TOP5 (2026-12-12, exploratory)
+- **Rule.** Take FOCUS overs where projected minutes are 20 or more. Each night, keep the 5 with the highest model EV, one per player.
+- **How the ranking was chosen.** Several rankers were compared on half A; EV ranked best there (+26.3% ROI).
+- **Half B result.** EV ranking: 96 bets, +11.7%. Five random picks from the same pool: +6.8%.
+- **All dates.** 175 bets (4.7 a night), 58.3% wins, ROI +18.3% (90% CI +5.8 to +30.8), beat the close 68%.
+- **Why picks lost:** didn't produce despite normal minutes 38%, played under 75% of projected minutes 26%, lost by 1 or less 23%, blowout 12%.
+- Script: `audit/rolex/why/top5.py`.
