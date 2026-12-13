@@ -119,3 +119,29 @@ MODEL 3,308 bets, ROI **-2.7%** (-4.8, -0.4), beat close **61.3%**; BLIND -3.2%,
   2023-25 tip-line tests (ROLE_OPEN Test B, Roles L3) did not find.
 - The ROI interval includes 0. Seven weeks; bets are correlated within games.
 - Overall: PASS on paper, weak in substance. Next step per the registration is a forward paper test, no money.
+
+## Review of run1: why bets win and lose (2026-12-12, after the result; exploratory)
+
+Everything below was found by looking at run1's results, so none of it counts as a test. Only a forward test can confirm it.
+Scripts: `audit/rolex/why/why.py` (joins each bet to its box score) and `audit/rolex/why/back_check.py`. Halves: A = Oct 22–Nov 16, B = Nov 17–Dec 10.
+
+- **Overconfident.** The model's win chance runs 50–77%, but actual wins stay at 46–56% whatever the model says.
+- **Phantom minute cuts.** When the model cuts a player's minutes (not a bench move), he loses 0–7% of the cut in reality (A: −3.9 model vs −0.0 real; B: −4.8 vs −0.3). Boosts come about 65% true in both halves. Teammate-back cuts are the bulk of this: model −4.3, real −0.1. In about 22% of teammate-back bets, the "returning" teammate did not play (ROI −5.9%).
+- **v2 (`test2`, KEEP_UP 0.65, cuts dropped, win chance shrunk toward the no-vig price by W) is not better.** MODEL +5m:
+
+  | W | Bets | ROI |
+  |---|---|---|
+  | 1.0 | 3,807 | −0.1% |
+  | 0.5 | 2,264 | +0.4% |
+  | 0.3 | 843 | +1.3% |
+
+  More accurate minutes did not mean more profit.
+- **What made the money:**
+
+  | Group | Bets | ROI (90% CI) | Beat close | A | B |
+  |---|---|---|---|---|---|
+  | Bets whose only spot is teammate_back | 1,906 | −2.4% | | | |
+  | FOCUS (drop teammate_back-only; need usage ±2 or a new_starter / to_bench / self_back spot) | 1,837 | +6.8% (+2.5, +11.0) | 60% | +8.6% | +5.1% |
+  | FOCUS overs | 917 | +9.8% (+4.0, +15.6) | | +9.5% | +10.0% |
+  | FOCUS unders | 920 | +3.8% (−1.9, +8.8) | | | |
+- **Warning from the control.** Players with no role change whose projected usage moves 2+ also made money: overs +8.8% (864 bets), unders +3.1%. So the FOCUS edge may be "projected usage up → over", not the news.

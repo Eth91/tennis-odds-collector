@@ -1,0 +1,150 @@
+{
+ "all": {
+  "n": 24969,
+  "resid": 0.11
+ },
+ "new_starter j1 base 15-25": {
+  "n": 650,
+  "resid": 2.76
+ },
+ "new_starter j1 base 25+": {
+  "n": 302,
+  "resid": -0.03
+ },
+ "new_starter j1 base <15": {
+  "n": 198,
+  "resid": 8.29
+ },
+ "new_starter j2 base 15-25": {
+  "n": 303,
+  "resid": 2.13
+ },
+ "new_starter j2 base 25+": {
+  "n": 220,
+  "resid": 0.36
+ },
+ "new_starter j2 base <15": {
+  "n": 40,
+  "resid": 6.31
+ },
+ "new_starter j3 base 15-25": {
+  "n": 172,
+  "resid": 1.69
+ },
+ "new_starter j3 base 25+": {
+  "n": 221,
+  "resid": -0.56
+ },
+ "new_starter j3 base <15": {
+  "n": 11,
+  "resid": 8.06
+ },
+ "return j1 missed 10+": {
+  "n": 213,
+  "resid": -1.83
+ },
+ "return j1 missed 2-4": {
+  "n": 1084,
+  "resid": -0.38
+ },
+ "return j1 missed 5-9": {
+  "n": 346,
+  "resid": -0.85
+ },
+ "return j2 missed 10+": {
+  "n": 135,
+  "resid": -0.52
+ },
+ "return j2 missed 2-4": {
+  "n": 711,
+  "resid": 0.61
+ },
+ "return j2 missed 5-9": {
+  "n": 201,
+  "resid": 0.9
+ },
+ "return j3 missed 10+": {
+  "n": 101,
+  "resid": 1.32
+ },
+ "return j3 missed 2-4": {
+  "n": 513,
+  "resid": 1.53
+ },
+ "return j3 missed 5-9": {
+  "n": 134,
+  "resid": 1.14
+ },
+ "tmback j1 base 15-25": {
+  "n": 3213,
+  "resid": 0.04
+ },
+ "tmback j1 base 25+": {
+  "n": 4346,
+  "resid": -0.67
+ },
+ "tmback j1 base <15": {
+  "n": 1768,
+  "resid": 2.31
+ },
+ "tmback j2 base 15-25": {
+  "n": 1448,
+  "resid": -0.06
+ },
+ "tmback j2 base 25+": {
+  "n": 1868,
+  "resid": -0.74
+ },
+ "tmback j2 base <15": {
+  "n": 770,
+  "resid": 1.99
+ },
+ "tmback j3 base 15-25": {
+  "n": 752,
+  "resid": -0.09
+ },
+ "tmback j3 base 25+": {
+  "n": 959,
+  "resid": -0.56
+ },
+ "tmback j3 base <15": {
+  "n": 370,
+  "resid": 1.55
+ },
+ "to_bench j1 base 15-25": {
+  "n": 122,
+  "resid": -3.03
+ },
+ "to_bench j1 base 25+": {
+  "n": 231,
+  "resid": -4.37
+ },
+ "to_bench j1 base <15": {
+  "n": 7,
+  "resid": -2.93
+ },
+ "to_bench j2 base 15-25": {
+  "n": 103,
+  "resid": -3.14
+ },
+ "to_bench j2 base 25+": {
+  "n": 130,
+  "resid": -3.79
+ },
+ "to_bench j2 base <15": {
+  "n": 7,
+  "resid": -4.63
+ },
+ "to_bench j3 base 15-25": {
+  "n": 99,
+  "resid": -2.13
+ },
+ "to_bench j3 base 25+": {
+  "n": 80,
+  "resid": -3.23
+ },
+ "to_bench j3 base <15": {
+  "n": 11,
+  "resid": -0.44
+ }
+}

@@ -12,6 +12,7 @@ Usage here is shot usage: (FGA + 0.44 FTA) per minute against the team's per min
 import bisect
 import datetime as dt
 import json
+import os
 import math
 import random
 import re
@@ -34,6 +35,9 @@ DIR_PCT = 0.08                                   # role direction: projection >=
 EV_MIN = 0.05
 DELAYS = (5, 0, 15)                              # minutes from the news to the bet; 5 is primary
 PLACEBO = False                                  # exploratory control: players with NO spot, same rules
+V2 = False                                       # v2 (after run1 review): teammate-back minutes from 2025-26 fit
+KEEP_UP = 0.65                                   #   minutes boost kept; cuts dropped unless benched / limit
+W = 1.0                                          #   and win chance shrunk toward the book's: W*model + (1-W)*no-vig
 
 
 # ---------------------------------------------------------------- box scores
@@ -198,6 +202,9 @@ def fit(matchup_db, gamelogs_db, season="2025-26"):
                 ss = h.start_streak(team, date, p, b[p]["starter"])
                 if ss:
                     acc[f"{ss[0]} j{ss[1]} base {min_bucket(base)}"].append(res)
+                tb = [rx[0] for x in played - {p} if (rx := h.return_game(team, date, x)) and rx[0] <= MAX_J]
+                if tb and not rg:
+                    acc[f"tmback j{min(tb)} base {min_bucket(base)}"].append(res)
                 acc["all"].append(res)
     return {k: {"n": len(v), "resid": round(sum(v) / len(v), 2)} for k, v in sorted(acc.items())}
 
@@ -600,6 +607,10 @@ def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
                             j, miss = back[p]
                             m += adjustment(fitd, f"return j{j} missed {miss_bucket(miss)}")
                             why.append(("self_back", j))
+                        if V2:                                     # run1 review: boosts ~65% real, cuts ~0%
+                            dm = m - v["base_min"]
+                            benched = any(w[0] == "to_bench" for w in why)
+                            m = v["base_min"] + (KEEP_UP * dm if dm > 0 else KEEP_UP * dm if benched else 0.0)
                         if p in lim:
                             m = lim[p] if lim[p] else LIMIT_FACTOR * m
                             why.append(("limit", 1))
@@ -634,7 +645,11 @@ def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
                                     continue
                                 ts_, line, o, u = r
                                 price = o if dirn == "over" else u
-                                ev = p_side(mu, market, line, dirn) * price - 1
+                                pm = p_side(mu, market, line, dirn)
+                                if V2:
+                                    nv = no_vig(o, u)
+                                    pm = W * pm + (1 - W) * (nv if dirn == "over" else 1 - nv)
+                                ev = pm * price - 1
                                 cand.append((ev, book, ts_, line, o, u, price))
                             if not cand:
                                 continue
@@ -761,8 +776,10 @@ if __name__ == "__main__":
         json.dump(res, open(sys.argv[4], "w"), indent=1)
         for k, v in res.items():
             print(f"{k:40s} n={v['n']:6d}  resid {v['resid']:+.2f} min")
-    elif sys.argv[1] in ("test", "placebo"):
-        PLACEBO = sys.argv[1] == "placebo"
+    elif sys.argv[1] in ("test", "placebo", "test2", "placebo2"):
+        PLACEBO = sys.argv[1].startswith("placebo")
+        V2 = sys.argv[1].endswith("2")
+        W = float(os.environ.get("ROLEX_W", "1.0"))
         b, i = run_test(*sys.argv[2:8])
         r = report(b, i, sys.argv[8])
         print(json.dumps(r["info"]))

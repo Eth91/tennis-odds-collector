@@ -1,0 +1,7 @@
+{"lineup_alerts": 668, "limit_posts": 15, "nolimit_posts": 7, "unparsed_posts": 7, "games": 341, "moments": 57370, "spot_moments": 425120}
+MODEL +5m {'n': 843, 'win%': 49.6, 'roi%': 1.26, 'beat_close%': 70.2, 'ties': 50, 'roi_at_close%': -0.84, 'dates': 39, 'roi_ci90': [-5.4, 8.5], 'beat_ci90': [67.9, 72.6], 'verdict': 'PASS'}
+MODEL +0m {'n': 855, 'win%': 49.7, 'roi%': 1.45, 'beat_close%': 71.5, 'ties': 44, 'roi_at_close%': -0.44, 'dates': 39, 'roi_ci90': [-5.3, 8.7], 'beat_ci90': [69.1, 74.0], 'verdict': 'PASS'}
+MODEL +15m {'n': 829, 'win%': 49.1, 'roi%': 0.11, 'beat_close%': 67.3, 'ties': 63, 'roi_at_close%': -1.56, 'dates': 39, 'roi_ci90': [-7.0, 7.6], 'beat_ci90': [64.0, 70.7], 'verdict': 'PASS'}
+BLIND +5m {'n': 6977, 'win%': 51.8, 'roi%': -2.19, 'beat_close%': 60.7, 'ties': 356, 'roi_at_close%': -2.37, 'dates': 39, 'roi_ci90': [-4.2, -0.1], 'beat_ci90': [59.6, 61.8], 'verdict': 'PROMISING'}
+BLIND +0m {'n': 6977, 'win%': 51.9, 'roi%': -2.06, 'beat_close%': 61.4, 'ties': 323, 'roi_at_close%': -2.28, 'dates': 39, 'roi_ci90': [-4.1, 0.1], 'beat_ci90': [60.3, 62.5], 'verdict': 'PROMISING'}
+BLIND +15m {'n': 6984, 'win%': 51.5, 'roi%': -2.75, 'beat_close%': 58.7, 'ties': 496, 'roi_at_close%': -2.85, 'dates': 39, 'roi_ci90': [-4.7, -0.7], 'beat_ci90': [57.5, 59.9], 'verdict': 'PROMISING'}
