@@ -153,3 +153,28 @@ Scripts: `audit/rolex/why/why.py` (joins each bet to its box score) and `audit/r
 - **All dates.** 175 bets (4.7 a night), 58.3% wins, ROI +18.3% (90% CI +5.8 to +30.8), beat the close 68%.
 - **Why picks lost:** didn't produce despite normal minutes 38%, played under 75% of projected minutes 26%, lost by 1 or less 23%, blowout 12%.
 - Script: `audit/rolex/why/top5.py`.
+
+## Live rule: forward paper test (frozen 2026-12-12, before any live pick)
+A best-of-night top 5 can't be known live, so the live rule uses a fixed cutoff instead: **EV ≥ 20%**. On run1 that averages 5.7 picks a night.
+
+| | Half A | Half B |
+|---|---|---|
+| At the bet price | +27.3% | +9.0% |
+| At the closing price | +22.6% | +3.7% |
+
+The edge fades toward tip, so each pick is pinged the moment it qualifies.
+
+**Rule:**
+- A role spot that is not only a teammate coming back.
+- Usage moves 2+, or a new_starter, to_bench or self_back spot.
+- OVER only.
+- Projected minutes 20 or more.
+- Projection at least 8% above the last-10 average.
+- Best FanDuel or DraftKings main line with EV ≥ 20%.
+- One pick per player per night.
+
+**How it runs:** `rolex_live.py` runs on the VM every 5 minutes. It reads the board (current lines), the official report, Underdog outs and lineups, and box scores, and logs to `rolex_picks.jsonl`. Grading runs each morning; a void counts as no bet. Stakes are 1 unit flat, paper only.
+
+**Check point:** after about 100 picks (roughly 3–4 weeks), compare ROI and the close-line rate with run1's half B. Expect about +9% at best; around 0% means the edge was the backtest's luck.
+
+**Known gap at start:** the Underdog X cookie expired on 2026-12-11, so there are no lineup or out posts until the user refreshes it. Until then, spots come from the official report only.

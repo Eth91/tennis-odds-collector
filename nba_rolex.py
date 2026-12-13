@@ -27,6 +27,7 @@ import nba_role as NR                                                         # 
 
 COLS = ("min", "fga", "fta", "fg3a", "fg3m", "reb", "ast", "pts", "tov")
 ROT_MIN, ROT_GAMES = 17.0, 3                     # a rotation player (as ROLE_OPEN): >= 17 min over >= 3 games
+URI = "immutable=1"                             # backtest reads frozen copies; live sets "mode=ro"
 MAX_J = 3                                        # games 1-3 of a change
 RET_MISSED = 2                                   # a return: >= 2 straight team games missed
 LIMIT_FACTOR = 0.75                              # a stated minutes limit with no number: 75% of base (assumed)
@@ -43,7 +44,7 @@ W = 1.0                                          #   and win chance shrunk towar
 # ---------------------------------------------------------------- box scores
 
 def load_box(matchup_db, season):
-    c = sqlite3.connect(f"file:{matchup_db}?immutable=1", uri=True)
+    c = sqlite3.connect(f"file:{matchup_db}?{URI}", uri=True)
     q = ("SELECT p.gid, g.date, p.team, p.pid, p.pos, p.starter, p.min, p.fga, p.fta, p.fg3a, p.fg3m, p.reb, p.ast, "
          "p.pts, p.tov FROM player_games p JOIN games g ON g.gid = p.gid WHERE g.season = ?")
     rows = []
@@ -246,11 +247,13 @@ def name_index(rows):
 class Names:
     """Player names -> pids per team, from the lines db's player column (FanDuel/DraftKings spellings)."""
 
-    def __init__(self, lines_db, team_of):
-        c = sqlite3.connect(f"file:{lines_db}?immutable=1", uri=True)
+    def __init__(self, lines_db, team_of, pairs=None):
+        if pairs is None:
+            c = sqlite3.connect(f"file:{lines_db}?{URI}", uri=True)
+            pairs = c.execute("SELECT pid, player FROM quotes GROUP BY pid, player").fetchall()
         self.full = {}
         self.by_team = defaultdict(list)
-        for pid, name in c.execute("SELECT pid, player FROM quotes GROUP BY pid, player"):
+        for pid, name in pairs:
             if pid is None:
                 continue
             t = norm(name)
@@ -348,16 +351,18 @@ def parse_underdog(path, names, team_dates):
 class Reports:
     """Official report states per (game_date, team): [(published_at, {pid: status})], and Underdog 'out' items."""
 
-    def __init__(self, news_db):
-        c = sqlite3.connect(f"file:{news_db}?immutable=1", uri=True)
+    def __init__(self, news_db, since="0000"):
+        c = sqlite3.connect(f"file:{news_db}?{URI}", uri=True, timeout=30)
         marks = defaultdict(lambda: defaultdict(dict))
         for mark, pub, gd, tm, pid, st in c.execute(
-                "SELECT mark, published_at, game_date, team, pid, status FROM snapshots WHERE pid IS NOT NULL"):
+                "SELECT mark, published_at, game_date, team, pid, status FROM snapshots WHERE pid IS NOT NULL "
+                "AND game_date >= ?", (since,)):
             marks[(gd, tm)][(pub[:19], mark)][pid] = st
         self.states = {k: sorted((pm[0], st) for pm, st in v.items()) for k, v in marks.items()}
         self.ud_out = defaultdict(list)                      # (game_date, pid) -> [detected_at]
         for t, pid, gd in c.execute("SELECT detected_at, pid, game_date FROM news_items WHERE source = 'x' AND "
-                                    "status IN ('out', 'doubtful') AND pid IS NOT NULL AND seeded = 0"):
+                                    "status IN ('out', 'doubtful') AND pid IS NOT NULL AND seeded = 0 AND game_date >= ?",
+                                    (since,)):
             self.ud_out[(gd, pid)].append(t[:19])
 
     def at(self, date, team, t):
@@ -385,7 +390,7 @@ def no_vig(o, u):
 
 class Lines:
     def __init__(self, lines_db):
-        self.c = sqlite3.connect(f"file:{lines_db}?immutable=1", uri=True)
+        self.c = sqlite3.connect(f"file:{lines_db}?{URI}", uri=True)
 
     def game(self, gid, pids):
         """{(pid, market, book): [(seen_at, {(line, side): odds})]} states after each change."""
@@ -511,6 +516,58 @@ def beat_close(side, line, over, under, c):
     return 1 if ((p1 > p0) if side == "over" else (p1 < p0)) else -1
 
 
+def team_news(h, reps, lineups, limits, team, date, t, recent, rot, prev_rep):
+    """What is known about a team at time t: (signature, active, absent, back, starters, limits)."""
+    rep = reps.at(date, team, t)
+    out = {p for p, s in rep.items() if s in ("Out", "Doubtful")}
+    out |= {p for p in recent | rot if reps.ud_out_at(date, p, t)}
+    back = {}
+    for x in rot:
+        rg = h.return_game(team, date, x)
+        if not rg or x in out:
+            continue
+        if rg[0] == 1 and not (x in rep or prev_rep.get(x) in ("Out", "Doubtful")):
+            continue                                   # not seen injured on this team: a trade, not a return
+        if rg[0] == 1 and not rep:
+            continue                                   # no report for tonight yet
+        back[x] = rg
+    lu = [x for x in lineups.get((team, date), ()) if x[0] <= t]
+    starters = lu[-1][1] if lu else None
+    lim = {}
+    for p in recent | rot:
+        v = [x for x in limits.get((p, date), ()) if x[0] <= t]
+        if v and v[-1][1] == "limit":
+            lim[p] = v[-1][2]
+    sig = (frozenset(out), tuple(sorted(back)), frozenset(starters or ()), tuple(sorted(lim.items())))
+    return sig, (recent - out) | set(back), rot & out, back, starters, lim
+
+
+def project_spots(h, priors, groups, fitd, team, date, active, absent, back, starters, lim):
+    """v3 projection with the role corrections: {pid: (projection, [own spots])}."""
+    pr = project(h, priors, groups, team, date, active, absent)
+    adj = {}
+    for p, v in pr.items():
+        m, why = v["min"], []
+        if starters is not None:
+            ss = h.start_streak(team, date, p, p in starters)
+            if ss:
+                m += adjustment(fitd, f"{ss[0]} j{ss[1]} base {min_bucket(v['base_min'])}")
+                why.append(ss)
+        if p in back:
+            j, miss = back[p]
+            m += adjustment(fitd, f"return j{j} missed {miss_bucket(miss)}")
+            why.append(("self_back", j))
+        if V2:                                     # run1 review: boosts ~65% real, cuts ~0%
+            dm = m - v["base_min"]
+            benched = any(w[0] == "to_bench" for w in why)
+            m = v["base_min"] + (KEEP_UP * dm if dm > 0 else KEEP_UP * dm if benched else 0.0)
+        if p in lim:
+            m = lim[p] if lim[p] else LIMIT_FACTOR * m
+            why.append(("limit", 1))
+        adj[p] = (apply_minutes(v, max(m, 0.0)), why)
+    return adj
+
+
 def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
     fitd = json.load(open(fit_path))
     rows, prev = load_box(matchup_db, "2026-27"), load_box(matchup_db, "2025-26")
@@ -533,7 +590,7 @@ def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
         v.sort(key=lambda x: x[0])
     reps = Reports(news_db)
     L = Lines(lines_db)
-    mc = sqlite3.connect(f"file:{matchup_db}?immutable=1", uri=True)
+    mc = sqlite3.connect(f"file:{matchup_db}?{URI}", uri=True)
     games = mc.execute("SELECT gid, date, home, away FROM games WHERE season = '2026-27' AND gid LIKE '002%' "
                        "ORDER BY date, gid").fetchall()
     bets = {(cell, d): {} for cell in ("MODEL", "BLIND") for d in DELAYS}
@@ -570,51 +627,10 @@ def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
             last_sig = None
             for t in moments:
                 info["moments"] += 1
-                rep = reps.at(date, team, t)
-                out = {p for p, s in rep.items() if s in ("Out", "Doubtful")}
-                out |= {p for p in recent | rot if reps.ud_out_at(date, p, t)}
-                back = {}
-                for x in rot:
-                    rg = h.return_game(team, date, x)
-                    if not rg or x in out:
-                        continue
-                    if rg[0] == 1 and not (x in rep or prev_rep.get(x) in ("Out", "Doubtful")):
-                        continue                                   # not seen injured on this team: a trade, not a return
-                    if rg[0] == 1 and not rep:
-                        continue                                   # no report for tonight yet
-                    back[x] = rg
-                lu = [x for x in lineups.get((team, date), ()) if x[0] <= t]
-                starters = lu[-1][1] if lu else None
-                lim = {}
-                for p in recent | rot:
-                    v = [x for x in limits.get((p, date), ()) if x[0] <= t]
-                    if v and v[-1][1] == "limit":
-                        lim[p] = v[-1][2]
-                sig = (frozenset(out), tuple(sorted(back)), frozenset(starters or ()), tuple(sorted(lim.items())))
-                active = (recent - out) | set(back)
-                absent = rot & out
+                sig, active, absent, back, starters, lim = team_news(h, reps, lineups, limits, team, date, t,
+                                                                     recent, rot, prev_rep)
                 if sig != last_sig:
-                    pr = project(h, priors, groups, team, date, active, absent)
-                    adj = {}
-                    for p, v in pr.items():
-                        m, why = v["min"], []
-                        if starters is not None:
-                            ss = h.start_streak(team, date, p, p in starters)
-                            if ss:
-                                m += adjustment(fitd, f"{ss[0]} j{ss[1]} base {min_bucket(v['base_min'])}")
-                                why.append(ss)
-                        if p in back:
-                            j, miss = back[p]
-                            m += adjustment(fitd, f"return j{j} missed {miss_bucket(miss)}")
-                            why.append(("self_back", j))
-                        if V2:                                     # run1 review: boosts ~65% real, cuts ~0%
-                            dm = m - v["base_min"]
-                            benched = any(w[0] == "to_bench" for w in why)
-                            m = v["base_min"] + (KEEP_UP * dm if dm > 0 else KEEP_UP * dm if benched else 0.0)
-                        if p in lim:
-                            m = lim[p] if lim[p] else LIMIT_FACTOR * m
-                            why.append(("limit", 1))
-                        adj[p] = (apply_minutes(v, max(m, 0.0)), why)
+                    adj = project_spots(h, priors, groups, fitd, team, date, active, absent, back, starters, lim)
                     last_sig = sig
                 team_spots = [("teammate_out", n, x) for x in absent if (n := h.streak_out(team, date, x) + 1) <= MAX_J]
                 team_spots += [("teammate_back", rg[0], x) for x, rg in back.items()]
