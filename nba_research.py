@@ -1118,6 +1118,66 @@ def injury_report(mcon, official, teams_listed, report_meta, games, roster, seas
     return out
 
 
+NEWS_DAYS, NEWS_MAX, NEWS_CHARS = 10, 6, 320       # the Injuries drop-down: his posts from the last 10 days, newest 6
+NEWS_WHO = {"x": "Underdog NBA", "rotowire": "RotoWire"}
+
+
+def _news_text(head, body):
+    """One post as plain text: headline then body (once), links and hashtags dropped, NEWS_CHARS at most."""
+    head, body = " ".join((head or "").split()), " ".join((body or "").split())
+    if head and body:
+        t = body if body.startswith(head[:40]) else head if head.startswith(body[:40]) else head + " — " + body
+    else:
+        t = head or body
+    t = re.sub(r"https?://\S+", "", t)
+    t = re.sub(r"(\s#\w+)+\s*$", "", t)
+    t = " ".join(t.split()).strip(" —")
+    return t if len(t) <= NEWS_CHARS else t[:NEWS_CHARS - 1].rsplit(" ", 1)[0] + "…"
+
+
+def _news_who(source, provenance):
+    if source == "bsky" and provenance and ":" in provenance:
+        return "@" + provenance.split(":", 1)[1].split(".bsky.social")[0]
+    return NEWS_WHO.get(source, source)
+
+
+def injury_news(ncon, inj_report, now):
+    """Adds to each player of inj_report (in place): "hist", his official-report statuses for that game through the day,
+    [published, status, reason] at each change; and "news", the latest posts about him (Underdog NBA on X, NBA reporters on
+    Bluesky, RotoWire) from the last NEWS_DAYS days, [detected, who, text], newest first, repeats dropped."""
+    if ncon is None:
+        return
+    want = {(k.split("|")[0], k.split("|")[1], e["pid"]) for k, v in inj_report.items() for e in v["players"]}
+    if not want:
+        return
+    pids = sorted({w[2] for w in want})
+    marks = ",".join("?" * len(pids))
+    hist = defaultdict(list)
+    for pub, gd, team, pid, status, reason in ncon.execute(
+            f"SELECT published_at, game_date, team, pid, status, reason FROM snapshots WHERE pid IN ({marks}) "
+            f"AND game_date IN ({','.join('?' * len({w[0] for w in want}))}) ORDER BY published_at",
+            (*pids, *sorted({w[0] for w in want}))):
+        h = hist[(gd, team, pid)]
+        if not h or h[-1][1] != status or h[-1][2] != (reason or ""):
+            h.append([pub, status, reason or ""])
+    since = (now.astimezone(dt.timezone.utc) - dt.timedelta(days=NEWS_DAYS)).isoformat()
+    news, seen = defaultdict(list), defaultdict(set)
+    for source, t, head, body, prov, pid in ncon.execute(
+            f"SELECT source, detected_at, headline, body, provenance, pid FROM news_items WHERE pid IN ({marks}) "
+            f"AND detected_at >= ? AND source != 'inferred' ORDER BY detected_at DESC", (*pids, since)):
+        text = _news_text(head, body)
+        key = re.sub(r"[^a-z]", "", text.lower())[:60]
+        if not text or key in seen[pid] or len(news[pid]) >= NEWS_MAX:
+            continue
+        seen[pid].add(key)
+        news[pid].append([t, _news_who(source, prov), text])
+    for k, v in inj_report.items():
+        d, team = k.split("|")
+        for e in v["players"]:
+            e["hist"] = hist.get((d, team, e["pid"]), [])
+            e["news"] = news.get(e["pid"], [])
+
+
 def rank_tables(S, mcon, date):
     """Point-in-time ranks before `date` among the teams that have played: {"dvp": {group: {market: {team: rank}}},
     "def": {team: rank}, "teams": n}. rank 1 = the TOUGHEST defense (fewest allowed); the last = the softest. dvp = the
@@ -1435,6 +1495,10 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
     both = (prev_season(season), season)
     boxes = team_boxes(mcon, sorted({t for g in games for t in (g["home"], g["away"])}), both)
     inj_report = injury_report(mcon, official, teams_listed, report_meta, games, idx, both, boxes=boxes)
+    try:
+        injury_news(ncon, inj_report, now)
+    except sqlite3.Error as ex:                     # the drop-down is extra: a locked news db never stops the page
+        print(f"injury news skipped: {ex}", file=sys.stderr)
     corr = correlations(props, logs)
     # players whose last game was unusually big (the Big Games view); on any failure it is empty and the page builds
     try:

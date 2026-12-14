@@ -1693,3 +1693,31 @@ console.log(JSON.stringify([a, [{pos: "L", group: "W"}, {pos: "D", group: "D"}, 
     nba, nhl = json.loads(subprocess.run([NODE, str(d / "t.js")], capture_output=True, text=True, check=True).stdout)
     assert nba == ["SG", "PG", "SF", "C", "PG"]            # his slot; a bare G or F: the first of his group
     assert nhl == ["W", "D", "C"]                          # the NHL's groups as before
+
+
+def test_injury_news_text_and_history(tmp_path):
+    import datetime as dt
+    import sqlite3
+    db = tmp_path / "n.sqlite"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE snapshots (mark, published_at, game_date, matchup, team, pid, player, status, reason)")
+    c.execute("CREATE TABLE news_items (source, item_id, detected_at, player, pid, team, game_date, status, headline, "
+              "body, provenance, seeded)")
+    c.executemany("INSERT INTO snapshots VALUES (?,?,?,?,?,?,?,?,?)", [
+        ("a", "2026-12-14T18:30:00+00:00", "2026-12-14", "", "LAL", 7, "X", "Questionable", "Injury/Illness - Calf"),
+        ("b", "2026-12-14T21:00:00+00:00", "2026-12-14", "", "LAL", 7, "X", "Questionable", "Injury/Illness - Calf"),
+        ("c", "2026-12-14T23:00:00+00:00", "2026-12-14", "", "LAL", 7, "X", "Out", "Injury/Illness - Calf"),
+        ("c", "2026-12-14T23:00:00+00:00", "2026-12-13", "", "LAL", 7, "X", "Out", "other night")])
+    c.executemany("INSERT INTO news_items VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", [
+        ("bsky", "1", "2026-12-14T23:05:00+00:00", "X", 7, None, None, "out", "",
+         "X (calf) ruled out Monday https://t.co/z  #FantasyBasketball #NBA", "bsky:ethosfantasynba.bsky.social", 0),
+        ("x", "2", "2026-12-14T23:04:00+00:00", "X", 7, None, None, "out", "", "X (calf) ruled out Monday", "x", 0),
+        ("x", "3", "2026-11-01T00:00:00+00:00", "X", 7, None, None, "out", "", "too old", "x", 0),
+        ("bsky", "4", "2026-12-14T20:00:00+00:00", "Y", 8, None, None, "other", "", "not him", "bsky:a.bsky.social", 0)])
+    c.commit()
+    rep = {"2026-12-14|LAL": {"players": [{"pid": 7, "name": "X"}]}}
+    RS.injury_news(c, rep, dt.datetime(2026, 12, 15, tzinfo=dt.timezone.utc))
+    e = rep["2026-12-14|LAL"]["players"][0]
+    assert [h[1] for h in e["hist"]] == ["Questionable", "Out"]          # changes only, that night only
+    assert e["news"] == [["2026-12-14T23:05:00+00:00", "@ethosfantasynba", "X (calf) ruled out Monday"]]   # repeat + old dropped
+    assert RS.injury_news(None, rep, dt.datetime.now(dt.timezone.utc)) is None

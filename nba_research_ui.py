@@ -173,6 +173,20 @@ line-height:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ell
 .ijb b.sm{color:#8e8e8e;font-weight:500}
 .ijb small{font-size:11px;font-weight:500;color:#9a9a9a}
 .pr.ir0{height:62px;contain-intrinsic-size:auto 62px}
+.pr.ir:has(+ .ijt){border-bottom:0}
+.ijt{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 15.3px;border:0;border-bottom:1px solid #343434;
+background:transparent;color:#8e8e8e;font-size:12.5px;text-align:left}
+.ijt:active{background:#1c1c1c}
+.ijt b{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:rgba(10,132,255,.2);color:#64b5ff;font-size:11px;line-height:17px;text-align:center}
+.ijt i{margin-left:auto;font-style:normal;font-size:15px;color:#b0b0b0;transition:transform .2s} .ijt[aria-expanded="true"] i{transform:rotate(180deg)}
+.ijp{padding:2px 15.3px 12px;border-bottom:1px solid #343434;background:#121212}
+.ijs{margin:10px 0 6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#8e8e8e;text-transform:uppercase}
+.ijh{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:13.4px;color:#d0d0d0}
+.ijh i{flex:none;width:92px;font-style:normal;font-size:12px;color:#8e8e8e} .ijh .tg{flex:none}
+.ijw{padding:7px 0;border-top:1px solid #262626;font-size:13.6px;line-height:1.35;color:#e6e6e6}
+.ijw:first-of-type{border-top:0}
+.ijm{margin-bottom:2px;font-size:11.5px;color:#8e8e8e}
+.ijz{padding:3px 0;font-size:13px;color:#6e6e6e}
 .pr.irp{height:130px;contain-intrinsic-size:auto 130px}   /* a practice line (the NFL): the boxes a line lower */
 .pr.irp .bx4{top:78.3px}
 .pr.ir0.irp{height:79px;contain-intrinsic-size:auto 79px}
@@ -1704,7 +1718,33 @@ function injRow(e) {
     <div class="lin">${SPORT !== "nba" ? esc(e.pos || "") + " · " : ""}${e.starter ? (SPORT === "nhl" ? "Regular" : "Starter") : SPORT === "nfl" ? "Reserve" : SPORT === "nhl" ? "Depth" : "Bench"}${e.reason ? " · " + esc(injReason(e.reason)) : ""}</div>${e.practice ? `<div class="ros">Practice: ${esc(e.practice)}</div>` : ""}</div>
     <div class="oc o ocv"><b class="num">${e.mpg.toFixed(1)}</b>${e.season && e.season !== D.season ? `<i>${esc(e.season.slice(2))}</i>` : ""}</div>
     <div class="oc e ocv"><b class="num">${e.missed}</b></div>
-    ${bx.length ? `<div class="bx4">${bx.slice(0, 4).join("")}</div>` : ""}</div>`;
+    ${bx.length ? `<div class="bx4">${bx.slice(0, 4).join("")}</div>` : ""}</div>` + injStrip(e);
+}
+// the drop-down under a listed player (nba_research.injury_news): his official-report statuses through the day, then the
+// latest posts about him (Underdog NBA, NBA reporters on Bluesky, RotoWire); open ones stay open across a refresh
+const INJ_OPEN = new Set();
+function injStrip(e) {
+  if (!e.hist && !e.news) return "";
+  const n = (e.news || []).length, k = e.team + "|" + e.pid, open = INJ_OPEN.has(k);
+  return `<button class="ijt" data-ix="${esc(k)}" aria-expanded="${open}"><span>Report${n ? " &amp; news" : ""}</span>${n ? `<b>${n}</b>` : ""}<i aria-hidden="true">▾</i></button>` +
+    (open ? injPanel(e) : "");
+}
+function injPanel(e) {
+  const h = (e.hist || []).map(x => `<div class="ijh"><i>${esc(mt(x[0], true))}</i><b class="tg ${INJ_C[x[1]] || "tn"}">${esc(INJ_S[x[1]] || x[1])}</b><span>${esc(injReason(x[2]) || "—")}</span></div>`).join("");
+  const n = (e.news || []).map(x => `<div class="ijw"><div class="ijm">${esc(x[1])} · ${esc(mt(x[0], true))}</div><div>${esc(x[2])}</div></div>`).join("");
+  return `<div class="ijp" data-ixp="${esc(e.team + "|" + e.pid)}"><div class="ijs">Official report</div>${h || '<div class="ijz">Not on a report yet</div>'}` +
+    `<div class="ijs">News · last 10 days</div>${n || '<div class="ijz">No posts about him</div>'}</div>`;
+}
+function injToggle(b) {
+  const k = b.dataset.ix, open = !INJ_OPEN.has(k);
+  if (open) INJ_OPEN.add(k); else INJ_OPEN.delete(k);
+  b.setAttribute("aria-expanded", open);
+  const nx = b.nextElementSibling;
+  if (nx && nx.classList.contains("ijp")) nx.remove();
+  if (!open) return;
+  const [team, pid] = k.split("|");
+  const e = ((((D.inj_report || {})[ST.date + "|" + team]) || {}).players || []).find(x => String(x.pid) === pid);
+  if (e) b.insertAdjacentHTML("afterend", injPanel(Object.assign({team: team}, e)));
 }
 function injView() {
   if (!D.games.some(g => g.date === ST.date)) return '<div class="empty"><b>No games</b></div>';
@@ -4520,6 +4560,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#scrim").onclick = closeSheet;
   sheetDrag();
   $("#app").addEventListener("click", e => {
+    const t = e.target.closest(".ijt[data-ix]");
+    if (t) { injToggle(t); return; }
     const b = e.target.closest(".pr[data-id],.ijb[data-id]");
     if (b) { openProp(b.dataset.id); return; }
     const v = e.target.closest("[data-vp]"); if (v) openPlayer(+v.dataset.vp);
