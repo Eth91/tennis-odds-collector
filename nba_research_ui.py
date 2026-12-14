@@ -1733,7 +1733,7 @@ function injPanel(e) {
   const h = (e.hist || []).map(x => `<div class="ijh"><i>${esc(mt(x[0], true))}</i><b class="tg ${INJ_C[x[1]] || "tn"}">${esc(INJ_S[x[1]] || x[1])}</b><span>${esc(injReason(x[2]) || "—")}</span></div>`).join("");
   const n = (e.news || []).map(x => `<div class="ijw"><div class="ijm">${esc(x[1])} · ${esc(mt(x[0], true))}</div><div>${esc(x[2])}</div></div>`).join("");
   return `<div class="ijp" data-ixp="${esc(e.team + "|" + e.pid)}"><div class="ijs">Official report</div>${h || '<div class="ijz">Not on a report yet</div>'}` +
-    `<div class="ijs">News · last 3 days</div>${n || '<div class="ijz">No posts about him</div>'}</div>`;
+    `<div class="ijs">News · last 10 days</div>${n || '<div class="ijz">No posts about him</div>'}</div>`;
 }
 function injToggle(b) {
   const k = b.dataset.ix, open = !INJ_OPEN.has(k);

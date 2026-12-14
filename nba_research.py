@@ -1153,7 +1153,7 @@ def injury_report(mcon, official, teams_listed, report_meta, games, roster, seas
     return out
 
 
-NEWS_DAYS, NEWS_MAX, NEWS_CHARS = 3, 6, 320        # the Injuries drop-down: his posts from the last 3 days, newest 6
+NEWS_DAYS, NEWS_MAX, NEWS_CHARS = 10, 6, 320       # the Injuries drop-down: his posts from the last 10 days, newest 6
 NEWS_WHO = {"x": "Underdog NBA", "rotowire": "RotoWire"}
 
 
