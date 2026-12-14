@@ -1333,7 +1333,7 @@ def test_build_uses_rm2(monkeypatch):
 
 def test_page_shows_projected_minutes():
     html = UI.page()
-    assert "${subs}${miss}${ina}${luMins(e, key)}</div>" in html and 'luTeam(t, L[g.date + "|" + t], g.date + "|" + t)' in html
+    assert "${subs}${back}${ifo}${miss}${ina}${luMins(e, key)}</div>" in html and 'luTeam(t, L[g.date + "|" + t], g.date + "|" + t)' in html
     assert "if (!(e.min || []).length) return \"\";" in html
     assert ('<details class="lmn" data-k="${esc(key)}"${LMN.has(key) ? " open" : ""}><summary>Projected minutes</summary>'
             '<div class="lmw"><table class="lmt">') in html
@@ -1384,6 +1384,8 @@ def test_page_shows_projected_lineups():
     # every five (posted or projected) tags a starter on the report with the Injuries tab's tag: Q / DTD yellow, DOUBT / OUT red
     assert '${INJ_S[st] ? ` <span class="tg ${INJ_C[st]}">${INJ_S[st]}</span>` : ""}' in html and "proj && INJ_S[st]" not in html
     assert ".lus .tg{margin-left:2px}" in html
+    # a projected five says why each man is in (STRAIGHT / BACK / FILL-IN), who is back and who starts if a Q sits
+    assert "function luWhy(w)" in html and "<b>Back</b>" in html and "<b>If sits</b>" in html and "Last game\\'s five" in html
 
 
 def test_injury_beneficiaries_open_their_page():
@@ -1743,3 +1745,43 @@ def test_carried_report_until_the_team_files(tmp_path):
     assert {p: s["status"] for p, s in rows} == {1: "Out", 2: "Out"}
     assert rows[0][1]["reason"] == "Injury/Illness - Knee" and rows[0][1]["carried"] == "2026-12-13"
     assert RS.carried_reports(None, [("2026-12-14", "DET")], {}) == {}
+
+
+def test_projected_lineups_last_game_back_and_if_out():
+    # SAC: A B C D E started 8 games; then E sat 2 (F started), the coach kept F in for the last game too, E on the bench
+    box = lambda i, five, bench: (f"s{i}", f"2026-11-{10 + i}", "2026-27",
+                                  {**{p: (1, 32.0) for p in five}, **{p: (0, m) for p, m in bench.items()}})
+    rows = [box(i, [1, 2, 3, 4, 5], {6: 15.0, 7: 10.0}) for i in range(8)]
+    rows += [box(8, [1, 2, 3, 4, 6], {7: 20.0}), box(9, [1, 2, 3, 4, 6], {7: 20.0}), box(10, [1, 2, 3, 4, 6], {5: 22.0, 7: 9.0})]
+    roster = {str(p): ["SAC", f"P{p} X", "G" if p in (1, 4) else "C" if p == 3 else "F"] for p in range(1, 8)}
+    D = "2026-11-30"
+    games = [{"date_et": D, "home": "SAC", "away": "UTA"}]
+    e = RS.projected_lineups(games, {"SAC": rows}, {}, roster, {})[f"{D}|SAC"]
+    # the usual five (E started 8 of the last 10) would say E; the last game's five says F, and F started
+    assert sorted(s[0] for s in e["starters"]) == [1, 2, 3, 4, 6]
+    assert e["why"]["6"] == ["streak", 3] and e["why"]["1"] == ["streak", 11] and e["back"] == []
+    # B missed the last game (not on the report tonight): a regular back, in for the newest starter (F)
+    rows2 = rows[:-1] + [box(10, [1, 3, 4, 6, 5], {7: 20.0})]
+    e2 = RS.projected_lineups(games, {"SAC": rows2}, {}, roster, {})[f"{D}|SAC"]
+    assert sorted(s[0] for s in e2["starters"]) == [1, 2, 3, 4, 5] and e2["back"] == [[2, 1]] and e2["why"]["2"] == ["back", 1]
+    # A Out: the fill-in is the projection's pick; D Questionable: who starts if he sits
+    off = {(D, 1): {"status": "Out"}, (D, 4): {"status": "Questionable"}}
+    e3 = RS.projected_lineups(games, {"SAC": rows}, off, roster, {})[f"{D}|SAC"]
+    five3 = [s[0] for s in e3["starters"]]
+    assert 1 not in five3 and 4 in five3 and len(five3) == 5
+    fill = [p for p in five3 if e3["why"][str(p)] == ["in"]]
+    assert len(fill) == 1 and [x[0] for x in e3["ifout"]] == [4] and e3["ifout"][0][1] not in five3
+    # an Expected NBA.com five with an Out starter: he gives way to the projection's pick
+    lu = {f"{D}|SAC": {"status": "Expected", "starters": [[1, "P1 X", "PG", None], [4, "P4 X", "SG", None], [2, "P2 X", "SF", None],
+                                                          [6, "P6 X", "PF", None], [3, "P3 X", "C", None]]}}
+    RS.swap_out_expected(lu, RS.projected_lineups(games, {"SAC": rows}, off, roster, {}), off)
+    assert [s[0] for s in lu[f"{D}|SAC"]["starters"]] == [fill[0], 4, 2, 6, 3] and lu[f"{D}|SAC"]["subs"] == [[fill[0], 1, "P1 X"]]
+
+
+def test_two_regulars_back_the_same_night_both_start():
+    box = lambda i, five: (f"t{i}", f"2026-11-{10 + i}", "2026-27", {p: (1, 30.0) for p in five})
+    rows = [box(i, [1, 2, 3, 4, 5]) for i in range(6)] + [box(6, [1, 2, 3, 8, 9])]     # 4 and 5 sat, 8 and 9 started
+    roster = {str(p): ["MIN", f"P{p} X", "F"] for p in (1, 2, 3, 4, 5, 8, 9)}
+    D = "2026-11-30"
+    e = RS.projected_lineups([{"date_et": D, "home": "MIN", "away": "UTA"}], {"MIN": rows}, {}, roster, {})[f"{D}|MIN"]
+    assert sorted(s[0] for s in e["starters"]) == [1, 2, 3, 4, 5] and sorted(x[0] for x in e["back"]) == [4, 5]

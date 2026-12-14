@@ -403,6 +403,8 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .lus .av .hs{left:-8px;top:1px;width:56px}
 .lus b{max-width:100%;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lus i{font-style:normal;font-size:10.5px;color:#9a9a9a;text-align:center} .lus.new i{color:var(--org);font-weight:700} .lus .tg{margin-left:2px}
+.lus s{text-decoration:none;font-size:9px;font-weight:700;letter-spacing:0;color:#6f6f6f;white-space:nowrap} .lus s.bk{color:var(--grn)} .lus s.in{color:var(--org)}
+.luh{margin:2px 0 8px;font-size:11.5px;color:#7c7c7c}
 .lum{margin-top:9px;font-size:12.5px;color:#b0b0b0;line-height:1.7}
 .lum b{margin-right:6px;font-size:10.5px;letter-spacing:.3px;color:#8e8e8e;text-transform:uppercase}
 .lum button{padding:0;border:0;background:none;color:#e6e6e6;font-size:12.5px} .lum .tg{margin:0 0 0 4px}
@@ -1854,20 +1856,29 @@ document.addEventListener("click", ev => {
     d._a[0].onfinish = () => { d._a = null; };
   }
 });
+// why a projected starter is in: started only the last n games (under 5), back from a missed game, or in for someone out
+function luWhy(w) {
+  if (!w) return "";
+  if (w[0] === "back") return '<s class="bk">BACK</s>';
+  if (w[0] === "in") return '<s class="in">FILL-IN</s>';
+  return w[1] >= 5 ? "" : `<s>${w[1] === 1 ? "LAST GAME" : w[1] + " IN A ROW"}</s>`;     // 5+ in a row: a settled starter, no label
+}
 function luTeam(t, e, key) {
   if (!e) return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg tn">NOT POSTED</span></div></div>`;
   const usual = new Set(e.usual), isNew = pid => usual.size > 0 && !usual.has(pid), proj = e.status === "Projected";
   const tag = st => st ? `<span class="tg ${INJ_C[st] || "tn"}">${INJ_S[st] || esc(String(st).toUpperCase())}</span>` : "";
   // every five carries each starter's report status (Q, DTD, DOUBT, OUT); a projected five: who comes in for whom below
-  const tiles = e.starters.map(([pid, name, pos, st]) => `<button class="lus${isNew(pid) ? " new" : ""}" data-vp="${pid}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${esc(pos)}${isNew(pid) ? " · NEW" : ""}${INJ_S[st] ? ` <span class="tg ${INJ_C[st]}">${INJ_S[st]}</span>` : ""}</i></button>`).join("");
+  const tiles = e.starters.map(([pid, name, pos, st]) => `<button class="lus${isNew(pid) ? " new" : ""}" data-vp="${pid}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${esc(pos)}${isNew(pid) ? " · NEW" : ""}${INJ_S[st] ? ` <span class="tg ${INJ_C[st]}">${INJ_S[st]}</span>` : ""}</i>${proj ? luWhy((e.why || {})[pid]) : ""}</button>`).join("");
   const nm = pid => (e.starters.find(x => x[0] === pid) || [, ""])[1];
-  const subs = proj && (e.subs || []).length ? `<div class="lum"><b>In for</b>${e.subs.map(([pid, out, outName]) =>
+  const subs = e.status !== "Confirmed" && (e.subs || []).length ? `<div class="lum"><b>In for</b>${e.subs.map(([pid, out, outName]) =>
     `${esc(lastName(nm(pid)))} for <button data-vp="${out}">${esc(nameOf(outName))}</button>${tag((e.missing.find(m => m[0] === out) || [])[2])}`).join(", ")}</div>` : "";
+  const back = proj && (e.back || []).length ? `<div class="lum"><b>Back</b>${e.back.map(([pid, n]) => `${esc(lastName(nm(pid)))} (missed ${n === 1 ? "last game" : n + " games"})`).join(", ")}</div>` : "";
+  const ifo = proj && (e.ifout || []).length ? `<div class="lum"><b>If sits</b>${e.ifout.map(([q, pid, name]) => `${esc(lastName(nm(q)))} → <button data-vp="${pid}">${esc(nameOf(name))}</button> starts`).join(", ")}</div>` : "";
   const miss = !proj && e.missing.length ? `<div class="lum"><b>Not starting</b>${e.missing.map(([pid, name, st]) => `<button data-vp="${pid}">${esc(nameOf(name))}</button>${st ? `<span class="tg ${INJ_C[st] || "tn"}">${INJ_S[st] || esc(String(st).toUpperCase())}</span>` : ""}`).join(", ")}</div>` : "";
   const ina = e.inactive.length ? `<div class="lum"><b>Inactive</b>${e.inactive.map(([, name]) => esc(nameOf(name))).join(", ")}</div>` : "";
   const ok = e.status === "Confirmed";
   return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg ${ok ? "tp" : proj ? "tn" : "tq"}">${ok ? "CONFIRMED" : proj ? "PROJECTED" : "EXPECTED"}</span>${ok && e.at ? `<em>${esc(mt(e.at))}</em>` : ""}</div>
-    <div class="lur">${tiles}</div>${subs}${miss}${ina}${luMins(e, key)}</div>`;
+    ${proj ? '<div class="luh">Last game\'s five · injured out · regulars back</div>' : ""}<div class="lur">${tiles}</div>${subs}${back}${ifo}${miss}${ina}${luMins(e, key)}</div>`;
 }
 function tabbar() {
   const tb = $("#tb"), fo = filtersOn();
