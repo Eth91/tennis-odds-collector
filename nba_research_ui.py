@@ -422,6 +422,9 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .lvt{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;color:#9a9a9a} .lvt b{font-size:14px;color:#fff}
 /* game cards: a spread of 10+ */
 .gc em .gsp{display:block;margin-top:2px;color:var(--org);font-weight:700}
+.gc em .gsp.gup{color:#34c759}
+.gc em .gsp.gno{color:#6e6e6e;font-weight:600}
+.gc0.gcd{margin-left:6px;border-style:dashed;color:#c8c8c8}
 /* role changes */
 .pr.ror{height:82px;contain-intrinsic-size:auto 82px;width:100%;text-align:left}
 /* the Flags view: a row per under play */
@@ -1469,10 +1472,21 @@ function topRow() {
     <button class="cb tx" id="dvpb" aria-haspopup="dialog" aria-label="Defense vs position">DvP</button></div>`;
 }
 function cards() {
-  const gs = D.games.filter(g => g.date === ST.date), i = D.dates.indexOf(ST.date);
+  const gs = D.games.filter(g => g.date === ST.date);
   const lab = dayName(ST.date);
+  const card = (g, other) => `<button class="gc" data-gid="${g.gid}" data-gd="${g.date}" aria-pressed="${!other && g.gid === ST.gid}" aria-label="${esc(g.away)} at ${esc(g.home)}${other ? ", " + esc(dayName(g.date)) : ""}"><span class="gt">${[g.away, g.home].map(t => `<span${b2(g, t) ? ' class="b2t"' : ""}>${logo(t, "")}${esc(t)}</span>`).join("")}</span><em>${g.state === "live" ? '<span class="lv">LIVE</span>' : g.state === "final" ? "Final" : g.state === "postponed" ? "PPD" : mt(g.tip).replace(" ", "\u200a")}${other ? propsUp(g) : cardNote(g)}</em></button>`;
+  // the next day's games ride after tonight's, each with how many of its props the books have up so far (a few go
+  // up the day before; most on the day): a tap moves the page to that day and that game
+  const later = D.dates.filter(d => /^\d{4}-/.test(d) && d > ST.date && D.games.some(g => g.date === d));
   return `<button class="gc0" id="dayb" aria-haspopup="dialog"><i>${lab}</i><i>${gs.length} GAME${gs.length === 1 ? "" : "S"}</i></button>` +
-    gs.map(g => `<button class="gc" data-gid="${g.gid}" aria-pressed="${g.gid === ST.gid}" aria-label="${esc(g.away)} at ${esc(g.home)}"><span class="gt">${[g.away, g.home].map(t => `<span${b2(g, t) ? ' class="b2t"' : ""}>${logo(t, "")}${esc(t)}</span>`).join("")}</span><em>${g.state === "live" ? '<span class="lv">LIVE</span>' : g.state === "final" ? "Final" : g.state === "postponed" ? "PPD" : mt(g.tip).replace(" ", "\u200a")}${cardNote(g)}</em></button>`).join("");
+    gs.map(g => card(g, false)).join("") +
+    later.map(d => { const o = D.games.filter(g => g.date === d);
+      return `<button class="gc0 gcd" data-date="${d}" aria-label="${esc(dayName(d))}, ${o.length} games"><i>${esc(dayName(d).toUpperCase())}</i><i>${o.length} GAME${o.length === 1 ? "" : "S"}</i></button>` + o.map(g => card(g, true)).join(""); }).join("");
+}
+// a later day's card: how many props are posted for it yet
+function propsUp(g) {
+  const n = D.props.filter(p => p.gid === g.gid && !p.closed).length;
+  return `<span class="gsp${n ? " gup" : " gno"}">${n ? n + " prop" + (n === 1 ? "" : "s") : "No props yet"}</span>`;
 }
 // a card's second line under the tip: an NBA Cup game, a spread of 10+ and a team on a back-to-back (its abbreviation in orange)
 const b2 = (g, t) => !!((g.spots || {})[t] || {}).b2b;
@@ -1978,7 +1992,12 @@ function bindTop() {
 function bindHead() {
   $$("[data-market]").forEach(b => b.onclick = () => { if (ST.market === b.dataset.market) return; ST.market = b.dataset.market; save(); press("[data-market]", x => x === b); slide($("#mtl")); renderList(); swapIn($("#lst")); });
   const gcs = $("#gcs");
-  $$("[data-gid]", gcs).forEach(b => b.onclick = () => { ST.gid = ST.gid === b.dataset.gid ? "all" : b.dataset.gid; save(); press("[data-gid]", x => x.dataset.gid === ST.gid, gcs); renderList(); swapIn($("#lst")); });
+  const toDay = (d, gid) => { AUTO_DAY = false; ST.date = d; ST.gid = gid; save(); render(); swapIn($("#lst"));
+    const on = $('.gc[aria-pressed="true"]', gcs); afterWrites(() => { gcs.scrollLeft = on ? on.offsetLeft - 60 : 0; }); };
+  $$("[data-gid]", gcs).forEach(b => b.onclick = () => {
+    if (b.dataset.gd && b.dataset.gd !== ST.date) return toDay(b.dataset.gd, b.dataset.gid);
+    ST.gid = ST.gid === b.dataset.gid ? "all" : b.dataset.gid; save(); press("[data-gid]", x => x.dataset.gid === ST.gid, gcs); renderList(); swapIn($("#lst")); });
+  $$("[data-date]", gcs).forEach(b => b.onclick = () => toDay(b.dataset.date, "all"));
   $("#dayb").onclick = daySheet;
 }
 function resetFilters() { Object.assign(ST, {team: "all", book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", q: "", gid: "all"}); const q = $("#q"); if (q) { q.value = ""; q.closest(".sx").classList.remove("has"); $("#qx").hidden = true; } save(); render(); }
