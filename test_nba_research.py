@@ -1721,3 +1721,25 @@ def test_injury_news_text_and_history(tmp_path):
     assert [h[1] for h in e["hist"]] == ["Questionable", "Out"]          # changes only, that night only
     assert e["news"] == [["2026-12-14T23:05:00+00:00", "@ethosfantasynba", "X (calf) ruled out Monday"]]   # repeat + old dropped
     assert RS.injury_news(None, rep, dt.datetime.now(dt.timezone.utc)) is None
+
+
+def test_carried_report_until_the_team_files(tmp_path):
+    import sqlite3
+    db = tmp_path / "n.sqlite"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE snapshots (mark, published_at, game_date, matchup, team, pid, player, status, reason)")
+    c.executemany("INSERT INTO snapshots VALUES (?,?,?,?,?,?,?,?,?)", [
+        ("m1", "2026-12-13T20:00:00+00:00", "2026-12-13", "", "DET", 1, "Cade", "Questionable", "Knee"),
+        ("m2", "2026-12-14T04:45:00+00:00", "2026-12-13", "", "DET", 1, "Cade", "Out", "Injury/Illness - Knee 7:00 (ET)"),
+        ("m2", "2026-12-14T04:45:00+00:00", "2026-12-13", "", "DET", 2, "Duren", "Out", "Hamstring"),
+        ("m3", "2026-12-14T08:00:00+00:00", "2026-12-14", "", "BOS", 3, "Brown", "Out", "Hamstring"),
+        ("m3", "2026-12-14T08:00:00+00:00", "2026-12-01", "", "NYK", 4, "Old", "Out", "too old")])
+    c.commit()
+    listed = {("2026-12-14", "BOS"): True}
+    got = RS.carried_reports(c, [("2026-12-14", "DET"), ("2026-12-14", "BOS"), ("2026-12-14", "NYK")], listed)
+    assert set(got) == {("2026-12-14", "DET")}                     # BOS filed; NYK's last report is past CARRY_DAYS
+    gd, pub, rows = got[("2026-12-14", "DET")]
+    assert gd == "2026-12-13" and pub.startswith("2026-12-14T04:45")      # the latest report for its last game
+    assert {p: s["status"] for p, s in rows} == {1: "Out", 2: "Out"}
+    assert rows[0][1]["reason"] == "Injury/Illness - Knee" and rows[0][1]["carried"] == "2026-12-13"
+    assert RS.carried_reports(None, [("2026-12-14", "DET")], {}) == {}

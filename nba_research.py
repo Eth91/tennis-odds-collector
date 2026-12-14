@@ -468,6 +468,36 @@ def official_status(ncon, game_dates):
     return status, teams, meta
 
 
+CARRY_DAYS = 7          # a team not on tonight's report yet shows its own last report if that is this recent
+
+
+def carried_reports(ncon, slate, teams_listed):
+    """{(date, team): (its last game date, published, [(pid, status dict)])} for each slate team the official report does
+    not list for `date` yet (a team on a back-to-back files late on game day): its players on the latest report for its
+    previous game, within CARRY_DAYS. Shown on the Injuries list until the team files; nothing else reads them."""
+    out = {}
+    if ncon is None:
+        return out
+    for d, team in slate:
+        if (d, team) in teams_listed:
+            continue
+        lo = (dt.date.fromisoformat(d) - dt.timedelta(days=CARRY_DAYS)).isoformat()
+        row = ncon.execute("SELECT game_date, mark, published_at FROM snapshots WHERE team=? AND game_date<? AND "
+                           "game_date>=? ORDER BY game_date DESC, published_at DESC LIMIT 1", (team, d, lo)).fetchone()
+        if not row:
+            continue
+        gd, mark, pub = row
+        rows = []
+        for pid, player, st_, reason in ncon.execute(
+                "SELECT pid, player, status, reason FROM snapshots WHERE game_date=? AND mark=? AND team=? AND pid IS NOT "
+                "NULL", (gd, mark, team)):
+            reason = re.sub(r"\s*\d{1,2}:\d{2}\s*\(ET\)\s*$", "", reason or "")
+            rows.append((int(pid), {"status": st_, "reason": reason[:80], "published": pub, "team": team,
+                                    "player": player, "carried": gd}))
+        out[(d, team)] = (gd, pub, rows)
+    return out
+
+
 def news_items(ncon, game_dates):
     """{(date, pid): [{source, status, detected, headline}]} — third-party items the engine stored, newest first."""
     out = defaultdict(list)
@@ -1039,7 +1069,7 @@ def _pos_set(pos):
     return set((pos or "").replace("-", ""))
 
 
-def injury_report(mcon, official, teams_listed, report_meta, games, roster, seasons, boxes=None):
+def injury_report(mcon, official, teams_listed, report_meta, games, roster, seasons, boxes=None, carried=None):
     """{"date|team": {"listed", "published", "players": [...]}} — every player on each slate team's latest official
     report (not Available), worst status then most minutes first: his minutes a game (this season, else last), whether
     he starts, fresh (he played in one of the team's last FRESH_GAMES games: news), and from the games he missed for the team (this season and last), the teammates who gained 2+ minutes a
@@ -1053,6 +1083,9 @@ def injury_report(mcon, official, teams_listed, report_meta, games, roster, seas
     for (d, pid), s in official.items():
         if s["status"] in INJ_ORDER and (d, s.get("team")) in teams_listed:
             listed[(d, s["team"])].append((pid, s))
+    for (d, team), (_gd, _pub, rows) in (carried or {}).items():         # not filed yet: its last report stands in
+        if (d, team) not in teams_listed:
+            listed[(d, team)] += [(pid, s) for pid, s in rows if s["status"] in INJ_ORDER]
     if boxes is None:
         boxes = team_boxes(mcon, sorted({t for _, t in slate}), seasons)
     apps = appearances(mcon, {pid for v in listed.values() for pid, _ in v}
@@ -1080,7 +1113,7 @@ def injury_report(mcon, official, teams_listed, report_meta, games, roster, seas
             e = {"pid": pid, "name": name(pid, s), "pos": (roster.get(str(pid)) or ["", "", ""])[2] or "",
                  "status": s["status"], "reason": s.get("reason") or "", "mpg": mpg, "gp": gp, "season": ssn,
                  "starter": bool(starter), "missed": 0, "starts": None, "minutes": [],
-                 "fresh": any(pid in b[3] for b in last)}
+                 "fresh": any(pid in b[3] for b in last), "carried": s.get("carried")}
             if mpg is not None and mpg >= ROTATION_MPG:
                 rows = apps.get(pid, [])
                 stays = {}
@@ -1115,6 +1148,8 @@ def injury_report(mcon, official, teams_listed, report_meta, games, roster, seas
         players.sort(key=lambda e: (INJ_ORDER.index(e["status"]), -(e["mpg"] or 0)))
         out[f"{d}|{team}"] = {"listed": (d, team) in teams_listed, "published": (report_meta.get(d) or {}).get("published"),
                               "players": players}
+        if (d, team) not in teams_listed and (d, team) in (carried or {}):
+            out[f"{d}|{team}"]["carried"] = {"from": carried[(d, team)][0], "published": carried[(d, team)][1]}
     return out
 
 
@@ -1147,7 +1182,7 @@ def injury_news(ncon, inj_report, now):
     Bluesky, RotoWire) from the last NEWS_DAYS days, [detected, who, text], newest first, repeats dropped."""
     if ncon is None:
         return
-    want = {(k.split("|")[0], k.split("|")[1], e["pid"]) for k, v in inj_report.items() for e in v["players"]}
+    want = {(e.get("carried") or k.split("|")[0], k.split("|")[1], e["pid"]) for k, v in inj_report.items() for e in v["players"]}
     if not want:
         return
     pids = sorted({w[2] for w in want})
@@ -1174,7 +1209,7 @@ def injury_news(ncon, inj_report, now):
     for k, v in inj_report.items():
         d, team = k.split("|")
         for e in v["players"]:
-            e["hist"] = hist.get((d, team, e["pid"]), [])
+            e["hist"] = hist.get((e.get("carried") or d, team, e["pid"]), [])
             e["news"] = news.get(e["pid"], [])
 
 
@@ -1494,7 +1529,13 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
     absent = absences(official, by_team, dates, team_last)
     both = (prev_season(season), season)
     boxes = team_boxes(mcon, sorted({t for g in games for t in (g["home"], g["away"])}), both)
-    inj_report = injury_report(mcon, official, teams_listed, report_meta, games, idx, both, boxes=boxes)
+    slate_teams = sorted({(g["date_et"], t) for g in games for t in (g["home"], g["away"])})
+    try:
+        carried = carried_reports(ncon, slate_teams, teams_listed)
+    except sqlite3.Error as ex:
+        carried = {}
+        print(f"carried reports skipped: {ex}", file=sys.stderr)
+    inj_report = injury_report(mcon, official, teams_listed, report_meta, games, idx, both, boxes=boxes, carried=carried)
     try:
         injury_news(ncon, inj_report, now)
     except sqlite3.Error as ex:                     # the drop-down is extra: a locked news db never stops the page

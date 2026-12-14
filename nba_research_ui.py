@@ -1712,7 +1712,7 @@ function injRow(e) {
   const bx = [], s = e.starts;
   if (s) bx.push(injBox(s, s.how === "games" ? `Starts <small>${s.k}/${s.n}</small>` : s.how === "depth" ? "Next up" : "Starts?", s.how === "games" ? "" : "sm"));
   e.minutes.filter(m => !s || m.pid !== s.pid).forEach(m => bx.push(injBox(m, "+" + m.gain.toFixed(1) + ` <small>${SPORT === "nfl" ? "opp" : "min"}</small>`, "up")));   // one box a player (NFL: targets + carries a game)
-  const tags = `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>${e.fresh ? '<span class="tg tf">NEW</span>' : ""}`;
+  const tags = `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>${e.carried ? `<span class="tg tn" title="His team has not filed tonight's report yet: this is its report for its last game">LAST ${esc(iso(e.carried + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", timeZone: "UTC"}).toUpperCase())}</span>` : e.fresh ? '<span class="tg tf">NEW</span>' : ""}`;
   return `<div class="pr ir${bx.length ? "" : " ir0"}${e.practice ? " irp" : ""}" data-vp="${e.pid}"><span class="av">${head(e.pid)}</span>
     <div class="who"><div class="nm">${esc(nameOf(e.name))}<span class="cd">${esc(e.team)}</span>${tags}</div>
     <div class="lin">${SPORT !== "nba" ? esc(e.pos || "") + " · " : ""}${e.starter ? (SPORT === "nhl" ? "Regular" : "Starter") : SPORT === "nfl" ? "Reserve" : SPORT === "nhl" ? "Depth" : "Bench"}${e.reason ? " · " + esc(injReason(e.reason)) : ""}</div>${e.practice ? `<div class="ros">Practice: ${esc(e.practice)}</div>` : ""}</div>
