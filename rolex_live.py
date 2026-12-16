@@ -37,6 +37,7 @@ NAMES = HERE / "rolex_names.json"
 SEEN = Path(os.environ.get("ROLEX_SEEN", HERE / "rolex_seen.json"))      # first sightings, as the backtest locks them
 CANDS = Path(os.environ.get("ROLEX_CANDS", HERE / "rolex_cands.jsonl"))   # every first sighting (forward data for new rules)
 EV_CUT, MIN_PROJ, USG_MOVE = 0.20, 20.0, 2.0
+RULE = "all_overs"      # 12-16 user: every model over (EV >= 5%, first sighting); the old TOP rule kept as a "top" flag
 ET, LOCAL = ZoneInfo("America/New_York"), dt.timezone(dt.timedelta(hours=-6))     # user: Alberta, UTC-6 all year
 MKT = {"points": "PTS", "rebounds": "REB", "assists": "AST", "threes": "3PM"}
 SPOT_WORDS = {"teammate_out": "out", "self_back": "back from injury", "new_starter": "new starter",
@@ -140,7 +141,7 @@ def pick(dry=False, now=None):
         for v in list(lineups.values()) + list(limits.values()):
             v.sort(key=lambda x: x[0])
     reps = R.Reports(NEWS, since=since)
-    done = {(x["date"], x["pid"]) for x in logged()}
+    done = {(x["date"], x["pid"], x["market"]) for x in logged()}
     seen = set(tuple(x) for x in json.loads(SEEN.read_text())) if SEEN.exists() else set()
     new, cands = [], []
     for gid, (tip, home, away) in sorted(games.items(), key=lambda g: g[1][0]):
@@ -159,14 +160,12 @@ def pick(dry=False, now=None):
             team_spots = [("teammate_out", n, x) for x in absent if (n := h.streak_out(team, date, x) + 1) <= R.MAX_J]
             team_spots += [("teammate_back", rg[0], x) for x, rg in back.items()]
             for p, (v, why) in adj.items():
-                if (date, p) in done:
-                    continue
                 spots_x = [(k, j, x) for k, j, x in team_spots if x != p] + [(k, j, p) for k, j in why]
                 spots = sorted({(k, j) for k, j, _x in spots_x})
                 used0 = sum(b[p]["fga"] + 0.44 * b[p]["fta"] for _d, _g, b in prior[-5:] if p in b)
                 min0 = sum(b[p]["min"] for _d, _g, b in prior[-5:] if p in b)
                 u0, u1 = R.usage(used0, min0, team_used), R.usage(v["fga"] + 0.44 * v["fta"], v["min"], team_used)
-                best = None
+                take = []
                 for market, col in R.MARKETS.items():
                     m10 = R.last_mean(h, team, date, p, col)
                     mu = v[col]
@@ -194,25 +193,22 @@ def pick(dry=False, now=None):
                                   "ev": round(ev, 4), "mu": round(mu, 2), "last10": round(m10, 2), "min": round(v["min"], 1),
                                   "base_min": round(v["base_min"], 1), "usg0": u0 and round(u0, 1),
                                   "usg1": u1 and round(u1, 1), "spots": spots, "seen_at": now, "tip": tip})
-                    if qualifies(spots, u0, u1, side, v["min"], ev):
-                        c = (ev, market, book, line, o, mu, m10)
-                        best = max(best, c) if best else c
-                if not best:
-                    continue
-                ev, market, book, line, o, mu, m10 = best
+                    if side == "over" and (date, p, market) not in done:
+                        take.append((ev, market, book, line, o, mu, m10, qualifies(spots, u0, u1, side, v["min"], ev)))
                 why_txt = []
                 for k, j, x in spots_x:
                     if k == "teammate_back":
                         continue
                     who = pname.get(x, str(x)) if x != p else ""
                     why_txt.append(f"{who + ' ' if who else ''}{SPOT_WORDS[k]} (game {j})")
-                rec = {"date": date, "gid": gid, "team": team, "opp": opp, "pid": p, "player": pname.get(p, str(p)),
-                       "market": market, "side": "over", "line": line, "price": o, "book": book, "ev": round(ev, 4),
-                       "mu": round(mu, 2), "last10": round(m10, 2), "min": round(v["min"], 1),
-                       "base_min": round(v["base_min"], 1), "usg0": u0 and round(u0, 1), "usg1": u1 and round(u1, 1),
-                       "spots": spots, "why": why_txt, "picked_at": now, "tip": tip}
-                new.append(rec)
-                done.add((date, p))
+                for ev, market, book, line, o, mu, m10, top in take:
+                    rec = {"date": date, "gid": gid, "team": team, "opp": opp, "pid": p, "player": pname.get(p, str(p)),
+                           "market": market, "side": "over", "line": line, "price": o, "book": book, "ev": round(ev, 4),
+                           "mu": round(mu, 2), "last10": round(m10, 2), "min": round(v["min"], 1),
+                           "base_min": round(v["base_min"], 1), "usg0": u0 and round(u0, 1), "usg1": u1 and round(u1, 1),
+                           "spots": spots, "why": why_txt, "picked_at": now, "tip": tip, "top": top}
+                    new.append(rec)
+                    done.add((date, p, market))
     if not dry:
         SEEN.write_text(json.dumps(sorted(seen)))
         with open(CANDS, "a") as f:
@@ -269,7 +265,7 @@ def grade(dry=False):
         return
     if not dry:
         LOG.write_text("".join(json.dumps(x) + "\n" for x in picks))
-    g = [x for x in picks if "u" in x and x["win"] is not None]
+    g = [x for x in picks if "u" in x and x["win"] is not None and "top" in x]   # the all-overs rule (from 12-16) only
     w = sum(1 for x in g if x["win"])
     units = sum(x["u"] for x in g)
     rec = f"\nRecord so far: {w}-{len(g) - w}, {units:+.2f} units ({100 * units / len(g):+.1f}% ROI)" if g else ""
