@@ -83,6 +83,13 @@ def extract(m, sport, event_name=""):
         # Points") and was never matched by the spelled-out pattern -- 2026-07-29.
         if re.search(r"\b(quarter|qtr|half|period|[1-4]q|q[1-4])\b", low):
             return rows
+        # "Player Double Double" / "Player Triple Double": runners are the players, one Yes price each -> over 0.5
+        if (dd := re.search(r"\b(double|triple)[ -]double\b", low)):
+            for r in m.get("runners") or []:
+                o = _odds(r)
+                if o is not None and r.get("runnerName"):
+                    rows.append((r["runnerName"].strip(), f"{dd.group(1)}_double", 0.5, "over", o, r.get("selectionId")))
+            return rows
         wstat = next((v for k, v in WNBA_STATS.items() if k in low), None)
         if not wstat:
             return rows

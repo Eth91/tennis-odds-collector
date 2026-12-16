@@ -59,15 +59,19 @@ def _minutes(iso):
     return float(m.group(1) or 0) + float(m.group(2) or 0) / 60.0
 
 
-def schedule():
-    """Regular-season games: [{gid, date_et, utc, status, home, away}]. Raises Blind."""
+def schedule(cup_final=False):
+    """Regular-season games: [{gid, date_et, utc, status, home, away}]. Raises Blind.
+    cup_final: the NBA Cup championship too (gameId 006…, not a regular-season game; marked "cup_final"). Only the
+    books' matching (nba_lines) and the Pickz slate (nba_research) ask for it: the books post its props, and on
+    championship night it is the only game. Box scores, logs and everything else stay regular season."""
     s = _get(SCHEDULE)["leagueSchedule"]
     out = []
     for d in s["gameDates"]:
         for g in d["games"]:
-            if not g["gameId"].startswith("002"):           # regular season only
+            gid = g["gameId"]
+            if not (gid.startswith("002") or (cup_final and gid.startswith("006"))):   # regular season only
                 continue
-            out.append({"gid": g["gameId"], "date_et": g["gameDateEst"][:10],
+            out.append({"gid": gid, "cup_final": gid.startswith("006"), "date_et": g["gameDateEst"][:10],
                         "utc": g["gameDateTimeUTC"], "status": g.get("gameStatus"),
                         "status_text": g.get("gameStatusText") or "",   # "PPD" marks a postponement
                         "home": g["homeTeam"]["teamTricode"],
@@ -89,7 +93,7 @@ def season_boxes(sched):
         boxes = {}
     failed = 0
     for g in sched:
-        if g["status"] != 3 or g["gid"] in boxes:
+        if g["status"] != 3 or g["gid"] in boxes or g.get("cup_final"):   # the Cup final: not a season box
             continue
         try:
             b = _get(BOX.format(g["gid"]))["game"]
