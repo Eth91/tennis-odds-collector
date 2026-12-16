@@ -60,14 +60,20 @@ ET, MT = ZoneInfo("America/New_York"), ZoneInfo("America/Denver")
 # market -> (label, box-score parts). Only the markets the books' feeds carry (nba_lines.STAT_MAP).
 MARKETS = {"points": ("PTS", ("pts",)), "rebounds": ("REB", ("reb",)), "assists": ("AST", ("ast",)),
            "threes": ("3PM", ("fg3m",)), "pra": ("PRA", ("pts", "reb", "ast")), "pts_reb": ("P+R", ("pts", "reb")),
-           "pts_ast": ("P+A", ("pts", "ast")), "reb_ast": ("R+A", ("reb", "ast"))}
+           "pts_ast": ("P+A", ("pts", "ast")), "reb_ast": ("R+A", ("reb", "ast")),
+           "double_double": ("DD", ("dd",))}          # dd: 1 when 10+ in two of pts, reb, ast, stl, blk (a Yes price: o0.5)
+ONE_SIDED = {"double_double"}                     # books post a Yes price only: the main rung is the one over
 MATCHUP_KEY = {"points": "pts", "rebounds": "reb", "assists": "ast", "pra": "pra", "pts_reb": "pts_reb",
                "pts_ast": "pts_ast", "reb_ast": "reb_ast"}           # threes: no matchup factor is computed
 LOG_COLS = ("date", "gid", "team", "opp", "home", "starter", "min", "pts", "reb", "ast", "fg3m", "fga", "fg3a", "fta",
-            "margin", "rest", "usg", "pot_ast", "reb_ch")   # margin = his team's final margin; rest = days off before the game (0 = back-to-back);
+            "margin", "rest", "usg", "pot_ast", "reb_ch", "dd")   # margin = his team's final margin; rest = days off before the game (0 = back-to-back);
                                        # usg = usage % (the share of his team's possessions he used while on the floor)
                                        # pot_ast / reb_ch = potential assists / rebound chances (nba_tracking.sqlite;
-                                       # None where tracking has no row for that game)
+                                       # None where tracking has no row for that game); dd = a double-double (1/0)
+
+
+def double_double(pts, reb, ast, stl, blk):
+    return 1 if sum(1 for v in (pts, reb, ast, stl, blk) if (v or 0) >= 10) >= 2 else 0
 
 
 def usage(mn, fga, fta, tov, t_fga, t_fta, t_tov, t_min):
@@ -247,10 +253,14 @@ def line_history(q, gids, markets=None):
     return out
 
 
-def main_line(rungs):
-    """The book's main rung: two-sided, over price nearest even money (the engine's rule). rungs: [[line, o, u]]."""
+def main_line(rungs, one_sided=False):
+    """The book's main rung: two-sided, over price nearest even money (the engine's rule). rungs: [[line, o, u]].
+    one_sided (a Yes-only market, ONE_SIDED): with no two-sided rung, its one priced over."""
     two = [r for r in rungs if r[1] and r[2]]
-    return min(two, key=lambda r: abs(r[1] - EVEN))[0] if two else None
+    if two:
+        return min(two, key=lambda r: abs(r[1] - EVEN))[0]
+    one = [r for r in rungs if r[1]]
+    return one[0][0] if one_sided and len(one) == 1 else None
 
 
 # ── sources ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -286,7 +296,8 @@ def book_quotes(q, gids, markets=None):
         newest[book] = max(newest.get(book, ""), at or "")
     for (gid, pid, stat, book), rungs in raw.items():
         rr = sorted([[ln, o, u] for ln, (o, u) in rungs.items()], key=lambda r: r[0])
-        out[(gid, pid, stat)][book] = {"updated": upd[(gid, pid, stat, book)], "rungs": rr, "main": main_line(rr)}
+        out[(gid, pid, stat)][book] = {"updated": upd[(gid, pid, stat, book)], "rungs": rr,
+                                       "main": main_line(rr, stat in ONE_SIDED)}
     return out, names, newest
 
 
@@ -326,7 +337,8 @@ def game_logs(mcon, pids, seasons, trk=None):
         q = ("SELECT p.pid, g.date, p.gid, p.team, CASE WHEN p.team = g.home THEN g.away ELSE g.home END, "
              "CASE WHEN p.team = g.home THEN 1 ELSE 0 END, p.starter, p.min, p.pts, p.reb, p.ast, p.fg3m, p.fga, p.fg3a, "
              "p.fta, CASE WHEN p.team = g.home THEN g.home_pts - g.away_pts ELSE g.away_pts - g.home_pts END, "
-             "p.tov, t.fga, t.fta, t.tov, (SELECT SUM(x.min) FROM player_games x WHERE x.gid = p.gid AND x.team = p.team) "
+             "p.tov, t.fga, t.fta, t.tov, (SELECT SUM(x.min) FROM player_games x WHERE x.gid = p.gid AND x.team = p.team), "
+             "p.stl, p.blk "
              "FROM player_games p JOIN games g ON g.gid = p.gid LEFT JOIN team_games t ON t.gid = p.gid AND t.team = p.team "
              f"WHERE p.pid IN ({','.join('?' * len(chunk))}) "
              f"AND g.season IN ({','.join('?' * len(seasons))}) ORDER BY g.date, p.gid")
@@ -335,7 +347,7 @@ def game_logs(mcon, pids, seasons, trk=None):
             for k in (0, 1):                                    # an impossible tracking value: dropped
                 if t[k] is not None and (r[7] or 0) >= 5 and t[k] / r[7] > TRK_MAX_PER_MIN[k]:
                     t[k] = None
-            row = list(r[1:16]) + [None, usage(r[7], r[12], r[14], *r[16:])] + t
+            row = list(r[1:16]) + [None, usage(r[7], r[12], r[14], *r[16:21])] + t + [double_double(r[8], r[9], r[10], r[21], r[22])]
             row[6] = round(row[6] or 0, 1)
             out[r[0]].append(row)
     for rows in out.values():                       # rest: days off since his previous game; none across the summer
@@ -637,7 +649,8 @@ def side_players(team):
             continue
         yield int(p["personId"]), {"min": round(MU._minutes(s.get("minutes")), 1), "pts": s.get("points", 0),
                                    "reb": s.get("reboundsTotal", 0), "ast": s.get("assists", 0),
-                                   "fg3m": s.get("threePointersMade", 0)}
+                                   "fg3m": s.get("threePointersMade", 0),
+                                   "dd": double_double(*(s.get(k, 0) for k in ("points", "reboundsTotal", "assists", "steals", "blocks")))}
 
 
 FRESH_GAMES = 2      # an absence is news while the player was in one of the team's last 2 games
@@ -803,7 +816,7 @@ def closing_boards(q, gids, cache=CLOSE_BOARDS, markets=None):
         c = cached.get(gid) or {}
         for k, rr in c.get("boards", {}).items():
             pid, stat, book = k.split("|")
-            out[(gid, int(pid), stat)][book] = {"updated": None, "rungs": rr, "main": main_line(rr)}
+            out[(gid, int(pid), stat)][book] = {"updated": None, "rungs": rr, "main": main_line(rr, stat in ONE_SIDED)}
         for pid, name in c.get("names", {}).items():
             names[(gid, int(pid))] = name
     return out, names
@@ -1437,6 +1450,8 @@ def pos_ranks(mcon, season, idx_pos, min_games=3):
         if not grp:
             continue
         for m, (_, parts) in MARKETS.items():
+            if m in ONE_SIDED:                            # a season count, not a per-game volume: no position rank
+                continue
             out[grp][m].append((round(sum(tot[pid][k] for k in parts) / games, 2), pid))
     for g in out.values():
         for m in g:
