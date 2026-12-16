@@ -178,3 +178,26 @@ The edge fades toward tip, so each pick is pinged the moment it qualifies.
 **Check point:** after about 100 picks (roughly 3–4 weeks), compare ROI and the close-line rate with run1's half B. Expect about +9% at best; around 0% means the edge was the backtest's luck.
 
 **Known gap at start:** the Underdog X cookie expired on 2026-12-11, so there are no lineup or out posts until the user refreshes it. Until then, spots come from the official report only.
+
+## Selection v2 (written 12-16, before any of these splits is looked at)
+
+Why: the live rule went 3-8 and a replay of 12-12..12-15 with the backtest code went 6-9: the post-hoc FOCUS rule does
+not hold. The 12-14 losses had plain reasons (assists bet when the absent man was not a passer, a guard's rebounds off a
+usage bump, a star ball handler back, a player losing his minutes). These rules put them in numbers.
+
+Pool: every MODEL +5m bet (EV >= 5%, first sighting after news), run1 (to 12-11) + replay (12-12..12-15), one per
+player-night-market. Features rebuilt from the news and box scores as of the bet (reports at news_at; teammates' last-10
+per-game stats before the date):
+- vac: the bet stat's per-game volume of teammates out tonight (last 10 games they played); ret: the same for teammates back
+- rank: the player's rank in that stat (last 10) among tonight's active players (1 = the team's leader)
+- du: his projected usage change; mtrend: last-3 minutes minus last-10; late: minutes from bet to tip
+
+Hypotheses (overs, then unders by the mirror):
+- H1 stat vacancy: over only when vac >= 3 (ast), 4 (reb), 8 (pts), 1.5 (3PM) and ret < vac
+- H2 inheritor: over only when rank <= 2 among active in the stat (after removing the absent)
+- H3 not usage-down: du >= 0
+- H4 minutes not falling: mtrend > -4
+- H5 = H1 & H2 & H3 & H4, with EV >= 5% (no EV cut chosen on the data)
+Splits: DEV dates < 11-25 (choose nothing beyond these five), VALID 11-25..12-11 (looked at once), TEST 12-12..12-15 +
+the live first-sighting log (rolex_cands.jsonl) going forward. PASS for a rule: VALID ROI >= +3% on n >= 40 and better
+than all pool bets of the same side on VALID; the forward log then decides (300 bets, as the lab gate).
