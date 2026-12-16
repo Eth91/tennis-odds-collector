@@ -32,6 +32,17 @@ MAX_J = 3                                        # games 1-3 of a change
 RET_MISSED = 2                                   # a return: >= 2 straight team games missed
 LIMIT_FACTOR = 0.75                              # a stated minutes limit with no number: 75% of base (assumed)
 MARKETS = {"points": "pts", "rebounds": "reb", "assists": "ast", "threes": "fg3m"}
+# combos (12-16, audit/rolex/combos): research only, behind ROLEX_COMBOS=1; NB size r fitted on 2025-26 (v3, fit_r.py)
+COMBOS = {"pra": ("pts", "reb", "ast"), "pts_reb": ("pts", "reb"), "pts_ast": ("pts", "ast"), "reb_ast": ("reb", "ast")}
+COMBO_R = {"pra": 7.414, "pts_reb": 6.442, "pts_ast": 6.040, "reb_ast": 11.664}
+if os.environ.get("ROLEX_COMBOS"):
+    MARKETS.update({k: k for k in COMBOS})
+
+
+def add_combos(d):
+    for k, cs in COMBOS.items():
+        d[k] = sum(d.get(c) or 0.0 for c in cs)
+    return d
 DIR_PCT = 0.08                                   # role direction: projection >= 8% above / below his last 10
 EV_MIN = 0.05
 DELAYS = (5, 0, 15)                              # minutes from the news to the bet; 5 is primary
@@ -51,7 +62,7 @@ def load_box(matchup_db, season):
     for gid, d, tm, pid, pos, st, *v in c.execute(q, (season,)):
         r = {"gid": gid, "date": d, "team": tm, "pid": pid, "pos": pos, "starter": int(st or 0)}
         r.update({k: float(x or 0) for k, x in zip(COLS, v)})
-        rows.append(r)
+        rows.append(add_combos(r))
     return rows
 
 
@@ -395,7 +406,7 @@ class Lines:
     def game(self, gid, pids):
         """{(pid, market, book): [(seen_at, {(line, side): odds})]} states after each change."""
         q = ("SELECT seen_at, book, pid, stat, line, side, odds FROM quotes WHERE gid = ? AND stat IN "
-             "('points','rebounds','assists','threes') ORDER BY seen_at")
+             f"({','.join(repr(m) for m in MARKETS)}) ORDER BY seen_at")
         cur = defaultdict(dict)
         hist = defaultdict(list)
         for t, book, pid, stat, line, side, odds in self.c.execute(q, (gid,)):
@@ -446,6 +457,8 @@ def first_rung_from(h, t, tip):
 
 
 def p_side(mu, market, line, side):
+    if market in COMBO_R:
+        NR.NB_R.setdefault(market, COMBO_R[market])
     return NR.p_side(mu, market, line, side)
 
 
@@ -564,7 +577,7 @@ def project_spots(h, priors, groups, fitd, team, date, active, absent, back, sta
         if p in lim:
             m = lim[p] if lim[p] else LIMIT_FACTOR * m
             why.append(("limit", 1))
-        adj[p] = (apply_minutes(v, max(m, 0.0)), why)
+        adj[p] = (add_combos(apply_minutes(v, max(m, 0.0))), why)
     return adj
 
 

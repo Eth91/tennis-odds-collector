@@ -37,9 +37,12 @@ NAMES = HERE / "rolex_names.json"
 SEEN = Path(os.environ.get("ROLEX_SEEN", HERE / "rolex_seen.json"))      # first sightings, as the backtest locks them
 CANDS = Path(os.environ.get("ROLEX_CANDS", HERE / "rolex_cands.jsonl"))   # every first sighting (forward data for new rules)
 EV_CUT, MIN_PROJ, USG_MOVE = 0.20, 20.0, 2.0
+# 12-16 (audit/rolex/combos): on games to 11-24 rebounds overs made +0.2% and combos +2.7% against points +3.4%, assists
+# +8.6%, threes +12.2%; dropping them held on 11-25..12-11 and 12-12..12-15. Rebounds and combos are still logged (cands).
+PICK_MARKETS = ("points", "assists", "threes")
 RULE = "all_overs"      # 12-16 user: every model over (EV >= 5%, first sighting); the old TOP rule kept as a "top" flag
 ET, LOCAL = ZoneInfo("America/New_York"), dt.timezone(dt.timedelta(hours=-6))     # user: Alberta, UTC-6 all year
-MKT = {"points": "PTS", "rebounds": "REB", "assists": "AST", "threes": "3PM"}
+MKT = {"points": "PTS", "rebounds": "REB", "assists": "AST", "threes": "3PM", "pra": "PRA", "pts_reb": "PR", "pts_ast": "PA", "reb_ast": "RA"}
 SPOT_WORDS = {"teammate_out": "out", "self_back": "back from injury", "new_starter": "new starter",
               "to_bench": "moved to bench", "limit": "minutes limit"}
 
@@ -193,7 +196,7 @@ def pick(dry=False, now=None):
                                   "ev": round(ev, 4), "mu": round(mu, 2), "last10": round(m10, 2), "min": round(v["min"], 1),
                                   "base_min": round(v["base_min"], 1), "usg0": u0 and round(u0, 1),
                                   "usg1": u1 and round(u1, 1), "spots": spots, "seen_at": now, "tip": tip})
-                    if side == "over" and (date, p, market) not in done:
+                    if side == "over" and market in PICK_MARKETS and (date, p, market) not in done:
                         take.append((ev, market, book, line, o, mu, m10, qualifies(spots, u0, u1, side, v["min"], ev)))
                 why_txt = []
                 for k, j, x in spots_x:
