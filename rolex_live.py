@@ -34,6 +34,8 @@ NEWS = os.environ.get("ROLEX_NEWS", str(ENGINE / "nba_news.sqlite"))
 UD = os.environ.get("ROLEX_UD", "/home/ubuntu/tennis-odds-collector/underdog_nba_log.jsonl")
 FIT = HERE / "audit/rolex/fit_2025_26.json"
 NAMES = HERE / "rolex_names.json"
+SEEN = Path(os.environ.get("ROLEX_SEEN", HERE / "rolex_seen.json"))      # first sightings, as the backtest locks them
+CANDS = Path(os.environ.get("ROLEX_CANDS", HERE / "rolex_cands.jsonl"))   # every first sighting (forward data for new rules)
 EV_CUT, MIN_PROJ, USG_MOVE = 0.20, 20.0, 2.0
 ET, LOCAL = ZoneInfo("America/New_York"), dt.timezone(dt.timedelta(hours=-6))     # user: Alberta, UTC-6 all year
 MKT = {"points": "PTS", "rebounds": "REB", "assists": "AST", "threes": "3PM"}
@@ -89,7 +91,7 @@ def logged():
 
 def ping(body, dry, priority="high"):
     print(body)
-    if dry:
+    if dry or os.environ.get("ROLEX_QUIET"):                    # 12-16 user: no more pings, log quietly
         return
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
@@ -101,7 +103,15 @@ def ping(body, dry, priority="high"):
 
 def pick(dry=False, now=None):
     now = now or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat()[:19]
-    games, st, bnames = board(LINES, now)
+    import time
+    for i in range(6):                                              # the lines DB is busy at times: wait, not skip
+        try:
+            games, st, bnames = board(LINES, now)
+            break
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) or i == 5:
+                raise
+            time.sleep(10)
     if not games:
         print(now, "no games on the board")
         return []
@@ -131,7 +141,8 @@ def pick(dry=False, now=None):
             v.sort(key=lambda x: x[0])
     reps = R.Reports(NEWS, since=since)
     done = {(x["date"], x["pid"]) for x in logged()}
-    new = []
+    seen = set(tuple(x) for x in json.loads(SEEN.read_text())) if SEEN.exists() else set()
+    new, cands = [], []
     for gid, (tip, home, away) in sorted(games.items(), key=lambda g: g[1][0]):
         date = et_date(tip)
         for team, opp in ((home, away), (away, home)):
@@ -159,17 +170,33 @@ def pick(dry=False, now=None):
                 for market, col in R.MARKETS.items():
                     m10 = R.last_mean(h, team, date, p, col)
                     mu = v[col]
-                    if not m10 or m10 <= 0 or mu < m10 * (1 + R.DIR_PCT):
+                    if not m10 or m10 <= 0 or not spots:
                         continue
+                    side = "over" if mu >= m10 * (1 + R.DIR_PCT) else "under" if mu <= m10 * (1 - R.DIR_PCT) else None
+                    if not side or (date, p, market, side) in seen:
+                        continue
+                    cand = []
                     for book in ("fd", "dk"):
                         rung = R.main_rung(st.get((gid, p, market, book), {}))
                         if not rung:
                             continue
                         line, o, u = rung
-                        ev = R.p_side(mu, market, line, "over") * o - 1
-                        if qualifies([(k, j) for k, j in spots], u0, u1, "over", v["min"], ev):
-                            c = (ev, market, book, line, o, mu, m10)
-                            best = max(best, c) if best else c
+                        price = o if side == "over" else u
+                        cand.append((R.p_side(mu, market, line, side) * price - 1, book, line, o, u, price))
+                    if not cand or max(cand)[0] < R.EV_MIN:
+                        continue
+                    # the backtest locks a bet at its first sighting with EV >= EV_MIN; a later, better price is not
+                    # taken (12-14: picks made when the edge crept up late went 1-3)
+                    seen.add((date, p, market, side))
+                    ev, book, line, o, u, price = max(cand)
+                    cands.append({"date": date, "gid": gid, "team": team, "opp": opp, "pid": p, "market": market,
+                                  "side": side, "line": line, "over": o, "under": u, "price": price, "book": book,
+                                  "ev": round(ev, 4), "mu": round(mu, 2), "last10": round(m10, 2), "min": round(v["min"], 1),
+                                  "base_min": round(v["base_min"], 1), "usg0": u0 and round(u0, 1),
+                                  "usg1": u1 and round(u1, 1), "spots": spots, "seen_at": now, "tip": tip})
+                    if qualifies(spots, u0, u1, side, v["min"], ev):
+                        c = (ev, market, book, line, o, mu, m10)
+                        best = max(best, c) if best else c
                 if not best:
                     continue
                 ev, market, book, line, o, mu, m10 = best
@@ -186,6 +213,11 @@ def pick(dry=False, now=None):
                        "spots": spots, "why": why_txt, "picked_at": now, "tip": tip}
                 new.append(rec)
                 done.add((date, p))
+    if not dry:
+        SEEN.write_text(json.dumps(sorted(seen)))
+        with open(CANDS, "a") as f:
+            for c in cands:
+                f.write(json.dumps(c) + "\n")
     for rec in new:
         if not dry:
             with open(LOG, "a") as f:
@@ -195,7 +227,7 @@ def pick(dry=False, now=None):
              f"Why: {'; '.join(rec['why'][:3]) or 'role change'}\n"
              f"Proj {rec['mu']:.1f} (last 10: {rec['last10']:.1f}), {rec['min']:.0f} min, edge {100 * rec['ev']:.0f}%\n"
              f"vs {rec['opp']}, tip {local_time(rec['tip'])}. Paper test, 1 unit.", dry)
-    print(now, f"{len(games)} games, {len(new)} new picks")
+    print(now, f"{len(games)} games, {len(cands)} first sightings, {len(new)} new picks")
     return new
 
 
@@ -207,6 +239,17 @@ def grade(dry=False):
     c = sqlite3.connect(f"file:{MATCHUP}?mode=ro", uri=True, timeout=30)
     box = {(g, p): r for g, p, *r in c.execute("SELECT gid, pid, min, pts, reb, ast, fg3m FROM player_games")}
     col = {"points": 1, "rebounds": 2, "assists": 3, "threes": 4}
+    if CANDS.exists():                                    # the forward record of every first sighting
+        cs, ch = [json.loads(x) for x in CANDS.read_text().splitlines() if x.strip()], False
+        for x in cs:
+            r = box.get((x["gid"], x["pid"]))
+            if "u" in x or r is None:
+                continue
+            ch = True
+            x["actual"] = r[col[x["market"]]] if r[0] else None
+            x["u"], x["win"] = R.grade(x["actual"], x["line"], x["side"], x["price"]) if r[0] else (0.0, None)
+        if ch and not dry:
+            CANDS.write_text("".join(json.dumps(x) + "\n" for x in cs))
     changed, lines = False, []
     for x in picks:
         if "u" in x:
