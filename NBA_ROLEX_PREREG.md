@@ -244,3 +244,22 @@ Coefficients fixed after the 2025-26 fit; no refit on 2026-27.
   overs, points/assists/threes, EV >= 5%) with MINX minutes vs v3 minutes on the same nights. Reported, not a gate.
 - The gate that decides money: the forward log. If M1-M3 pass, the live picker switches its projection to MINX and
   keeps logging v3 beside it; the 300-bet forward gate applies to MINX picks.
+
+### MINX results (2026-12-16) — FAIL, not switched on
+
+Fit on 2025-26 (24,732 player-games; in-sample MAE 4.51 vs v3 4.69). Tested on 2026-27 (10-20..12-15):
+
+| test | live (v3 + role fit) | MINX | gain | bar | |
+|---|---|---|---|---|---|
+| M1 all, who played known (live gets actual starters) | 4.32 | 4.26 | 1.4% | 3%, each third > 0 | FAIL (thirds 1.7/1.6/0.8) |
+| M2 context subset (6,113 of 6,673: the definition was too broad) | 4.35 | 4.28 | 1.5% | 5% | FAIL |
+| M3 point in time (report at 23:00 UTC, projected starters) | 4.70 | 4.54 | 3.4% | > 0 | pass (thirds 2.6/3.0/4.7) |
+
+Where the minutes error is: close games with misses under 10 min still average 4.0 min (40% of games, 35% of
+the error); misses of 10+ min (7.8% of games) are 22.5% of it; 20+ point finals 19.6%. Most of it is game noise.
+
+B1 (exploratory, the live rule, overs on points/assists/threes, +5m, same nights):
+v3 minutes 1,299 bets +7.0% (DEV +5.7 / VALID +9.7 / TEST +9.1); MINX minutes 1,124 bets +2.6% (+1.1 / +5.4 / +5.7).
+Bets both take: 881, +3.7%; v3 only: 418, +14.0%; MINX only: 243, −4.6%. The better minutes forecast moves the
+projection toward what the books already price, and the bets that survive are the ones where v3 disagreed with
+the books. Decision: the live picker keeps v3. rolex_minx.py and the ROLEX_MINX switch stay for later forward use.

@@ -555,9 +555,20 @@ def team_news(h, reps, lineups, limits, team, date, t, recent, rot, prev_rep):
     return sig, (recent - out) | set(back), rot & out, back, starters, lim
 
 
+MINX = None        # (rolex_minx.Minx, rolex_minx.Ctx, {(date, team): (opp, home)}): MINX minutes (ROLEX_MINX)
+
+
 def project_spots(h, priors, groups, fitd, team, date, active, absent, back, starters, lim):
     """v3 projection with the role corrections: {pid: (projection, [own spots])}."""
     pr = project(h, priors, groups, team, date, active, absent)
+    mx = None
+    if MINX is not None:
+        import rolex_minx as MX
+        M, cx, opp_of = MINX
+        opp, home = opp_of[(date, team)]
+        st = set(starters) if starters is not None else MX.projected_starters(h, team, date, active)
+        f, _v = MX.features(cx, priors, team, opp, home, date, active, absent, st)
+        mx = {p: M.predict(x) for p, x in f.items()}
     adj = {}
     for p, v in pr.items():
         m, why = v["min"], []
@@ -574,6 +585,8 @@ def project_spots(h, priors, groups, fitd, team, date, active, absent, back, sta
             dm = m - v["base_min"]
             benched = any(w[0] == "to_bench" for w in why)
             m = v["base_min"] + (KEEP_UP * dm if dm > 0 else KEEP_UP * dm if benched else 0.0)
+        if mx is not None and p in mx:
+            m = mx[p]
         if p in lim:
             m = lim[p] if lim[p] else LIMIT_FACTOR * m
             why.append(("limit", 1))
@@ -606,6 +619,17 @@ def run_test(matchup_db, gamelogs_db, lines_db, news_db, ud_path, fit_path):
     mc = sqlite3.connect(f"file:{matchup_db}?{URI}", uri=True)
     games = mc.execute("SELECT gid, date, home, away FROM games WHERE season = '2026-27' AND gid LIKE '002%' "
                        "ORDER BY date, gid").fetchall()
+    if os.environ.get("ROLEX_MINX"):
+        global MINX
+        import rolex_minx as MX
+        cx = MX.Ctx(rows, groups)
+        cx.h = h
+        cx.set_scores(mc.execute("SELECT gid, date, home, away, home_pts, away_pts FROM games WHERE season = '2026-27' "
+                                 "AND gid LIKE '002%'").fetchall())
+        opp_of = {}
+        for _g, d_, hm, aw in games:
+            opp_of[(d_, hm)], opp_of[(d_, aw)] = (aw, True), (hm, False)
+        MINX = (MX.Minx(json.load(open(os.environ["ROLEX_MINX"]))), cx, opp_of)
     bets = {(cell, d): {} for cell in ("MODEL", "BLIND") for d in DELAYS}
     info = {"lineup_alerts": sum(1 for e in ud_ev if e[0] == "lineup"), "limit_posts": sum(1 for e in ud_ev if e[0] == "limit"),
             "nolimit_posts": sum(1 for e in ud_ev if e[0] == "nolimit"), "unparsed_posts": unparsed, "games": 0,
