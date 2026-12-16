@@ -201,3 +201,13 @@ Hypotheses (overs, then unders by the mirror):
 Splits: DEV dates < 11-25 (choose nothing beyond these five), VALID 11-25..12-11 (looked at once), TEST 12-12..12-15 +
 the live first-sighting log (rolex_cands.jsonl) going forward. PASS for a rule: VALID ROI >= +3% on n >= 40 and better
 than all pool bets of the same side on VALID; the forward log then decides (300 bets, as the lab gate).
+
+### Selection v2 results (12-16)
+DEV (to 11-24) overs: ALL 1220 +4.6%, LIVE 206 +23.2% (chosen on this data), H5 240 +12.8%.
+VALID (11-25..12-11, looked at once) overs: ALL 516 +8.0%, LIVE 113 +2.3%, H1 468 +8.6%, H2 155 -5.1%, H3 387 +5.9%,
+H4 509 +8.3%, H5 106 -6.0%. Unders: ALL -1.7%, H1 +2.9%, H3 -1.9%, H5 +1.4%.
+TEST (12-12..12-15) overs: ALL 131 -2.9%, LIVE 19 -24.8%, H5 30 +1.4%; unders H5 64 +20.5% (small).
+Verdict: H2, H3, H5 FAIL. H1 and H4 pass by the letter (+8.6%, +8.3% vs ALL +8.0%) but drop only ~10% of the pool:
+no real selection. Every narrowing of the model's overs (LIVE, H5) did worse than taking them all out of sample.
+Next: the forward first-sighting log (rolex_cands.jsonl, graded nightly) judges ALL model overs and any new rule;
+VALID is spent.
