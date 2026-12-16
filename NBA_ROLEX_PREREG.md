@@ -211,3 +211,36 @@ Verdict: H2, H3, H5 FAIL. H1 and H4 pass by the letter (+8.6%, +8.3% vs ALL +8.0
 no real selection. Every narrowing of the model's overs (LIVE, H5) did worse than taking them all out of sample.
 Next: the forward first-sighting log (rolex_cands.jsonl, graded nightly) judges ALL model overs and any new rule;
 VALID is spent.
+
+---
+
+## MINX: a context-aware minutes model (preregistered 2026-12-16, before any 2026-27 result is looked at)
+
+**Why.** The live losses (12-13..12-15) were mostly playing-time misreads, not rate misreads: teammates whose
+recent minutes were swollen by an absence (LaMelo back: Kuminga and Dosunmu), a starter losing the job (Graves),
+a rotation shrinking. v3 bases minutes on his last 5 games whoever was missing then, and only *adds* for tonight's
+absences; nothing takes minutes back when a teammate returns except the flat scale to 240.
+
+**Model.** Minutes tonight, given he plays, from a ridge regression fit on 2025-26 only (nba_matchup, every team
+game with 5+ earlier team games, hindsight active list = who played, absent = rotation players who did not).
+Features, all from earlier games plus tonight's context:
+- recent minutes: last game, last 3, last 5, last 10, season; v3's projection;
+- **full-strength base**: each of his last 5 games' minutes less the v3 bump he got from the rotation teammates
+  missing in that game, averaged; plus tonight's v3 bump from tonight's absences;
+- **returning minutes**: minutes of teammates back tonight who missed games in his last 5 (same-position weighted);
+- **role tonight**: projected starter (the Pickz lineups-v2 rule: last game's five, out removed, regulars back,
+  filled by starts), his starts in the last 5, his season average as a starter and off the bench (shrunk);
+- **blowout risk**: |expected margin| from point differentials before the date (+home), times starter;
+- rest: back-to-back, days off; his own return (games back, games missed);
+- crowding: the sum of the active rotation's base minutes.
+Coefficients fixed after the 2025-26 fit; no refit on 2026-27.
+
+**Tests on 2026-27 (10-20..12-15), all fixed now:**
+- M1 (primary): minutes MAE, MINX vs the live projection (v3 + role fit), all player-games: MINX lower by >= 3%,
+  and lower in each date third.
+- M2: on the context subset (a teammate out or back tonight, a role change, his own return): lower by >= 5%.
+- M3: point-in-time (injury report as of 30 min before tip, projected not actual starters): MINX still lower.
+- B1 (bets, exploratory: these nights were already used for selection work): the live rule (all first-sighting
+  overs, points/assists/threes, EV >= 5%) with MINX minutes vs v3 minutes on the same nights. Reported, not a gate.
+- The gate that decides money: the forward log. If M1-M3 pass, the live picker switches its projection to MINX and
+  keeps logging v3 beside it; the 300-bet forward gate applies to MINX picks.
