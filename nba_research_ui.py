@@ -765,7 +765,7 @@ opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .
 /* list header: Over / Under */
 .lhd{align-items:center} .lhd .lhr{display:inline-flex;align-items:center;gap:10px}
 .ou{position:relative;display:inline-flex;padding:2px;border-radius:13px;background:#222}
-.ou button{position:relative;z-index:1;height:22px;padding:0 11px;border:0;border-radius:11px;background:none;color:#8e8e8e;font:inherit;font-size:11.5px;font-weight:600;transition:color .25s}
+.ou button:disabled{opacity:.3} .ou button{position:relative;z-index:1;height:22px;padding:0 11px;border:0;border-radius:11px;background:none;color:#8e8e8e;font:inherit;font-size:11.5px;font-weight:600;transition:color .25s}
 .ou button[aria-pressed="true"]{color:#fff} .ou .pill2{background:#3a3a3c}
 /* recent players */
 .rcs{display:flex;gap:6px;overflow-x:auto;padding:10px 15.3px 14px;scrollbar-width:none;border-bottom:1px solid #343434}
@@ -1278,6 +1278,9 @@ const ALL_TABS = ["live", "trends", "movers"];  // tabs that span every market
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
 let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
 const unit = m => (D.markets || {})[m] || m;
+// markets the books price Yes only (stored as over 0.5): the line reads as the bet's name
+const YES_ONLY = new Set(["double_double"]);
+const lineTxt = (m, ln) => YES_ONLY.has(m) ? "Double-double" : ln + " " + esc(unit(m));
 // long names shorten to an initial, as on the reference ("M. Diabaté")
 const nameOf = n => n.length > 13 && n.indexOf(" ") > 0 ? n[0] + ". " + n.slice(n.indexOf(" ") + 1) : n;
 const r1 = v => Math.round(v * 10) / 10;
@@ -1359,7 +1362,7 @@ function liveRow(p) {
   const bar = push ? "" : x.hit && over ? "up" : x.v > x.line && !over ? "dn" : !live ? (x.hit ? "up" : "dn") : x.pace !== null && (over ? x.pace > x.line : x.pace < x.line) ? "on" : "";
   return `<button class="pr lvr" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
     <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span></div>
-      <div class="lin">${over ? "Over" : "Under"} ${x.line} ${esc(unit(p.market))} · ${live ? esc(g.label || "Live") : "Final"}</div></div>
+      <div class="lin">${YES_ONLY.has(p.market) ? "Double-double" : `${over ? "Over" : "Under"} ${x.line} ${esc(unit(p.market))}`} · ${live ? esc(g.label || "Live") : "Final"}</div></div>
     <span class="lvs ${st[1]}">${st[0]}</span>
     <div class="lvb"><div class="lvbar"><i class="${bar}" style="width:${x.line ? Math.min(100, x.v / x.line * 100).toFixed(1) : 0}%"></i></div>
       <div class="lvt"><span><b>${x.v}</b> / ${x.line}</span><span>${SPORT === "nfl" ? (live && x.pace !== null ? "pace " + r1(x.pace) : "") : (x.mn ? Math.round(x.mn) + " min" : "not in yet") + (x.pace !== null && live ? " · pace " + r1(x.pace) : "")}</span></div></div></button>`;
@@ -1469,7 +1472,7 @@ function row(p) {
   const mv = moveOf(p);
   return `<button class="pr" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
     <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}${live}${p.flag ? '<span class="tg tf">ENGINE</span>' : ""}${bigChip(p)}${flagChips(p)}</div>
-    <div class="lin num">${ST.market === "movers" && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : p.main + " " + esc(unit(p.market))) + (ST.market === "movers" ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
+    <div class="lin num">${ST.market === "movers" && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : lineTxt(p.market, p.main)) + (ST.market === "movers" ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
     <div class="oc o"><i>ODDS</i><b class="num">${best ? american(best.odds) : "–"}</b></div>
     <div class="oc e"><i>VALUE</i><b class="num ${ev === null ? "" : ev > 0 ? "up" : "mu"}">${ev === null ? "–" : (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%"}</b></div>
     <div class="bx6 num" aria-label="Hit rates">${cell(D.season.slice(0, 4), "season")}${cell("H2H", "h2h")}${cup ? `<div><i>CUP</i><b class="${cup.c}">${cup.t}</b></div>` : `<div><i>DvP</i>${dv}</div>`}${cell("L5", "l5")}${cell("L10", "l10")}${cell("L20", "l20")}</div></button>`;
@@ -1573,6 +1576,7 @@ function render() {
   comboPill();
 }
 function renderList(ivFrom) {
+  if (YES_ONLY.has(ST.market) && ST.side === "under") ST.side = "over";      // a Yes price only: no under side
   renderRows(ivFrom);
   const q = ST.q.trim();
   if (ST.view === "props" && q.length >= 2) searchPlayers(q);
@@ -1651,7 +1655,7 @@ function renderRows(ivFrom) {
   // rows are built once per prop and side, then reused: re-sorting or switching tabs never re-decodes the headshots
   const frag = document.createDocumentFragment(), h = document.createElement("div");
   h.className = "lhd";
-  h.innerHTML = `<span>${list.length} props${ST.market === "live" ? ` · <span id="lupd">${ago(D.generated_at)}</span>` : ""}</span><span class="lhr">${ALL_TABS.indexOf(ST.market) >= 0 && SPORT === "nba" ? '<button class="lk" id="scb">Scorecard ›</button>' : ""}<span class="ou" role="group" aria-label="Side"><span class="pill2"></span><button data-side="over" aria-pressed="${ST.side !== "under"}">Over</button><button data-side="under" aria-pressed="${ST.side === "under"}">Under</button></span></span>`;
+  h.innerHTML = `<span>${list.length} props${ST.market === "live" ? ` · <span id="lupd">${ago(D.generated_at)}</span>` : ""}</span><span class="lhr">${ALL_TABS.indexOf(ST.market) >= 0 && SPORT === "nba" ? '<button class="lk" id="scb">Scorecard ›</button>' : ""}<span class="ou" role="group" aria-label="Side"><span class="pill2"></span><button data-side="over" aria-pressed="${ST.side !== "under"}">Over</button><button data-side="under" aria-pressed="${ST.side === "under"}"${YES_ONLY.has(ST.market) ? " disabled" : ""}>Under</button></span></span>`;
   const sc = $("#scb", h); if (sc) sc.onclick = scoreSheet;
   $$("[data-side]", h).forEach(b => b.onclick = () => { if (ST.side !== b.dataset.side) { OU_FROM = ST.side; ST.side = b.dataset.side; save(); renderList(); tabbar(); } });
   frag.appendChild(h);
@@ -3130,7 +3134,7 @@ function comboSheet() {
     const C = comboStats(L, CMB_W, D.season);
     if (!C.n) { C.each = L.map(x => comboStats([x], CMB_W, D.season).each[0]); C.indep = C.each.every(e => e !== null) ? C.each.reduce((a, b) => a * b, 1) : null; }   // no shared games: each leg on its own
     const wins = [["l10", "L10"], ["l20", "L20"], ["season", D.season.slice(0, 4)], ["all", "All"]];
-    const legRow = ({l, p}, i) => `<div class="cbl"><span class="av">${head(p.pid)}</span><div><b>${esc(nameOf(p.player))}</b><span>${l.side === "under" ? "Under" : "Over"} ${l.line} ${esc(unit(p.market))}</span></div><em class="num">${C.each[i] === null ? "–" : Math.round(C.each[i] * 100) + "%"}</em><button class="x" data-rm="${esc(l.id)}" aria-label="Remove ${esc(p.player)}">×</button></div>`;
+    const legRow = ({l, p}, i) => `<div class="cbl"><span class="av">${head(p.pid)}</span><div><b>${esc(nameOf(p.player))}</b><span>${YES_ONLY.has(p.market) ? "Double-double" : `${l.side === "under" ? "Under" : "Over"} ${l.line} ${esc(unit(p.market))}`}</span></div><em class="num">${C.each[i] === null ? "–" : Math.round(C.each[i] * 100) + "%"}</em><button class="x" data-rm="${esc(l.id)}" aria-label="Remove ${esc(p.player)}">×</button></div>`;
     const tbl = C.n ? `<table class="gst cbt"><thead><tr><th>Game</th>${legs.map(({p}) => `<th>${esc(lastName(p.player))} <small>${esc(short(p.market))}</small></th>`).join("")}<th></th></tr></thead><tbody>
       ${C.games.slice().reverse().map(x => { const lg = logsOf(legs[0].p).find(y => y.gid === x.gid) || {};
         return `<tr><td>${esc(x.date.slice(5).replace("-", "/"))} <small>${lg.home ? "" : "@"}${esc(lg.opp || "")}</small></td>${x.vals.map((v, i) => `<td class="${x.hits[i] ? "up" : "dn"}">${v}</td>`).join("")}<td>${x.all ? "✓" : ""}</td></tr>`; }).join("")}</tbody></table>` : "";
