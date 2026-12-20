@@ -382,6 +382,9 @@ out.z = [C.zscore(7, 10, 0.5), C.zscore(0, 0, 0.5), C.zscore(3, 3, null)];
 out.sv = C.sortProps(props, 'value', 'desc', () => [], 'over').map(p => p.id);
 const dp = [{id: 'a', ctx: {dvp_rank: 3, teams: 30}}, {id: 'b', ctx: {dvp_rank: 28, teams: 30}}, {id: 'c', ctx: {}},
             {id: 'd', ctx: {dvp_rank: 15, teams: 30}}, {id: 'e'}];
+out.fav = [C.filterLogs([{spr: -3.5}, {spr: 7}, {spr: 0}, {spr: null}], {fav: 'f'}).length,
+           C.filterLogs([{spr: -3.5}, {spr: 7}, {spr: 0}, {spr: null}], {fav: 'd'}).length,
+           C.filterLogs([{spr: -3.5}, {spr: 7}, {spr: 0}, {spr: null}], {fav: null}).length];
 out.dvp = [C.sortProps(dp, 'dvp', 'desc', () => [], 'over').map(p => p.id), C.sortProps(dp, 'dvp', 'desc', () => [], 'under').map(p => p.id),
            C.sortProps(dp, 'dvp', 'asc', () => [], 'over').map(p => p.id)];
 out.lst = [[18, 20.5, true, true], [18, 20, true, true], [21, 20, true, true], [20, 20, true, false], [19, 20.5, true, false],
@@ -403,6 +406,7 @@ console.log(JSON.stringify(out));
         assert js["med"] == py["med"]
     assert out["vals"] == [[RS.stat_value(l, "pra"), RS.stat_value(l, "threes")] for l in logs]
     # DvP sort: overs want the softest defence (highest rank) first, unders the toughest; no rank goes last
+    assert out["fav"] == [1, 1, 4]                        # favored / underdog; a pick'em or no line is neither
     assert out["dvp"] == [["b", "d", "a", "c", "e"], ["a", "d", "b", "c", "e"], ["a", "d", "b", "c", "e"]]
     assert out["win"] == [5, 10, 20, 30, 0, 30]
     sp = {r[0]: r[1:] for r in out["splits"]}
