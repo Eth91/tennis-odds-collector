@@ -1025,6 +1025,9 @@ function sortProps(list, key, dir, logsOf, side, season, book, cup) {
     if (key === "player") return p.player.toLowerCase();
     if (key === "cup") { var c = cupRate(p, logsOf(p), side, cup); T = c ? c.n : 0; return c ? c.rate : null; }
     if (key === "line") return p.main;
+    // DvP: the matchup for this side, best first when descending (rank 1 = allows the least, so overs want high ranks)
+    if (key === "dvp") { var c = p.ctx || {}; if (!c.dvp_rank || !c.teams) return null;
+      return side === "under" ? (c.teams + 1 - c.dvp_rank) / c.teams : c.dvp_rank / c.teams; }
     if (key === "odds") { var b = p.main === null ? null : bestPrice(p, p.main, book, side); return b ? b.odds : null; }
     if (key === "value") { var v = p.main === null ? null : valueAt(p, p.main, side, book); return v ? v.ev : null; }
     if (W[key]) { var r = propRates(p, logsOf(p), side, season)[W[key]]; return r && r.rate !== null ? r.rate : null; }
@@ -1176,7 +1179,7 @@ const TEAM_ID = __TEAM_ID__;
 let ORDER = ["points", "rebounds", "assists", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
 let NAME = {points: "Points", rebounds: "Rebounds", assists: "Assists", threes: "3-Pointers", pra: "Pts+Reb+Ast",
               pts_reb: "Pts+Reb", pts_ast: "Pts+Ast", reb_ast: "Reb+Ast", double_double: "Double-Double"};
-const SORTS = [["value", "Value"], ["hit10", "L10 hit rate"], ["hit5", "L5 hit rate"], ["hit20", "L20 hit rate"], ["h2h", "Head-to-head hit rate"],
+const SORTS = [["value", "Value"], ["dvp", "DvP matchup"], ["hit10", "L10 hit rate"], ["hit5", "L5 hit rate"], ["hit20", "L20 hit rate"], ["h2h", "Head-to-head hit rate"],
                ["szn", "Season hit rate"], ["cup", "NBA Cup hit rate"], ["avgdiff", "L10 avg vs line"], ["line", "Line"], ["odds", "Best price"],
                ["player", "Player name"]];
 let D = null, ERR = null, LOADING = true, CUR = null;

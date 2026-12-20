@@ -380,6 +380,10 @@ out.fw = [C.filterLogs(inp.logs, {with: [nk]}).length, C.filterLogs(inp.logs, {w
           C.filterLogs(inp.logs, {with: [nk], home: true}).length, C.filterLogs(inp.logs, {blow: 'b'}).length];
 out.z = [C.zscore(7, 10, 0.5), C.zscore(0, 0, 0.5), C.zscore(3, 3, null)];
 out.sv = C.sortProps(props, 'value', 'desc', () => [], 'over').map(p => p.id);
+const dp = [{id: 'a', ctx: {dvp_rank: 3, teams: 30}}, {id: 'b', ctx: {dvp_rank: 28, teams: 30}}, {id: 'c', ctx: {}},
+            {id: 'd', ctx: {dvp_rank: 15, teams: 30}}, {id: 'e'}];
+out.dvp = [C.sortProps(dp, 'dvp', 'desc', () => [], 'over').map(p => p.id), C.sortProps(dp, 'dvp', 'desc', () => [], 'under').map(p => p.id),
+           C.sortProps(dp, 'dvp', 'asc', () => [], 'over').map(p => p.id)];
 out.lst = [[18, 20.5, true, true], [18, 20, true, true], [21, 20, true, true], [20, 20, true, false], [19, 20.5, true, false],
            [18, 20.5, false, true], [20, 20.5, false, true], [19, 20, false, true], [21, 20, false, true], [20, 20, false, false], [18, 20, false, false]]
           .map(a => C.liveStatus(a[0], a[1], a[2], a[3])[0]);
@@ -398,6 +402,8 @@ console.log(JSON.stringify(out));
         assert (js["avg"] is None and py["avg"] is None) or js["avg"] == pytest.approx(py["avg"], abs=0.006)
         assert js["med"] == py["med"]
     assert out["vals"] == [[RS.stat_value(l, "pra"), RS.stat_value(l, "threes")] for l in logs]
+    # DvP sort: overs want the softest defence (highest rank) first, unders the toughest; no rank goes last
+    assert out["dvp"] == [["b", "d", "a", "c", "e"], ["a", "d", "b", "c", "e"], ["a", "d", "b", "c", "e"]]
     assert out["win"] == [5, 10, 20, 30, 0, 30]
     sp = {r[0]: r[1:] for r in out["splits"]}
     assert sp["Home"][0] + sp["Away"][0] == 30 and sp["Started"][0] == 30 and sp["Bench"][0] == 0
