@@ -231,6 +231,7 @@ font-size:13px;font-weight:600;color:#fff}
 .seg button img{width:16px;height:16px} .seg button svg{width:14px;height:14px;fill:currentColor}
 /* chips: the chart filters' outline pills */
 .chips{display:flex;flex-wrap:wrap;gap:8.3px;margin-top:10px}
+.ipc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding:0 15.3px} .ipc::-webkit-scrollbar{display:none} .ipc .chip{flex:none}
 .mt.rrl{margin:14px 15.3px 4px} .mt.rrl button{width:auto;padding:0 15px;white-space:nowrap} .mt.rrl button[aria-pressed="true"]{background:none}
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1px solid rgba(255,255,255,.15);border-radius:15px;background:none;
 color:#fff;font-size:13px;font-weight:500}
@@ -1190,7 +1191,7 @@ const sortKey = k => k === "cup" && !cupSort() ? "hit10" : k;
 // on a touchscreen, moving focus by script only draws a ring (and focusing a <select> can pop its picker)
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 const ST = {date: null, gid: "all", market: "points", side: "over", q: "", sort: "hit10", dir: "desc", team: "all",
-            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: ""};
+            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: ""};
 const DT = {line: null, win: "l10", home: null, starter: null, blow: null, result: null, rest: null, cup: null, cupWin: null, ranges: {},
             without: {}, with: {}, dvp: false, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
 let RANGES = [["min", "Minutes", "Minutes"], ["fga", "Field goal attempts", "FGA"], ["fg3a", "3-point attempts", "3PTA"],
@@ -1629,6 +1630,7 @@ function renderRows(ivFrom) {
       press("[data-iv]", x => x.dataset.iv === ST.iv, ivs); requestAnimationFrame(() => slide(ivs));
       swapIn(ivs.nextElementSibling);
     } else slide(ivs, true);
+    $$("[data-ip]", lst).forEach(b => b.onclick = () => { if (ST.ip !== b.dataset.ip) { ST.ip = b.dataset.ip; save(); renderList(); } });
     $$("[data-iv]", lst).forEach(b => b.onclick = () => { if (ST.iv !== b.dataset.iv) { const from = ST.iv; ST.iv = b.dataset.iv; save(); renderList(from); } });
     return;
   }
@@ -1695,12 +1697,14 @@ function injSits(status) {                       // how often players listed so 
 // relevance: minutes a game x the chance he sits, halved when he has no game this season (the team is used to it)
 const injImpact = e => (e.mpg || 0) * injSits(e.status) * (e.season === D.season ? 1 : .5) *
   (SPORT === "nfl" && !/^(QB|RB|FB|WR|TE)$/.test(e.pos || "") ? .5 : 1);         // NFL: the ball carriers and catchers first
-function injList() {
-  const q = ST.q.trim().toLowerCase(), out = [];
+// the NFL Injuries position chips: offense first, then defense and kickers
+const INJ_POS = ["QB", "RB", "WR", "TE", "K", "OL", "DL", "LB", "DB"];
+function injList(anyPos) {
+  const q = ST.q.trim().toLowerCase(), out = [], ip = SPORT === "nfl" && !anyPos ? ST.ip : "";
   D.games.filter(g => g.date === ST.date && (ST.gid === "all" || g.gid === ST.gid)).forEach(g => [g.away, g.home].forEach(t => {
     if (ST.team !== "all" && t !== ST.team) return;
     (((D.inj_report || {})[g.date + "|" + t] || {}).players || []).forEach(e => {
-      if (!injRot(e) || !INJ_P[e.status]) return;
+      if (!injRot(e) || !INJ_P[e.status] || (ip && e.pos !== ip)) return;
       const names = [e.name].concat(e.minutes.map(m => m.name), e.starts ? [e.starts.name] : []);
       if (q && t.toLowerCase() !== q && !names.some(n => n.toLowerCase().indexOf(q) >= 0)) return;
       out.push(Object.assign({team: t}, e));
@@ -1760,7 +1764,14 @@ function injView() {
   const rep = (D.sources.report || {})[ST.date];
   if (!rep) return '<div class="empty"><b>No injury report yet</b></div>';
   const list = injList();
-  return `<div class="lhd lcol"><span>${list.length} players · ${esc(mt(rep.published, true))}</span><i class="o">${SPORT === "nfl" ? "SNAP%" : SPORT === "nhl" ? "TOI" : "MPG"}</i><i class="e">MISSED</i></div>` +
+  let chips = "";
+  if (SPORT === "nfl") {                          // a chip a position on tonight's list, with its count
+    const all = injList(true), n = {};
+    all.forEach(e => { n[e.pos] = (n[e.pos] || 0) + 1; });
+    const ps = INJ_POS.filter(x => n[x]).concat(Object.keys(n).filter(x => x && INJ_POS.indexOf(x) < 0).sort());
+    chips = `<div class="chips ipc"><button class="chip" data-ip="" aria-pressed="${!ST.ip}">All ${all.length}</button>${ps.map(x => `<button class="chip" data-ip="${esc(x)}" aria-pressed="${ST.ip === x}">${esc(x)} ${n[x]}</button>`).join("")}</div>`;
+  }
+  return chips + `<div class="lhd lcol"><span>${list.length} players · ${esc(mt(rep.published, true))}</span><i class="o">${SPORT === "nfl" ? "SNAP%" : SPORT === "nhl" ? "TOI" : "MPG"}</i><i class="e">MISSED</i></div>` +
     (list.length ? list.map(injRow).join("") : '<div class="empty"><b>No injuries</b></div>');
 }
 // ── role changes (docs/player/roles.json, nba_players.roles; the NFL's in its payload, nfl_research.roles): the slate's
