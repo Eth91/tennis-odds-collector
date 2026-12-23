@@ -234,6 +234,8 @@ font-size:13px;font-weight:600;color:#fff}
 /* chips: the chart filters' outline pills */
 .chips{display:flex;flex-wrap:wrap;gap:8.3px;margin-top:10px}
 .ipc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding:0 15.3px} .ipc::-webkit-scrollbar{display:none} .ipc .chip{flex:none}
+/* the NEW chip: its tag sits inside like a label (centred, even padding, a gap before the count) */
+.ipc .chn{gap:6px;padding:0 13px 0 7px} .chn .tg{margin:0;padding:0 6px;height:18px;line-height:18px;border-radius:9px;font-size:10px;vertical-align:0}
 .mt.rrl{margin:14px 15.3px 4px} .mt.rrl button{width:auto;padding:0 15px;white-space:nowrap} .mt.rrl button[aria-pressed="true"]{background:none}
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1px solid rgba(255,255,255,.15);border-radius:15px;background:none;
 color:#fff;font-size:13px;font-weight:500}
@@ -1824,7 +1826,7 @@ function injView() {
     const ps = INJ_POS.filter(x => n[x]).concat(Object.keys(n).filter(x => x && INJ_POS.indexOf(x) < 0).sort());
     pos = ps.map(x => `<button class="chip" data-ip="${esc(x)}" aria-pressed="${ST.ip === x}">${esc(x)} ${n[x]}</button>`).join("");
   }
-  const chips = `<div class="chips ipc"><button class="chip" data-ip="" aria-pressed="${!ST.ip && !ST.inew}">All ${all.length}</button><button class="chip" data-inew aria-pressed="${!!ST.inew}"><span class="tg tf">NEW</span> ${all.filter(injNew).length}</button>${pos}</div>`;
+  const chips = `<div class="chips ipc"><button class="chip" data-ip="" aria-pressed="${!ST.ip && !ST.inew}">All ${all.length}</button><button class="chip chn" data-inew aria-pressed="${!!ST.inew}"><span class="tg tf">NEW</span>${all.filter(injNew).length}</button>${pos}</div>`;
   return chips + `<div class="lhd lcol"><span>${list.length} players · ${esc(mt(rep.published, true))}</span><i class="o">${SPORT === "nfl" ? "SNAP%" : SPORT === "nhl" ? "TOI" : "MPG"}</i><i class="e">MISSED</i></div>` +
     (list.length ? list.map(injRow).join("") : `<div class="empty"><b>${ST.inew ? "No new injuries" : "No injuries"}</b></div>`);
 }
