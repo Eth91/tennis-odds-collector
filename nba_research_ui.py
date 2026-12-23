@@ -197,10 +197,12 @@ background:transparent;color:#8e8e8e;font-size:12.5px;text-align:left}
 .ban{margin:10px 15.3px 0;padding:10px 12px;border-radius:12px;background:rgba(255,159,10,.14);color:var(--org);font-size:13px;
 font-weight:600}
 .ban.err{background:rgba(255,69,58,.15);color:var(--red)}
-.sk{height:113px;border-bottom:1px solid #343434;background:linear-gradient(90deg,#141414,#1d1d1d,#141414);
-background-size:200% 100%;animation:sk 1.1s infinite}
-@keyframes sk{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.sk{position:relative;overflow:hidden;height:113px;border-bottom:1px solid #343434;background:#141414}
+/* the shimmer: a band sliding across on the compositor (a moving background repaints every frame) */
+.sk::after,.bxsk i::after,.bxsk b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,29,29,0),#1d1d1d,rgba(29,29,29,0));
+transform:translateX(-100%);animation:sk 1.1s infinite;will-change:transform}
+@keyframes sk{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.sk::after,.bxsk i::after,.bxsk b::after{animation:none;opacity:0}}
 /* markets view */
 /* floating tab bar */
 .tb{position:fixed;left:15.3px;right:15.3px;bottom:max(var(--sb),10px);z-index:25;display:flex;align-items:center;
@@ -482,7 +484,7 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .sheet[data-kind="box"] .seg{position:relative}
 .sheet[data-kind="box"] .seg button{position:relative;z-index:1;background:none}
 .sheet[data-kind="box"] .seg .pill2{background:#313131}
-.bxsk i,.bxsk b{display:block;border-radius:8px;background:linear-gradient(90deg,#141414,#1d1d1d,#141414);background-size:200% 100%;animation:sk 1.2s linear infinite}
+.bxsk i,.bxsk b{position:relative;overflow:hidden;display:block;border-radius:8px;background:#141414}
 .bxsk i:nth-child(1){width:62%;height:30px;margin:2px auto 8px} .bxsk i:nth-child(2){width:34%;height:14px;margin:0 auto 14px}
 .bxsk i:nth-child(3){height:42px;border-radius:21px;margin-bottom:12px} .bxsk b{height:34px;margin-bottom:4px}
 /* the box score sheet: a team's players, the name column pinned while the stats scroll sideways */
@@ -1303,6 +1305,20 @@ const lineTxt = (m, ln) => YES_ONLY.has(m) ? "Double-double" : ln + " " + esc(un
 const nameOf = n => n.length > 13 && n.indexOf(" ") > 0 ? n[0] + ". " + n.slice(n.indexOf(" ") + 1) : n;
 const r1 = v => Math.round(v * 10) / 10;
 let RATES = new Map(), ROWS = new Map(), OU_FROM = null, LIVE_IN = true;
+// every prop's hit rates (and its logs) worked out in small idle slices after a payload lands, overs then unders, so a
+// tab, a sort or a side tapped later finds them cached instead of computing the whole slate in the tap's frame
+let WARM_N = 0;
+function warmRates() {
+  const n = ++WARM_N, ps = D.props.filter(p => p.main !== null && p.main !== undefined);
+  let i = 0;
+  const step = () => {
+    if (n !== WARM_N) return;
+    const end = performance.now() + 6;
+    while (i < 2 * ps.length && performance.now() < end) { const k = i++; rates(ps[k % ps.length], k < ps.length ? "over" : "under"); }
+    if (i < 2 * ps.length) idle(step);
+  };
+  idle(step);
+}
 function rates(p, side) {
   side = side || ST.side;
   const k = p.id + "|" + side;
@@ -4596,6 +4612,7 @@ function apply(j) {
   } else { RATES = new Map(); ROWS = new Map(); }
   const y = window.scrollY;
   render(); if (!first) window.scrollTo(0, y);
+  warmRates();
   if (CUR && pageSig(CUR) !== pg0) redrawPage();
   $("#live").textContent = "Props updated";
   if (first && HASH_P && !HASH_USED) { HASH_USED = true; history.replaceState(null, "", hashState()); openProp(HASH_P); }
