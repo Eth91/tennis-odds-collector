@@ -21,6 +21,7 @@ LIMITS
 """
 from __future__ import annotations
 
+import stale_lines as SL
 import argparse
 import datetime as dt
 import json
@@ -630,7 +631,8 @@ def build(now=None, sched=None, lines=None, stats=None, get=None, official=None)
             closed.add(k)
     for k, n in cnames.items():
         names.setdefault(k, n)
-    hist = NR.line_history(q, gids, MARKETS)
+    full = {}
+    hist = NR.line_history(q, gids, MARKETS, full=full)
     t0 = min((pts[0][0] for h in hist.values() for pts in h.values() if pts), default=None)
     t0 = dt.datetime.fromisoformat(t0).replace(second=0, microsecond=0) if t0 else None
     _hmin = lambda s_: int((dt.datetime.fromisoformat(s_) - t0).total_seconds() // 60)
@@ -875,6 +877,7 @@ def build(now=None, sched=None, lines=None, stats=None, get=None, official=None)
     out = {
         "sport": "nfl", "generated_at": stamp, "season": cur_s, "week": week, "dates": dates, "log_cols": list(LOG_COLS),
         "hist_t0": t0.isoformat() if t0 else None,
+        "stale": SL.board(q, full, games, now, "nfl", write_log=lines is None),
         "markets": {k: v[0] for k, v in MARKETS.items()},
         "sources": {"books": fresh, "report": report_meta,
                     "logs": {"through": max((r[0] for v in logs.values() for r in v), default=None),

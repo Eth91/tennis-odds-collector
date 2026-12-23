@@ -470,6 +470,11 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .ror.wys{opacity:.6} .ror.wme{background:#262626;box-shadow:inset 3px 0 0 #fff;opacity:1}
 .mrn .wyk{display:block;margin-top:3px;font-size:12px;color:#fff;font-weight:600}
 .seg.ivs button{font-size:12.5px}
+/* the Stale tab: the other book's line under the move */
+.pr.stl{height:88px;contain-intrinsic-size:auto 88px} .pr.stl .who{right:78px}
+.pr.stl .oc.o{left:auto;right:15.3px}
+.pr.stl .sts{position:absolute;left:69.5px;right:15.3px;top:62px;font-size:12.6px;line-height:16px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr.stl .sts b{color:#fff;font-weight:600}
 /* the Movers tab: the line from its open */
 .lin .mvo{color:#9a9a9a} .lin .mv.up{color:var(--grn)} .lin .mv.dn{color:var(--red)}
 /* the box score sheet: one height whatever is in it, so it never resizes while it rises; a skeleton of the box's shape */
@@ -1285,8 +1290,8 @@ function when(g) {
 }
 const vs = p => p.team ? (p.home ? "vs " : "@ ") + p.opp : "";
 // ── list ──
-let MKT_TABS = ["live", "trends", "movers", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
-const ALL_TABS = ["live", "trends", "movers"];  // tabs that span every market
+let MKT_TABS = ["live", "trends", "movers", "stale", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
+const ALL_TABS = ["live", "trends", "movers", "stale"];  // tabs that span every market
 // Trends (nba_research_score.trend_side): the L10 and L20 hit rates both 1+ SD from what the price implies, the same
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
 let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
@@ -1395,6 +1400,9 @@ function listProps() {
   list = list.filter(p => !p.closed);
   if (ST.watch) { const f = favs(); list = list.filter(p => f.indexOf(p.pid) >= 0); }
   // Movers: the biggest line move since open first, then the widest FanDuel / DraftKings gap
+  // Stale: one book moved its line and the other, checked since, still has the old one (stale_lines.py); newest first
+  if (ST.market === "stale") { const by = {}; list.forEach(p => by[p.id] = p);
+    return (D.stale || []).filter(f => by[f.id]).map(f => (STALE[f.id] = f, by[f.id])); }
   if (ST.market === "movers") return list.map(p => [p, mover(p)]).filter(x => x[1]).sort((a, b) => b[1].k - a[1].k).map(x => x[0]);
   // Trends: strongest first
   if (ST.market === "trends") return list.map(p => [p, trend(p)]).filter(x => x[1] && x[1].side === ST.side).sort((a, b) => b[1].z - a[1].z).map(x => x[0]);
@@ -1472,7 +1480,21 @@ function bigSheet() {
     ${kv("In brackets", "His average, last 40 games")}${kv("Order", "Most unusual first")}
     <div class="acts stk"><button class="btn pri" id="bg-ok">Done</button></div>`, s => { $("#bg-ok", s).onclick = closeSheet; });
 }
+// the Stale tab's row: which book moved, from what to what and when; the other book's line and prices now, and how
+// fresh its quote is. A description of the boards, not a pick.
+let STALE = {};
+const BK = {fd: "FD", dk: "DK"};
+function staleRow(p) {
+  const f = STALE[p.id], side = ST.side, d = f.to[0] - f.from[0], pr = x => x ? american(x) : "–";
+  const lagPx = side === "under" ? f.lag_now[2] : f.lag_now[1];
+  return `<button class="pr stl" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
+    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}</div>
+    <div class="lin num">${BK[f.lead]} <span class="mvo">${f.from[0]} →</span> ${f.to[0]}<span class="mv ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${r1(Math.abs(d))}</span> <span class="mvo"> · ${ago(f.t).replace(" ago", "")}</span></div></div>
+    <div class="oc o"><i>${BK[f.lag]} ${f.lag_now[0]} ${side === "under" ? "U" : "O"}</i><b class="num">${pr(lagPx)}</b></div>
+    <div class="sts">${esc(TAB[p.market] || p.market)} · ${BK[f.lag]} still <b class="num">${f.lag_now[0]}</b> <span class="num">${pr(f.lag_now[1])}/${pr(f.lag_now[2])}</span> · seen ${ago(f.lag_ok).replace(" ago", "")}</div></button>`;
+}
 function row(p) {
+  if (ST.market === "stale" && STALE[p.id]) return staleRow(p);
   const g = gameOf(p.gid), r = rates(p), c = p.ctx || {}, side = ST.side;
   const best = p.main === null ? null : bestPrice(p, p.main, ST.book, side), fs = fairSide(p, p.main, side), cs = chanceSide(p, p.main, side);
   const cell = (lab, k) => { const h = hbox(r[k], cs); return `<div><i>${lab}</i><b class="${h.c}">${h.t}</b></div>`; };
@@ -1660,6 +1682,7 @@ function renderRows(ivFrom) {
   else if (!list.length) body = ST.watch ? '<div class="empty"><b>Watchlist empty</b><button class="btn" id="reset2">Reset filters</button></div>'
     : ST.market === "trends" ? '<div class="empty"><b>No trends</b></div>'
     : ST.market === "movers" ? '<div class="empty"><b>No movers</b></div>'
+    : ST.market === "stale" ? '<div class="empty"><b>No stale lines</b></div>'
     : ST.market === "live" ? '<div class="empty"><b>No games under way</b></div>'
     : '<div class="empty"><b>No matches</b><button class="btn" id="reset2">Reset filters</button></div>';
   if (body) { lst.innerHTML = body; const r2 = $("#reset2"); if (r2) r2.onclick = resetFilters;
@@ -1675,7 +1698,7 @@ function renderRows(ivFrom) {
   frag.appendChild(h);
   list.forEach(p => {
     if (ST.market === "live") { const t = document.createElement("template"); t.innerHTML = liveRow(p).trim(); frag.appendChild(t.content.firstChild); return; }
-    const k = p.id + "|" + ST.side + "|" + ST.book + (bigOf(p.id) ? "|big" + bigOf(p.id).x : "") + (ST.market === "movers" ? "|mv" : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
+    const k = p.id + "|" + ST.side + "|" + ST.book + (bigOf(p.id) ? "|big" + bigOf(p.id).x : "") + (ST.market === "movers" ? "|mv" : "") + (ST.market === "stale" && STALE[p.id] ? "|st" + STALE[p.id].t + STALE[p.id].lag_ok + STALE[p.id].lag_now : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
     let e = ROWS.get(k);
     if (!e) { const t = document.createElement("template"); t.innerHTML = row(p).trim(); e = t.content.firstChild; ROWS.set(k, e); }
     frag.appendChild(e);
@@ -2353,7 +2376,7 @@ let TEAMS = {ATL: ["Atlanta Hawks", "#C8102E"], BOS: ["Boston Celtics", "#007A33
 let POSN = {PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "Power Forward", C: "Center", G: "Guard",
   F: "Forward", "G-F": "Guard-Forward", "F-G": "Forward-Guard", "F-C": "Forward-Center", "C-F": "Center-Forward"};
 let TAB_ORDER = ["points", "assists", "rebounds", "threes", "pts_ast", "pts_reb", "reb_ast", "pra", "double_double"];
-let TAB = {live: "Live", trends: "Trends", movers: "Movers", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A", double_double: "Dbl-Dbl"};
+let TAB = {live: "Live", trends: "Trends", movers: "Movers", stale: "Stale", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A", double_double: "Dbl-Dbl"};
 let GRPN = {G: "guards", F: "forwards", C: "centers"};
 const ICON = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
@@ -3676,12 +3699,12 @@ function nflHead(pid, big) {                                  // ESPN's photo by
   return id ? espnHead(id, big) : (pl && pl.headshot) || "";
 }
 const NFL_CFG = {
-  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live", "trends", "movers"].concat(NFL_ORDER),
+  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live", "trends", "movers", "stale"].concat(NFL_ORDER),
   NAME: {pass_yds: "Passing Yards", pass_tds: "Passing TDs", pass_att: "Pass Attempts", pass_comp: "Completions", pass_int: "Interceptions",
          long_comp: "Longest Completion", rush_yds: "Rushing Yards", rush_att: "Rush Attempts", long_rush: "Longest Rush", rec: "Receptions",
          rec_yds: "Receiving Yards", long_rec: "Longest Reception", rush_rec_yds: "Rush + Rec Yards", pass_rush_yds: "Pass + Rush Yards",
          anytime_td: "Anytime TD", kick_pts: "Kicking Points", fg_made: "Field Goals Made", sacks: "Sacks"},
-  TAB: {live: "Live", trends: "Trends", movers: "Movers", pass_yds: "Pass Yds", pass_tds: "Pass TD", pass_att: "Pass Att", pass_comp: "Comp",
+  TAB: {live: "Live", trends: "Trends", movers: "Movers", stale: "Stale", pass_yds: "Pass Yds", pass_tds: "Pass TD", pass_att: "Pass Att", pass_comp: "Comp",
         pass_int: "INT", long_comp: "Long Comp", rush_yds: "Rush Yds", rush_att: "Carries", long_rush: "Long Rush", rec: "Rec", rec_yds: "Rec Yds",
         long_rec: "Long Rec", rush_rec_yds: "Rush+Rec", pass_rush_yds: "Pass+Rush", anytime_td: "TD", kick_pts: "Kick Pts", fg_made: "FG", sacks: "Sacks"},
   MARKET_PARTS: {pass_yds: ["pass_yds"], pass_tds: ["pass_tds"], pass_att: ["pass_att"], pass_comp: ["pass_comp"], pass_int: ["pass_int"],

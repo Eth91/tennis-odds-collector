@@ -561,7 +561,7 @@ def test_page_controls_work_on_iphone():
     assert '(ST.iv === "lu" ? (SPORT === "nfl" ? depthView() : SPORT === "nhl" ? nhlLinesView() : lineupsView()) : ST.iv === "ro" ?' in html and "function luTeam(t, e, key)" in html and 'isNew(pid) ? " · NEW" : ""' in html
     # role changes (docs/player/roles.json), the Live tab (props under way from their closing boards: only there), game script
     assert 'fetch("player/roles.json")' in html and "function rolesView(" in html and 'data-iv="ro"' in html
-    assert 'const ALL_TABS = ["live", "trends", "movers"];' in html and "list = list.filter(p => !p.closed);" in html
+    assert 'const ALL_TABS = ["live", "trends", "movers", "stale"];' in html and "list = list.filter(p => !p.closed);" in html
     # the flags (D.flags: the under plays that ping) are a chip on the prop's row and a line on its page, SHADOW · NOT A
     # BET; their list gave its place in the bottom bar to Big Games (a saved Flags view opens it, a saved Markets view
     # opens Props). WOWY (nba_onoff's on/off splits) sits between Big Games and Injuries, the bar four wide

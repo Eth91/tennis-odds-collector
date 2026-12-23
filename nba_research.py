@@ -28,6 +28,7 @@ LIMITS (shown on the page where they apply):
 """
 from __future__ import annotations
 
+import stale_lines as SL
 import argparse
 import datetime as dt
 import itertools
@@ -227,29 +228,38 @@ HIST_MAX = 40
 _r3 = lambda x: None if x is None else round(x, 3)
 
 
-def line_history(q, gids, markets=None):
+def line_history(q, gids, markets=None, full=None):
     """{(gid, pid, stat): {book: [[seen_at, line, over, under], ...]}} — each book's main rung every time it changed
-    (the first entry = the open), from the change log. Long histories keep the first, the last and an even sample."""
+    (the first entry = the open), from the change log. Long histories keep the first, the last and an even sample.
+    full: a dict filled (same shape) with every change unsampled, and a [seen_at, None, None, None] each time the
+    prop came off that book's board (stale_lines reads it)."""
     out = defaultdict(dict)
     if q is None or not gids:
         return out
     rows = q.execute(f"SELECT seen_at, book, gid, pid, stat, line, side, odds FROM quotes WHERE gid IN "
                      f"({','.join('?' * len(gids))}) AND pid IS NOT NULL ORDER BY seen_at", list(gids))
-    tl = defaultdict(list)
+    tl, fl = defaultdict(list), defaultdict(list)
     markets = MARKETS if markets is None else markets
     for t, changed in replay(r for r in rows if r[4] in markets):
         for k, st_ in changed.items():
             m = main_of(st_)
             if m is None:
+                if full is not None and fl[k] and fl[k][-1][1] is not None:
+                    fl[k].append([t, None, None, None])
                 continue
             m = [t, m[0], round(m[1], 4) if m[1] else None, round(m[2], 4) if m[2] else None]
             if not tl[k] or tl[k][-1][1:] != m[1:]:
                 tl[k].append(m)
+            if full is not None and (not fl[k] or fl[k][-1][1:] != m[1:]):
+                fl[k].append(m)
     for (gid, pid, stat, book), pts in tl.items():
         if len(pts) > HIST_MAX:
             step = (len(pts) - 1) / (HIST_MAX - 1)
             pts = [pts[round(i * step)] for i in range(HIST_MAX)]
         out[(gid, pid, stat)][book] = pts
+    if full is not None:
+        for (gid, pid, stat, book), pts in fl.items():
+            full.setdefault((gid, pid, stat), {})[book] = pts
     return out
 
 
@@ -1532,7 +1542,8 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
             closed.add(k)
     for k, n in cnames.items():
         names.setdefault(k, n)
-    hist = line_history(q, gids)
+    full = {}
+    hist = line_history(q, gids, full=full)
     # the line history goes out compact: minutes since the slate's first quote (hist_t0) and prices to 3 places; as
     # ISO strings it was two thirds of every prop (45,000 points a slate)
     t0 = min((pts[0][0] for h in hist.values() for pts in h.values() if pts), default=None)
@@ -1716,6 +1727,7 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
     out = {
         "generated_at": stamp, "season": season, "dates": dates, "log_cols": list(LOG_COLS),
         "hist_t0": t0.isoformat() if t0 else None,
+        "stale": SL.board(q, full, games, now, "nba", write_log=lines is None),
         "markets": {k: v[0] for k, v in MARKETS.items()},
         "sources": {"books": fresh, "report": report_meta,
                     "logs": {"through": max((r[0] for v in logs.values() for r in v), default=None),
