@@ -896,6 +896,10 @@ def build(now=None, sched=None, lines=None, stats=None, get=None, official=None)
         "field": field_payload(scon, season, slate_teams, pids, logs),
         "heads": {},
     }
+    # game weather (nfl_weather.py's cache, refreshed by its own cron): {gid: [wind mph, gust, temp F, indoor, forecast]}
+    import nfl_weather as NW
+    sg = {g["gid"] for g in sched if g["season"] in seasons}
+    out["wx"] = {k: [v.get("w"), v.get("g"), v.get("t"), v.get("in", 0), v.get("fc", 0)] for k, v in NW.load().items() if k in sg}
     # every player the page may show a face for (injury lists, depth charts, usage, the vs table): his ESPN id
     shown = {e["pid"] for v in inj_report.values() for e in v["players"]} | {x["pid"] for v in inj_report.values() for e in v["players"] for x in e["minutes"]}
     shown |= {pid for d in depth.values() for v in d.values() for pid in v[:6]} | {e["pid"] for v in usage.values() for e in v}

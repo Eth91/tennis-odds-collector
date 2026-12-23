@@ -857,6 +857,7 @@ function quarterLine(line) { return Math.max(0.5, Math.floor(line / 4) + 0.5); }
 // ranges = {min|fga|fg3a|fta|margin: [lo, hi]} inclusive (a game missing that stat is out); without = [{played, since, team}]
 // (his games for that team since the teammate's first there, the teammate out); with = [{played, team}] (both played);
 // cup = {gid: label} (NBA Cup games only)
+var WINDY = 12;                                  // mph over the game (nfl_weather.WINDY)
 function filterLogs(logs, f) {
   f = f || {};
   return logs.filter(function (l) {
@@ -868,7 +869,13 @@ function filterLogs(logs, f) {
     if (f.result === "W" && !(l.margin > 0)) return false;
     if (f.result === "L" && !(l.margin < 0)) return false;
     if (f.fav === "f" && !(l.spr < 0)) return false;     // NFL: the books had his team favored (spr: his team's line)
-    if (f.fav === "d" && !(l.spr > 0)) return false;     //   and the underdog; a pick'em or no line is neither
+    if (f.fav === "d" && !(l.spr > 0)) return false;
+    if (f.wind) {                                        // NFL: the game's weather (wx: [wind, gust, temp, indoor, forecast])
+      var x = (f.wx || {})[l.gid];
+      if (!x) return false;
+      var windy = !x[3] && x[0] >= WINDY;
+      if (f.wind === "w" ? !windy : windy) return false;
+    }     //   and the underdog; a pick'em or no line is neither
     if (f.rest === "b2b" && l.rest !== 0) return false;
     if (f.rest === "1" && l.rest !== 1) return false;
     if (f.rest === "2+" && !(l.rest >= 2)) return false;
@@ -1194,7 +1201,7 @@ const sortKey = k => k === "cup" && !cupSort() ? "hit10" : k;
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 const ST = {date: null, gid: "all", market: "points", side: "over", q: "", sort: "hit10", dir: "desc", team: "all",
             book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: ""};
-const DT = {line: null, win: "l10", home: null, starter: null, blow: null, fav: null, result: null, rest: null, cup: null, cupWin: null, ranges: {},
+const DT = {line: null, win: "l10", home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, cupWin: null, ranges: {},
             without: {}, with: {}, dvp: false, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
 let RANGES = [["min", "Minutes", "Minutes"], ["fga", "Field goal attempts", "FGA"], ["fg3a", "3-point attempts", "3PTA"],
                 ["fta", "Free throw attempts", "FTA"], ["usg", "Usage %", "Usage%"], ["pot_ast", "Potential assists", "Potential Assists"],
@@ -2298,7 +2305,7 @@ function openProp(id, push) {
   const same = was && who(CUR) === who(id);              // another stat of the same player: his filters and window stay
   CUR = id;
   if (fresh) Object.assign(DT, {line: p.v ? vLine(p) : p.main !== null ? p.main : allLines(p)[0], fresh: null}, same ? {} : {
-                                 win: windowed(logsOf(p), "season", D.season).length ? "season" : "l10", home: null, starter: null, blow: null, fav: null,
+                                 win: windowed(logsOf(p), "season", D.season).length ? "season" : "l10", home: null, starter: null, blow: null, fav: null, wind: null,
                                  result: null, rest: null, cup: null, cupWin: null, ranges: {}, without: {}, with: {}, dvp: false, def: false,
                                  open: {}, ovs: [], q: null, qFrom: null});
   if (fresh && same && DT.q) { DT.qFrom = DT.line; DT.line = quarterLine(DT.line); }   // the quarter stays: its line too
@@ -2781,7 +2788,7 @@ function chartF(p, g, c, without, dr) {
     if (rkPrev.def && rkPrev.teams) s[prevS] = oppSet(rkPrev.def, defT, rkPrev.teams); oppSets.push(s); }
   const ms = matesAll(p, without), ranges = {};
   Object.keys(x.ranges).forEach(k => { if (forMarket(k, p.market)) ranges[k] = x.ranges[k]; });   // potential assists: kept, off on points
-  return {home: x.home, starter: x.starter, blow: x.blow, fav: x.fav, result: x.result, rest: x.rest, ranges: ranges, oppSets: oppSets,
+  return {home: x.home, starter: x.starter, blow: x.blow, fav: x.fav, wind: x.wind, wx: D.wx || null, result: x.result, rest: x.rest, ranges: ranges, oppSets: oppSets,
           cup: x.cup && D.cup ? D.cup : null, with: ms.filter(m => x.with[m.key]), without: ms.filter(m => x.without[m.key])};
 }
 // the NBA Cup filter: shown for a player with a Cup game in his logs (D.cup: {gid: group or round}, NBA only)
@@ -2866,6 +2873,7 @@ function updateProp(mode) {
   tchip("home", true, "Home"); tchip("home", false, "Away"); rchip("margin");
   tchip("result", "W", "Win"); tchip("result", "L", "Loss");
   if (SPORT === "nfl" && logs.some(l => l.spr !== null && l.spr !== undefined && l.spr !== 0)) { tchip("fav", "f", "Favored"); tchip("fav", "d", "Underdog"); }
+  if (SPORT === "nfl" && D.wx && logs.some(l => D.wx[l.gid])) { tchip("wind", "w", "Windy"); tchip("wind", "c", "Not windy"); }
   if (SPORT === "nfl") { rchip("spr"); rchip("tot"); if (logs.some(l => l.rest !== null && l.rest <= 4)) tchip("rest", "short", "Short wk"); if (logs.some(l => l.rest >= 10)) tchip("rest", "bye", "Off bye"); }
   else tchip("rest", "b2b", "B2B");
   const panels = RANGES.filter(([k]) => (DT.open[k] || rangeOn(k)) && forMarket(k, p.market)).map(([k, lab]) => {
@@ -2876,7 +2884,7 @@ function updateProp(mode) {
       <div class="rp-b"><span>${b[0]}</span><span>${b[1]}</span></div></div>`;
   }).join("");
   DT.fresh = null;
-  const anyF = DT.dvp || DT.def || DT.home !== null || DT.starter !== null || DT.blow !== null || DT.fav !== null || DT.result !== null || DT.rest !== null || !!DT.cup ||
+  const anyF = DT.dvp || DT.def || DT.home !== null || DT.starter !== null || DT.blow !== null || DT.fav !== null || DT.wind !== null || DT.result !== null || DT.rest !== null || !!DT.cup ||
     Object.keys(DT.ranges).some(k => forMarket(k, p.market)) || Object.keys(DT.without).some(k => DT.without[k]) ||
     Object.keys(DT.with).some(k => DT.with[k]) || Object.keys(DT.open).some(k => DT.open[k] && forMarket(k, p.market));
   if (!rest) {
@@ -3198,7 +3206,7 @@ function bindLive(p, logs, without) {
   });
   $$("button.bl", pg).forEach(b => b.onclick = () => { const l = parseFloat(b.dataset.pl); if (isFinite(l) && DT.line !== l) { DT.line = l; updateProp(); } });
   $$("[data-ll]", pg).forEach(b => b.onclick = () => { const l = +b.dataset.ll; if (DT.line !== l) { DT.line = l; updateProp(); keep(`[data-ll="${l}"]`); } });
-  const clr = $("#clr", pg); if (clr) clr.onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); cupWindow(was); updateProp(); };
+  const clr = $("#clr", pg); if (clr) clr.onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); cupWindow(was); updateProp(); };
   $("#lnb", pg).onclick = () => lineSheet(p);
   // the LINE cell's − / +: half a point a tap (NFL yards from 20: 5), the hit rates, chart and books with it
   $$("[data-lst]", pg).forEach(b => b.onclick = () => { const l = lineStep(p, DT.line, +b.dataset.lst); if (l !== DT.line) { DT.line = l; updateProp(); keep(`[data-lst="${b.dataset.lst}"]`); } });
@@ -3629,7 +3637,7 @@ function playerFilters(p, logs, without) {
       dr[k] = v; $$(`[data-sk="${k}"]`, s).forEach(x => x.setAttribute("aria-pressed", x === b)); upd();
     });
     bindMates(s, dr, upd);
-    $("#pf-reset", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); cupWindow(was); closeSheet(); updateProp(); };
+    $("#pf-reset", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); cupWindow(was); closeSheet(); updateProp(); };
     $("#pf-ok", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: dr.home, starter: dr.starter, result: dr.result, rest: dr.rest, cup: dr.cup, ranges: dr.ranges, without: dr.without, with: dr.with}); cupWindow(was); closeSheet(); updateProp(); };
     upd();
   });
@@ -3911,6 +3919,13 @@ function nflUsageCard(p, win) {
   }
   return html;
 }
+// the game's weather (nfl_weather: the forecast before kickoff, Open-Meteo at the stadium): wind first, the filters' line
+function wxRow(g) {
+  const x = (D.wx || {})[g.gid];
+  if (!x) return "";
+  const t = x[3] ? "Indoors" : `Wind ${Math.round(x[0])} mph${x[1] >= 20 ? " · gusts " + Math.round(x[1]) : ""}${x[2] !== null ? " · " + x[2] + "°F" : ""}${x[0] >= WINDY ? ' <span class="tg tf">WINDY</span>' : ""}`;
+  return `<div class="kv"><span>${x[4] ? "Forecast" : "Weather"}</span><b>${t}</b></div>`;
+}
 // ── game script: the spread and total, and his stat as a favorite against as an underdog, in close games and blowouts ──
 function nflGameScript(p, g, logs, line, side) {
   const L = g.lines || {}, sh = L.spread_home;
@@ -3929,6 +3944,7 @@ function nflGameScript(p, g, logs, line, side) {
     ${mine !== null ? `<div class="kv"><span>Spread</span><b>${esc(p.team)} ${mine > 0 ? "+" : mine < 0 ? "−" : ""}${mine === 0 ? "PK" : Math.abs(mine)}${L.total ? " · Total " + L.total : ""}</b></div>` : ""}
     ${L.total && mine !== null ? `<div class="kv"><span>Implied points</span><b>${esc(p.team)} ${r1(L.total / 2 - mine / 2)} · ${esc(p.opp)} ${r1(L.total / 2 + mine / 2)}</b></div>` : ""}
     ${venue ? `<div class="kv"><span>Venue</span><b>${esc(venue)}</b></div>` : ""}
+    ${wxRow(g)}
     <table class="gst"><thead><tr><th></th>${cols.map(c => `<th${c[2] ? ' class="on"' : ""}>${c[0]}</th>`).join("")}</tr></thead><tbody>
     ${row("Games", xs => xs.length)}${row("Snap %", xs => { const v = avgOf(xs, l => l.snap_pct); return v === null ? "–" : Math.round(v); })}${row(esc(NAME[p.market]), avg)}
     ${row(`${side === "under" ? "Under" : "Over"} ${line}`, rate)}</tbody></table></div>`;

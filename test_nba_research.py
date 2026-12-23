@@ -385,6 +385,8 @@ const dp = [{id: 'a', ctx: {dvp_rank: 3, teams: 30}}, {id: 'b', ctx: {dvp_rank: 
 out.fav = [C.filterLogs([{spr: -3.5}, {spr: 7}, {spr: 0}, {spr: null}], {fav: 'f'}).length,
            C.filterLogs([{spr: -3.5}, {spr: 7}, {spr: 0}, {spr: null}], {fav: 'd'}).length,
            C.filterLogs([{spr: -3.5}, {spr: 7}, {spr: 0}, {spr: null}], {fav: null}).length];
+const wxl = [{gid: 'a'}, {gid: 'b'}, {gid: 'c'}, {gid: 'd'}], wx = {a: [18, 30, 40, 0, 0], b: [5, 9, 60, 0, 0], c: [null, null, null, 1, 0]};
+out.wind = [C.filterLogs(wxl, {wind: 'w', wx: wx}).map(l => l.gid), C.filterLogs(wxl, {wind: 'c', wx: wx}).map(l => l.gid)];
 out.dvp = [C.sortProps(dp, 'dvp', 'desc', () => [], 'over').map(p => p.id), C.sortProps(dp, 'dvp', 'desc', () => [], 'under').map(p => p.id),
            C.sortProps(dp, 'dvp', 'asc', () => [], 'over').map(p => p.id)];
 out.lst = [[18, 20.5, true, true], [18, 20, true, true], [21, 20, true, true], [20, 20, true, false], [19, 20.5, true, false],
@@ -407,6 +409,7 @@ console.log(JSON.stringify(out));
     assert out["vals"] == [[RS.stat_value(l, "pra"), RS.stat_value(l, "threes")] for l in logs]
     # DvP sort: overs want the softest defence (highest rank) first, unders the toughest; no rank goes last
     assert out["fav"] == [1, 1, 4]                        # favored / underdog; a pick'em or no line is neither
+    assert out["wind"] == [["a"], ["b", "c"]]               # windy; calm or indoors; no weather is neither
     assert out["dvp"] == [["b", "d", "a", "c", "e"], ["a", "d", "b", "c", "e"], ["a", "d", "b", "c", "e"]]
     assert out["win"] == [5, 10, 20, 30, 0, 30]
     sp = {r[0]: r[1:] for r in out["splits"]}
