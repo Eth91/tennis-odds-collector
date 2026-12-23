@@ -464,7 +464,7 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .wyb.on{background:var(--grn);color:#000}
 .wym{display:flex;gap:10px;padding:10px 15.3px 0} .wyt{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
 .wyt b{min-width:0;flex:1;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wym .seg.mseg{width:96px}
+.wym .seg.mseg{width:96px} .wym.w3{gap:8px} .wym.w3 .wyt{flex-direction:column;align-items:stretch;gap:4px} .wym.w3 .seg.mseg{width:auto}
 .wyl{gap:10px} .wyl span:first-child{flex:none} .wyl span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wyh{padding:10px 15.3px 0;font-size:12.5px;color:#9a9a9a} .wyh b{color:#fff;font-weight:600}
 .ror.wys{opacity:.6} .ror.wme{background:#262626;box-shadow:inset 3px 0 0 #fff;opacity:1}
@@ -1124,7 +1124,7 @@ function wowySplit(lineups, y, n) {
   }
   return {players: players, team: team};
 }
-// the same sums for one or two teammates at once, each wanted on the court or off it: sel [[pid, on], ...]. A lineup is
+// the same sums for one to three teammates at once, each wanted on the court or off it: sel [[pid, on], ...]. A lineup is
 // "in" when every one of them is where he is wanted, else "out" (the rest of the team's time): {players: {pid: {in:
 // [seconds, [stat x n]], out: [...]}}, team: {in: [seconds, pts, opp pts], out: [...]}}. use, [fga, fta, tov] indexes
 // (optional): each side also gets a third number, the possessions his five used while he was on (FGA + .44 FTA + TOV,
@@ -1151,10 +1151,10 @@ function wowyCombo(lineups, sel, n, use) {
 function usedOf(st, use) { return (st[use[0]] || 0) + .44 * (st[use[1]] || 0) + (st[use[2]] || 0); }
 // usage %: his used over his five's, on one side of wowyCombo (null without any)
 function usgOf(s, use) { return s[2] ? 100 * usedOf(s[1], use) / s[2] : null; }
-// ST.wo, WOWY's choice: "pid" (off the court) or "pid+" (on it), up to two, comma-separated; a pid once, the first kept
+// ST.wo, WOWY's choice: "pid" (off the court) or "pid+" (on it), up to three, comma-separated; a pid once, the first kept
 function wowySel(s) {
   var out = [], seen = {}, a = String(s || "").split(",");
-  for (var i = 0; i < a.length && out.length < 2; i++) {
+  for (var i = 0; i < a.length && out.length < 3; i++) {
     var m = /^(\d+)(\+?)$/.exec(a[i].trim());
     if (m && !seen[m[1]]) { seen[m[1]] = 1; out.push([+m[1], m[2] === "+"]); }
   }
@@ -1998,8 +1998,8 @@ function wowyView(swap) {
     else ((doc && doc.lineups) || []).forEach(L => L[0].forEach(p => mins.set(p, (mins.get(p) || 0) + L[1])));
     // his team now (a player traded away keeps his lineups, not a place on the list), 30+ minutes, most first
     const roster = [...mins.keys()].filter(p => (!who.get(p) || who.get(p)[2] === t) && mins.get(p) >= 1800).sort((a, b) => mins.get(b) - mins.get(a));
-    // who is off (or on) the court: one or two teammates (ST.wo, wowySel), the NHL one; none chosen: tonight's Out first
-    const hk = SPORT === "nhl", lim = hk ? 1 : 2;
+    // who is off (or on) the court: one to three teammates (ST.wo, wowySel), the NHL one; none chosen: tonight's Out first
+    const hk = SPORT === "nhl", lim = hk ? 1 : 3;
     let sel = wowySel(ST.wo).filter(s => roster.indexOf(s[0]) >= 0).slice(0, lim);
     if (!sel.length && roster.length) sel = [[roster.find(out) || roster[0], false]];
     const ys = sel.map(s => s[0]), y = ys[0];
@@ -2012,12 +2012,12 @@ function wowyView(swap) {
     const chip = p => { const k = ys.indexOf(p), s = k >= 0 ? sel[k] : null;
       return `<button class="lus" data-wo="${p}" aria-pressed="${!!s}">${s ? `<s class="wyb${s[1] ? " on" : ""}">${s[1] ? "ON" : "OFF"}</s>` : ""}<span class="av">${head(p)}</span><b>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`; };
     el.innerHTML = `<nav class="mt rrl" aria-label="Team"><div class="mt-in" id="wtl"><span class="pill2"></span>${teams.map(x => `<button data-wt="${x}">${logo(x, "wtg")}${esc(x)}</button>`).join("")}</div></nav>` +
-      (roster.length ? `<div class="wyp" role="group" aria-label="${hk ? "On or off the ice" : "On or off the court, up to two"}">${roster.map(chip).join("")}</div>
-        <div class="wym">${sel.map((s, i) => `<div class="wyt"><b>${esc(lastName(nm(s[0])))}</b><div class="seg mseg" role="group" aria-label="${esc(lastName(nm(s[0])))} on the ${ice}"><button data-wn="${i}" data-on="0" aria-pressed="${!s[1]}">Off</button><button data-wn="${i}" data-on="1" aria-pressed="${s[1]}">On</button></div></div>`).join("")}</div>
+      (roster.length ? `<div class="wyp" role="group" aria-label="${hk ? "On or off the ice" : "On or off the court, up to three"}">${roster.map(chip).join("")}</div>
+        <div class="wym${sel.length > 2 ? " w3" : ""}">${sel.map((s, i) => `<div class="wyt"><b>${esc(lastName(nm(s[0])))}</b><div class="seg mseg" role="group" aria-label="${esc(lastName(nm(s[0])))} on the ${ice}"><button data-wn="${i}" data-on="0" aria-pressed="${!s[1]}">Off</button><button data-wn="${i}" data-on="1" aria-pressed="${s[1]}">On</button></div></div>`).join("")}</div>
         <nav class="mt rrl" aria-label="Stat"><div class="mt-in" id="wsl"><span class="pill2"></span>${WS.map(([k, l]) => `<button data-ws="${k}">${l}</button>`).join("")}</div></nav>` : "") +
       `<div id="wol"></div>`;
     $$("[data-wt]", el).forEach(b => b.onclick = () => { if (b.dataset.wt !== t) { ST.wt = b.dataset.wt; ST.wo = ""; WOWY_ME = null; save(); wowyView(true); } });
-    // a chip: tapped in, off the court (a third replaces the second; the NHL's one replaces his); tapped again, out (not the last)
+    // a chip: tapped in, off the court (a fourth replaces the third; the NHL's one replaces his); tapped again, out (not the last)
     $$("[data-wo]", el).forEach(b => b.onclick = () => {
       const p = +b.dataset.wo, k = ys.indexOf(p);
       if (k >= 0) { if (sel.length > 1) setSel(sel.filter((_, i) => i !== k)); return; }
@@ -2059,11 +2059,11 @@ function wowyView(swap) {
     });
     const sure = r => r.d !== null && r.outS >= WOWY_MIN && r.inS >= WOWY_MIN;
     rows.sort((a, b) => (sure(b) - sure(a)) || (sure(a) ? b.d - a.d : b.inS - a.inS));
-    // the words: one ("without Brunson", against "With") or two ("without Brunson & Towns", "with Hart, without Towns", against "Rest")
+    // the words: one ("without Brunson", against "With") or more ("without Brunson & Towns", "with Hart, without Towns & Bridges", against "Rest")
     const T = sp.team, L = s => esc(lastName(nm(s[0]))), one = sel.length === 1, s0 = sel[0];
-    const ons = sel.filter(s => s[1]), offs = sel.filter(s => !s[1]);
+    const ons = sel.filter(s => s[1]), offs = sel.filter(s => !s[1]), and = a => a.length < 2 ? a.map(L).join("") : a.slice(0, -1).map(L).join(", ") + " & " + L(a[a.length - 1]);
     const filt = one ? `${s0[1] ? "with" : "without"} ${L(s0)}`
-      : !offs.length ? `with ${sel.map(L).join(" & ")}` : !ons.length ? `without ${sel.map(L).join(" & ")}` : `with ${L(ons[0])}, without ${L(offs[0])}`;
+      : !offs.length ? `with ${and(sel)}` : !ons.length ? `without ${and(sel)}` : `with ${and(ons)}, without ${and(offs)}`;
     const base = one ? (s0[1] ? "Without" : "With") : "Rest";
     const title = one ? `<b>${esc(nameOf(nm(y)))}</b> ${s0[1] ? "on" : "off"} the ${ice} ${mm(T.in[0])} min, ${s0[1] ? "off" : "on"} ${mm(T.out[0])}`
       : `<b>${filt.charAt(0).toUpperCase() + filt.slice(1)}</b> ${mm(T.in[0])} min, the rest ${mm(T.out[0])}`;

@@ -139,9 +139,10 @@ def test_wowy_combo_two_teammates_on_or_off_and_the_choice_string():
     (d / "core.js").write_text(UI.JS_CORE)
     calls = ["C.wowyCombo(L, [[5, false]], 2)", "C.wowyCombo(L, [[2, false], [5, false]], 2)",
              "C.wowyCombo(L, [[2, true], [5, false]], 2)", "C.wowyCombo(L, [[2, true], [5, true]], 2)", "C.wowySplit(L, 5, 2)",
-             "C.wowySel('5')", "C.wowySel('5+,7')", "C.wowySel('5,5+,7,9')", "C.wowySel('x,')"]
+             "C.wowySel('5')", "C.wowySel('5+,7')", "C.wowySel('5,5+,7,9,1')", "C.wowySel('x,')",
+             "C.wowyCombo(L, [[2, false], [5, false], [7, true]], 2)", "C.wowyCombo(L, [[2, true], [5, false], [7, false]], 2)"]
     (d / "t.js").write_text("const C = require('./core.js'), L = %s;\nconsole.log(JSON.stringify([%s]));" % (json.dumps(lineups), ", ".join(calls)))
-    one, off2, mix, on2, split, s1, s2, s3, s4 = json.loads(subprocess.run([NODE, str(d / "t.js")], capture_output=True, text=True, check=True, cwd=d).stdout)
+    one, off2, mix, on2, split, s1, s2, s3, s4, off2on1, on1off2 = json.loads(subprocess.run([NODE, str(d / "t.js")], capture_output=True, text=True, check=True, cwd=d).stdout)
     # one teammate off: wowySplit's off is "in", its on "out"
     assert one["team"] == {"in": split["team"]["off"], "out": split["team"]["on"]}
     assert all(one["players"][k] == {"in": v["off"], "out": v["on"]} for k, v in split["players"].items())
@@ -149,7 +150,10 @@ def test_wowy_combo_two_teammates_on_or_off_and_the_choice_string():
     assert off2["players"]["1"] == {"in": [200, [7, 2]], "out": [900, [19, 1]]}
     assert mix["team"]["in"] == [300, 6, 9] and mix["players"]["1"]["in"] == [300, [9, 0]]   # 2 on, 5 off
     assert on2["team"]["in"] == [720, 22, 12] and on2["players"]["1"]["in"] == [600, [10, 1]]  # both on
-    assert s1 == [[5, False]] and s2 == [[5, True], [7, False]] and s3 == [[5, False], [7, False]] and s4 == []
+    assert s1 == [[5, False]] and s2 == [[5, True], [7, False]] and s3 == [[5, False], [7, False], [9, False]] and s4 == []      # up to three
+    # three teammates: 2 and 5 off with 7 on is the third five; 2 on with 5 and 7 off is the second
+    assert off2on1["team"] == {"in": [200, 5, 1], "out": [1020, 28, 21]} and off2on1["players"]["1"]["in"] == [200, [7, 2]]
+    assert on1off2["team"]["in"] == [300, 6, 9] and on1off2["players"]["6"]["in"] == [300, [2, 0]]
 
 
 @pytest.mark.skipif(NODE is None, reason="node not installed")
