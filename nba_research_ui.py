@@ -2372,7 +2372,8 @@ const swapIn = el => { if (el && !REDUCED && !document.hidden) el.animate([{opac
 function closeProp(instant) {
   const pg = $("#pg"), sh = $(".shade");
   clearTimeout(PX && PX.lazy);
-  const done = () => { if (!CUR && !pg.hidden) { pg.hidden = true; pg.innerHTML = ""; PX = null; } };
+  // hidden at once; its DOM torn down when the phone is idle (a big page freed in the slide's last frame drops frames)
+  const done = () => { if (!CUR && !pg.hidden) { pg.hidden = true; PX = null; idle(() => { if (!CUR && pg.hidden) pg.innerHTML = ""; }); } };
   pg.classList.remove("on");
   if (instant || REDUCED) { sh.classList.add("snap"); sh.classList.remove("on"); void sh.offsetWidth; sh.classList.remove("snap"); done(); }
   else { sh.classList.remove("on"); pg.animate([{transform: "none"}, {transform: "translateX(100%)"}], {duration: 380, easing: EASE}).finished.then(done, done); setTimeout(done, 440); }
