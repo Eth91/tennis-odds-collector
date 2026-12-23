@@ -1207,7 +1207,7 @@ const sortKey = k => k === "cup" && !cupSort() ? "hit10" : k;
 // on a touchscreen, moving focus by script only draws a ring (and focusing a <select> can pop its picker)
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 const ST = {date: null, gid: "all", market: "points", side: "over", q: "", sort: "hit10", dir: "desc", team: "all",
-            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: ""};
+            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: "", inew: ""};
 const DT = {line: null, win: "l10", home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, cupWin: null, ranges: {},
             without: {}, with: {}, dvp: false, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
 let RANGES = [["min", "Minutes", "Minutes"], ["fga", "Field goal attempts", "FGA"], ["fg3a", "3-point attempts", "3PTA"],
@@ -1677,7 +1677,9 @@ function renderRows(ivFrom) {
       press("[data-iv]", x => x.dataset.iv === ST.iv, ivs); requestAnimationFrame(() => slide(ivs));
       swapIn(ivs.nextElementSibling);
     } else slide(ivs, true);
-    $$("[data-ip]", lst).forEach(b => b.onclick = () => { if (ST.ip !== b.dataset.ip) { ST.ip = b.dataset.ip; save(); renderList(); } });
+    $$("[data-ip]", lst).forEach(b => b.onclick = () => { const all = !b.dataset.ip;              // All: no position, new or not
+      if (ST.ip !== b.dataset.ip || (all && ST.inew)) { ST.ip = b.dataset.ip; if (all) ST.inew = ""; save(); renderList(); } });
+    $$("[data-inew]", lst).forEach(b => b.onclick = () => { ST.inew = ST.inew ? "" : "1"; save(); renderList(); });
     $$("[data-iv]", lst).forEach(b => b.onclick = () => { if (ST.iv !== b.dataset.iv) { const from = ST.iv; ST.iv = b.dataset.iv; save(); renderList(from); } });
     return;
   }
@@ -1747,12 +1749,14 @@ const injImpact = e => (e.mpg || 0) * injSits(e.status) * (e.season === D.season
   (SPORT === "nfl" && !/^(QB|RB|FB|WR|TE)$/.test(e.pos || "") ? .5 : 1);         // NFL: the ball carriers and catchers first
 // the NFL Injuries position chips: offense first, then defense and kickers
 const INJ_POS = ["QB", "RB", "WR", "TE", "K", "OL", "DL", "LB", "DB"];
-function injList(anyPos) {
-  const q = ST.q.trim().toLowerCase(), out = [], ip = SPORT === "nfl" && !anyPos ? ST.ip : "";
+// the NEW tag: on tonight's report, changed since the last one (not a team's carried-over last report)
+const injNew = e => !!e.fresh && !e.carried;
+function injList(anyPos, anyNew) {
+  const q = ST.q.trim().toLowerCase(), out = [], ip = SPORT === "nfl" && !anyPos ? ST.ip : "", nw = !anyNew && !!ST.inew;
   D.games.filter(g => g.date === ST.date && (ST.gid === "all" || g.gid === ST.gid)).forEach(g => [g.away, g.home].forEach(t => {
     if (ST.team !== "all" && t !== ST.team) return;
     (((D.inj_report || {})[g.date + "|" + t] || {}).players || []).forEach(e => {
-      if (!injRot(e) || !INJ_P[e.status] || (ip && e.pos !== ip)) return;
+      if (!injRot(e) || !INJ_P[e.status] || (ip && e.pos !== ip) || (nw && !injNew(e))) return;
       const names = [e.name].concat(e.minutes.map(m => m.name), e.starts ? [e.starts.name] : []);
       if (q && t.toLowerCase() !== q && !names.some(n => n.toLowerCase().indexOf(q) >= 0)) return;
       out.push(Object.assign({team: t}, e));
@@ -1812,15 +1816,17 @@ function injView() {
   const rep = (D.sources.report || {})[ST.date];
   if (!rep) return '<div class="empty"><b>No injury report yet</b></div>';
   const list = injList();
-  let chips = "";
-  if (SPORT === "nfl") {                          // a chip a position on tonight's list, with its count
-    const all = injList(true), n = {};
-    all.forEach(e => { n[e.pos] = (n[e.pos] || 0) + 1; });
+  // All (every position, new or not), New (the NEW tags, a toggle), and the NFL a chip a position, each with its count
+  const all = injList(true, true), n = {};
+  let pos = "";
+  if (SPORT === "nfl") {
+    injList(true).forEach(e => { n[e.pos] = (n[e.pos] || 0) + 1; });
     const ps = INJ_POS.filter(x => n[x]).concat(Object.keys(n).filter(x => x && INJ_POS.indexOf(x) < 0).sort());
-    chips = `<div class="chips ipc"><button class="chip" data-ip="" aria-pressed="${!ST.ip}">All ${all.length}</button>${ps.map(x => `<button class="chip" data-ip="${esc(x)}" aria-pressed="${ST.ip === x}">${esc(x)} ${n[x]}</button>`).join("")}</div>`;
+    pos = ps.map(x => `<button class="chip" data-ip="${esc(x)}" aria-pressed="${ST.ip === x}">${esc(x)} ${n[x]}</button>`).join("");
   }
+  const chips = `<div class="chips ipc"><button class="chip" data-ip="" aria-pressed="${!ST.ip && !ST.inew}">All ${all.length}</button><button class="chip" data-inew aria-pressed="${!!ST.inew}"><span class="tg tf">NEW</span> ${all.filter(injNew).length}</button>${pos}</div>`;
   return chips + `<div class="lhd lcol"><span>${list.length} players · ${esc(mt(rep.published, true))}</span><i class="o">${SPORT === "nfl" ? "SNAP%" : SPORT === "nhl" ? "TOI" : "MPG"}</i><i class="e">MISSED</i></div>` +
-    (list.length ? list.map(injRow).join("") : '<div class="empty"><b>No injuries</b></div>');
+    (list.length ? list.map(injRow).join("") : `<div class="empty"><b>${ST.inew ? "No new injuries" : "No injuries"}</b></div>`);
 }
 // ── role changes (docs/player/roles.json, nba_players.roles; the NFL's in its payload, nfl_research.roles): the slate's
 // players whose minutes moved 4+ a game over their last 3 games (the NFL's snaps, targets, carries over the last 2)
