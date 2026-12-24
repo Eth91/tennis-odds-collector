@@ -268,6 +268,7 @@ border-bottom:.5px solid var(--sep);background:none;font-size:17px;text-align:le
 .pg.on{transform:none}
 @media (prefers-reduced-motion:reduce){.pg,.sheet{transition:none}}
 .pg .bar{padding-bottom:6px}
+.c2 .bdn{fill:#8e8e93;opacity:.55} .c2 .dnl{fill:#8e8e93;font-size:10px;font-weight:700;letter-spacing:.3px}
 .hero{display:flex;align-items:center;gap:14px;padding:4px 16px 0}
 .hero .av{width:78px;height:78px}
 .hero .av .hs{width:78px;height:78px}
@@ -2482,7 +2483,7 @@ function chart2(logs, market, line, ov, grow) {
     const fill = res === "over" ? "var(--grn)" : res === "under" ? "var(--red)" : "#8e8e93";
     const d = iso(l.date + "T12:00:00Z").toLocaleDateString("en-US", {month: "numeric", day: "numeric", timeZone: "UTC"});
     const ovTxt = ov && num(m) ? `, ${r1(m)} ${oname}` : "";
-    const desc = `${d} ${l.home ? "vs" : "at"} ${l.opp}: ${v === null ? "no value" : v} ${short(market)}${ovTxt || (SPORT === "nfl" ? (l.snap_pct !== null && l.snap_pct !== undefined ? `, ${l.snap_pct}% of snaps` : "") : ` in ${l.min} minutes`)}, ${res} ${line}`;
+    const desc = l.dnp ? `${d} ${l.home ? "vs" : "at"} ${l.opp}: did not play (0 snaps), not in the hit rate` : `${d} ${l.home ? "vs" : "at"} ${l.opp}: ${v === null ? "no value" : v} ${short(market)}${ovTxt || (SPORT === "nfl" ? (l.snap_pct !== null && l.snap_pct !== undefined ? `, ${l.snap_pct}% of snaps` : "") : ` in ${l.min} minutes`)}, ${res} ${line}`;
     let g = `<g class="br" tabindex="0" role="button" aria-label="${esc(desc)}, box score" data-gid="${esc(l.gid)}" data-tm="${esc(l.team)}" style="--d:${Math.min(i, 19) * 14}ms"><title>${esc(desc)}</title>`;
     const hv = v !== null && v > 0 ? B - y(v) : 0;
     if (hv) g += `<rect class="bv" x="${x}" y="${y(v)}" width="${w}" height="${hv}" fill="${fill}"/>`;
@@ -2506,6 +2507,7 @@ function chart2(logs, market, line, ov, grow) {
       g += `<text class="mn" x="${cx}" y="${my}" text-anchor="middle">${ov === "min" || ov === "usg" ? r1(m) : SIGNED_OV.has(ov) && m > 0 ? "+" + r1(m) : r1(m)}</text>`;
     }
     if (v !== null) g += `<text class="${vin ? "vv" : "vw"}" x="${cx}" y="${vy}" text-anchor="middle">${v}</text>`;
+    else if (l.dnp) g += `<rect class="bdn" x="${x}" y="${B - 2}" width="${w}" height="2"/><text class="vw dnl" x="${cx}" y="${B - 7}" text-anchor="middle">DNP</text>`;
     g += `<text class="xl" x="${cx}" y="${B + 17.4}" text-anchor="middle">${d}</text><text class="xl" x="${cx}" y="${B + 30.5}" text-anchor="middle">${l.home ? "" : "@"}${esc(l.opp)}</text></g>`;
     o.push(g);
   });

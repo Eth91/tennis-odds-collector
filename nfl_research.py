@@ -341,6 +341,35 @@ def players_of(scon):
             for r in scon.execute("SELECT pid, name, team, pos, headshot, espn, jersey, depth_pos, status FROM players")}
 
 
+def with_dnp(rows, tg, team_now, cur_season):
+    """His logs plus a DNP row (stats empty, "dnp" 1) for each game his team played that he didn't: weeks before his first
+    game of a season, gaps between games, and (this season) his current team's games after his last. A gap counts for the
+    team of his next game (where he was by then); last season ends at his last game. Display only: the empty stats keep
+    DNP games out of hit rates and averages."""
+    if not rows:
+        return rows
+    sea = {g["gid"]: g["season"] for v in tg.values() for g in v}
+    played = {(sea.get(r[COL["gid"]]), r[COL["week"]]) for r in rows}
+    out = list(rows)
+    for season in sorted({sea.get(r[COL["gid"]]) for r in rows} - {None}):
+        mine = [r for r in rows if sea.get(r[COL["gid"]]) == season]
+        for g in (x for v in tg.values() for x in v if x["season"] == season):
+            if (season, g["week"]) in played:
+                continue
+            nxt = next((r for r in mine if r[COL["week"]] > g["week"]), None)
+            team = nxt[COL["team"]] if nxt else (team_now if season == cur_season else None)
+            if g["team"] != team:
+                continue
+            row = [None] * len(LOG_COLS) + [1]
+            for k in ("date", "gid", "week", "team", "opp", "home"):
+                row[COL[k]] = g[k] if k != "home" else int(bool(g["home"]))
+            if g.get("pts") is not None and g.get("opp_pts") is not None:
+                row[COL["margin"]] = g["pts"] - g["opp_pts"]
+            out.append(row)
+            played.add((season, g["week"]))
+    return sorted(out, key=lambda r: r[COL["date"]])
+
+
 def team_games(scon, seasons):
     out = defaultdict(list)
     if scon is None:
@@ -825,7 +854,7 @@ def build(now=None, sched=None, lines=None, stats=None, get=None, official=None)
     for pid in pids | extra:
         pl = players.get(pid) or {}
         out_players[str(pid)] = {"name": pl.get("name") or next((p["player"] for p in props if p["pid"] == pid), ""),
-                                 "pos": pos.get(pid) or "", "logs": logs.get(pid, []), "headshot": pl.get("headshot"),
+                                 "pos": pos.get(pid) or "", "logs": with_dnp(logs.get(pid, []), tg, pl.get("team"), season), "headshot": pl.get("headshot"),
                                  "jersey": pl.get("jersey"), "espn": pl.get("espn")}
     # rushing direction and target trees for the players with props; each slate defense's direction allowed
     rush = {"p": {}, "d": {}, "lg": {}}
@@ -875,7 +904,7 @@ def build(now=None, sched=None, lines=None, stats=None, get=None, official=None)
             meta = {}
     stamp = now.astimezone(dt.timezone.utc).replace(microsecond=0).isoformat()
     out = {
-        "sport": "nfl", "generated_at": stamp, "season": cur_s, "week": week, "dates": dates, "log_cols": list(LOG_COLS),
+        "sport": "nfl", "generated_at": stamp, "season": cur_s, "week": week, "dates": dates, "log_cols": list(LOG_COLS) + ["dnp"],
         "hist_t0": t0.isoformat() if t0 else None,
         "stale": SL.board(q, full, games, now, "nfl", write_log=lines is None),
         "markets": {k: v[0] for k, v in MARKETS.items()},

@@ -639,3 +639,23 @@ def test_lined_players_reads_this_season_and_keeps_it_an_hour(tmp_path):
     assert R.lined_players(q, 2026, f) == {1, 2}                 # within the hour: the kept set
     assert R.lined_players(q, 2026, f, max_age=0) == {1, 2, 4}
     assert R.lined_players(None, 2026, f) is None
+
+
+def test_with_dnp_fills_missed_games():
+    """AJ Dillon-style: CAR wks 1-2, missed 3-4, PHI wk 5, current team PHI: wk 3-4 DNP for PHI (his next team), wk 6 DNP."""
+    import nfl_research as NF
+    C_ = NF.COL
+    def row(week, team, opp):
+        r = [None] * len(NF.LOG_COLS)
+        r[C_["date"]], r[C_["gid"]], r[C_["week"]], r[C_["team"]], r[C_["opp"]], r[C_["home"]] = f"2026-09-{week:02d}", f"g{week}{team}", week, team, opp, 1
+        r[C_["rush_yds"]] = 40
+        return r
+    tg = {"CAR": [dict(season=2026, gid=f"g{w}CAR", week=w, date=f"2026-09-{w:02d}", team="CAR", opp="ATL", home=1, pts=20, opp_pts=10) for w in range(1, 7)],
+          "PHI": [dict(season=2026, gid=f"g{w}PHI", week=w, date=f"2026-09-{w:02d}", team="PHI", opp="DAL", home=0, pts=7, opp_pts=14) for w in range(1, 7)]}
+    rows = [row(1, "CAR", "ATL"), row(2, "CAR", "ATL"), row(5, "PHI", "DAL")]
+    out = NF.with_dnp(rows, tg, "PHI", 2026)
+    dnp = [(r[C_["week"]], r[C_["team"]], r[C_["margin"]]) for r in out if len(r) > len(NF.LOG_COLS)]
+    assert dnp == [(3, "PHI", -7), (4, "PHI", -7), (6, "PHI", -7)]
+    assert [r[C_["week"]] for r in out] == [1, 2, 3, 4, 5, 6]
+    assert all(r[C_["rush_yds"]] is None for r in out if len(r) > len(NF.LOG_COLS))     # stats empty: out of hit rates
+    assert NF.with_dnp(rows, tg, None, 2027)[-1][C_["week"]] == 5                        # last season: nothing after his last game
