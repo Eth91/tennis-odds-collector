@@ -9,13 +9,14 @@ def test_live_page_keeps_its_names():
     assert 'register("pickz-sw.js", {scope: "./nba_props.html"})' in p
     assert "betatag" not in p and "pickz-beta" not in p and "pickz-beta" not in w
     assert '"pickz-shell-"' in w and 'new URL("nba_props.html"' in w
+    assert "Search <b>Pickz</b></span>" in p and "`Pickz · " in p
     assert not re.findall(r"__[A-Z_]+__", p + w)
 
 
 def test_beta_is_kept_apart_from_live():
     p, w = UI.page(beta=True), UI.sw(beta=True)
     assert 'register("pickz-beta-sw.js", {scope: "./pickz-beta.html"})' in p
-    assert "nba_props.html" not in p and 'class="betatag"' in p and "Pickz Beta" in p
+    assert "nba_props.html" not in p and 'Search <b>Pickz</b> <i class="betatag">BETA</i>' in p and "`Pickz Beta · " in p
     assert '"pickz-beta-shell-"' in w and 'new URL("pickz-beta.html"' in w
     assert not "pickz-beta-shell-".startswith("pickz-shell-")       # live's cache cleanup can't delete beta's, or back
     assert UI.build_id(True) != UI.build_id() and f'BUILD = "{UI.build_id(True)}"' in p

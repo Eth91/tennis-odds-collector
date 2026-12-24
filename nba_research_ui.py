@@ -1541,7 +1541,7 @@ function banners() {
 }
 function topRow() {
   return `<div class="lh-r">${sportBtn()}
-    <label class="sx${ST.q ? " has" : ""}">${ICON.search}<span class="ph3" aria-hidden="true">Search <b>Pickz</b></span><input id="q" type="search" enterkeyhint="search" aria-label="Search players or teams" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(ST.q)}"><button class="clr" id="qx" aria-label="Clear search"${ST.q ? "" : " hidden"}>×</button></label>
+    <label class="sx${ST.q ? " has" : ""}">${ICON.search}<span class="ph3" aria-hidden="true">Search <b>Pickz</b>__PHTAG__</span><input id="q" type="search" enterkeyhint="search" aria-label="Search players or teams" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(ST.q)}"><button class="clr" id="qx" aria-label="Clear search"${ST.q ? "" : " hidden"}>×</button></label>
     <button class="cb tx" id="dvpb" aria-haspopup="dialog" aria-label="Defense vs position">DvP</button></div>`;
 }
 function cards() {
@@ -1599,7 +1599,7 @@ function press(sel, test, root) { $$(sel, root).forEach(b => b.setAttribute("ari
 function render() {
   const app = $("#app");
   if (!D) {
-    app.innerHTML = '<header class="lh"><div class="lh-r">' + sportBtn() + '<div class="sx"><span class="ph3">Search <b>Pickz</b></span></div><button class="cb tx">DvP</button></div></header>' +
+    app.innerHTML = '<header class="lh"><div class="lh-r">' + sportBtn() + '<div class="sx"><span class="ph3">Search <b>Pickz</b>__PHTAG__</span></div><button class="cb tx">DvP</button></div></header>' +
       (LOADING ? '<main class="lst" aria-busy="true">' + '<div class="sk"></div>'.repeat(7) + "</main>"
       : '<div class="empty" role="alert"><b>Couldn\'t load props</b>' + esc(ERR) + '<br><button class="btn pri" id="retry">Try again</button></div>');
     const r = $("#retry"); if (r) r.onclick = load;
@@ -3816,7 +3816,7 @@ function useSport(sp) {
   MARKET_PARTS = c.MARKET_PARTS;
   SPORT = sp;
   document.documentElement.dataset.sp = sp;
-  document.title = `Pickz · ${sp.toUpperCase()} Props`;
+  document.title = `__APPNAME__ · ${sp.toUpperCase()} Props`;
 }
 const DVP_GRPS = () => SPORT === "nfl" ? [["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"], ["K", "K"]]
   : SPORT === "nhl" ? [["C", "Centers"], ["W", "Wingers"], ["D", "Defense"], ["G", "Goalies"]] : [["G", "Guards"], ["F", "Forwards"], ["C", "Centers"]];
@@ -4759,12 +4759,11 @@ self.addEventListener("fetch", e => {
 
 # Pickz Beta (pickz_beta.py): the same page under its own name, beside the live one in docs/, reading the same data
 # files. Its own worker, scope and cache, so the phone keeps the two apart; a BETA tag so it's never mistaken for live.
-LIVE = {"page": "nba_props.html", "sw": "pickz-sw.js", "shell": "pickz-shell-", "name": "Pickz", "badge": ""}
+LIVE = {"page": "nba_props.html", "sw": "pickz-sw.js", "shell": "pickz-shell-", "name": "Pickz", "badge": "", "phtag": ""}
 BETA = {"page": "pickz-beta.html", "sw": "pickz-beta-sw.js", "shell": "pickz-beta-shell-", "name": "Pickz Beta",
-        "badge": '<div class="betatag" aria-hidden="true">BETA</div>\n'}
-BETA_CSS = (".betatag{position:fixed;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:9999;pointer-events:none;"
-            "padding:2px 7px;border-radius:9px;background:#ff9f0a;color:#000;font:800 10px/14px -apple-system,system-ui,sans-serif;"
-            "letter-spacing:.5px;opacity:.9}")
+        "badge": "", "phtag": ' <i class="betatag">BETA</i>'}
+BETA_CSS = (".betatag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;background:#ff9f0a;color:#000;"
+            "font-style:normal;font-weight:800;font-size:9px;line-height:14px;letter-spacing:.4px;vertical-align:1px}")
 
 
 def _flavor(beta):
@@ -4781,7 +4780,8 @@ def build_id(beta=False):
 def page(beta=False):
     f = _flavor(beta)
     app = (JS_APP.replace("__TEAM_ID__", json.dumps(TEAM_ID)).replace("__BUILD__", build_id(beta))
-           .replace("__SWFILE__", f["sw"]).replace("__PAGEFILE__", f["page"]))
+           .replace("__SWFILE__", f["sw"]).replace("__PAGEFILE__", f["page"])
+           .replace("__PHTAG__", f["phtag"]).replace("__APPNAME__", f["name"]))
     return (PAGE.replace("__APPNAME__", f["name"]).replace("__BADGE__", f["badge"])
             .replace("__CSS__", CSS + (BETA_CSS if beta else "")).replace("__CORE__", JS_CORE).replace("__APP__", app))
 
