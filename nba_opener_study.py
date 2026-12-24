@@ -150,13 +150,15 @@ def wowy(lineups, pid, outs, parts, kb, date):
             "usg_off": u(acc["off"]), "usg_on": u(acc["on"])}
 
 
-def study(lines=None, matchup=None, news=None, season=None):
+def study(lines=None, matchup=None, news=None, season=None, only=None):
     import nba_matchup as MU
     q, ncon = R._ro(lines or R.LINES), R._ro(news or R.NEWS)
     m = MU.connect(Path(matchup or MU.DB))
     season = season or R.season_of(dt.date.today().isoformat())
     games = {g: (d, h, a) for g, d, h, a in m.execute(
         "SELECT gid, date, home, away FROM games WHERE season=? AND home_pts IS NOT NULL ORDER BY date", (season,))}
+    if only:                                                  # one night's games (--date): the box data still covers the season
+        games = {g: v for g, v in games.items() if v[0] == only}
     box = {(g, p): {"pts": a, "reb": b, "ast": c, "fg3m": d, "team": t} for g, p, a, b, c, d, t in m.execute(
         "SELECT p.gid, p.pid, p.pts, p.reb, p.ast, p.fg3m, p.team FROM player_games p JOIN games g ON g.gid=p.gid "
         "WHERE g.season=? AND g.home_pts IS NOT NULL", (season,))}
@@ -339,9 +341,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=".")
     ap.add_argument("--from-json", help="re-summarise saved records")
+    ap.add_argument("--date", help="only this night's games (writes opener_study_<date>.json)")
     a = ap.parse_args()
-    out = Path(a.out) / "opener_study.json"
-    recs = json.loads(Path(a.from_json).read_text())["records"] if a.from_json else study()
+    out = Path(a.out) / (f"opener_study_{a.date}.json" if a.date else "opener_study.json")
+    recs = json.loads(Path(a.from_json).read_text())["records"] if a.from_json else study(only=a.date)
     s = summary(recs)
     out.write_text(json.dumps({"summary": s, "records": recs}))
     print(json.dumps(s, indent=1, ensure_ascii=False))
