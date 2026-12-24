@@ -710,7 +710,7 @@ let PAGE_TEXT = "";
 const fetch = (u, o) => Promise.resolve({ok: true, status: 200, url: String(u.url || u), clone() { return {text: () => Promise.resolve(PAGE_TEXT)}; }, net: true});
 const caches = {open: k => Promise.resolve({put: (u, r) => { store[k] = r; return Promise.resolve(); }, match: u => Promise.resolve(store[k] || undefined)}),
   keys: () => Promise.resolve(Object.keys(store).concat(["pickz-data", "pickz-shell-old"])), delete: k => { deleted.push(k); return Promise.resolve(true); }};
-""" + UI.SW.replace("__BUILD__", "b1") + """
+""" + UI.sw().replace(UI.build_id(), "b1") + """
 const ev = r => { const e = {request: r, waitUntil(p) { this.p = p; }, respondWith(p) { this.res = p; }}; return e; };
 (async () => {
   const out = {};
