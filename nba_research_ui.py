@@ -4686,14 +4686,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let SW_NEW = false;
   if ("serviceWorker" in navigator && window.isSecureContext) {
     const had = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register("pickz-sw.js", {scope: "./nba_props.html"}).catch(() => {});
+    navigator.serviceWorker.register("__SWFILE__", {scope: "./__PAGEFILE__"}).catch(() => {});
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) SW_NEW = true; });
   }
   // back from another app: the 2-minute timer was asleep, so catch up at once
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && SW_NEW) { location.reload(); return; }
     if (document.hidden) { HIDDEN_AT = Date.now(); return; }
-    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration("./nba_props.html").then(r => r && r.update()).catch(() => {});
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration("./__PAGEFILE__").then(r => r && r.update()).catch(() => {});
     if (HIDDEN_AT && Date.now() - HIDDEN_AT > 1800000) AUTO_DAY = true;          // away a while: the slate may have moved on
     if (D) { CHECK_AT = 0; freshen(); }
   });
@@ -4708,9 +4708,9 @@ PAGE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pickz">
+<meta name="apple-mobile-web-app-title" content="__APPNAME__">
 <meta name="theme-color" content="#0f0f0f">
-<title>Pickz · NBA Props</title>
+<title>__APPNAME__ · NBA Props</title>
 <link rel="icon" href="icon-64.png?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>__CSS__</style>
@@ -4724,7 +4724,7 @@ PAGE = r"""<!doctype html>
 <div id="scrim" class="scrim" hidden></div>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht" tabindex="-1" hidden></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
-<script>__CORE__</script>
+__BADGE__<script>__CORE__</script>
 <script>__APP__</script>
 </body>
 </html>
@@ -4737,7 +4737,7 @@ SW = r"""// Pickz's service worker: the page opens from the phone's copy at once
 // next time it goes to the background. Nothing else is touched: the data files, the pictures and the other pages go
 // to the network as before (the page keeps its own copy of the data). To turn it off, delete pickz-sw.js: a 404 on
 // the browser's update check unregisters it.
-const BUILD = "__BUILD__", SHELL = "pickz-shell-" + BUILD, PAGE = new URL("nba_props.html", self.registration.scope).href;
+const BUILD = "__BUILD__", SHELL = "__SHELL__" + BUILD, PAGE = new URL("__PAGEFILE__", self.registration.scope).href;
 self.addEventListener("install", e => e.waitUntil(
   fetch(PAGE, {cache: "no-store"}).then(r => {
     if (!r.ok) throw new Error("page " + r.status);
@@ -4747,7 +4747,7 @@ self.addEventListener("install", e => e.waitUntil(
     });
   }).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith("pickz-shell-") && k !== SHELL).map(k => caches.delete(k))))
+  .then(ks => Promise.all(ks.filter(k => k.startsWith("__SHELL__") && k !== SHELL).map(k => caches.delete(k))))
   .then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
   const r = e.request;
@@ -4757,16 +4757,35 @@ self.addEventListener("fetch", e => {
 """
 
 
-def build_id():
+# Pickz Beta (pickz_beta.py): the same page under its own name, beside the live one in docs/, reading the same data
+# files. Its own worker, scope and cache, so the phone keeps the two apart; a BETA tag so it's never mistaken for live.
+LIVE = {"page": "nba_props.html", "sw": "pickz-sw.js", "shell": "pickz-shell-", "name": "Pickz", "badge": ""}
+BETA = {"page": "pickz-beta.html", "sw": "pickz-beta-sw.js", "shell": "pickz-beta-shell-", "name": "Pickz Beta",
+        "badge": '<div class="betatag" aria-hidden="true">BETA</div>\n'}
+BETA_CSS = (".betatag{position:fixed;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:9999;pointer-events:none;"
+            "padding:2px 7px;border-radius:9px;background:#ff9f0a;color:#000;font:800 10px/14px -apple-system,system-ui,sans-serif;"
+            "letter-spacing:.5px;opacity:.9}")
+
+
+def _flavor(beta):
+    return BETA if beta else LIVE
+
+
+def build_id(beta=False):
     """The page's version: a hash of its code, shared by the page and its worker (a new one replaces the phone's copy)."""
     import hashlib
-    return hashlib.sha1("\0".join([PAGE, CSS, JS_CORE, JS_APP, SW, json.dumps(TEAM_ID)]).encode()).hexdigest()[:12]
+    parts = [PAGE, CSS, JS_CORE, JS_APP, SW, json.dumps(TEAM_ID)] + ([json.dumps(BETA), BETA_CSS] if beta else [])
+    return hashlib.sha1("\0".join(parts).encode()).hexdigest()[:12]
 
 
-def page():
-    return (PAGE.replace("__CSS__", CSS).replace("__CORE__", JS_CORE)
-            .replace("__APP__", JS_APP.replace("__TEAM_ID__", json.dumps(TEAM_ID)).replace("__BUILD__", build_id())))
+def page(beta=False):
+    f = _flavor(beta)
+    app = (JS_APP.replace("__TEAM_ID__", json.dumps(TEAM_ID)).replace("__BUILD__", build_id(beta))
+           .replace("__SWFILE__", f["sw"]).replace("__PAGEFILE__", f["page"]))
+    return (PAGE.replace("__APPNAME__", f["name"]).replace("__BADGE__", f["badge"])
+            .replace("__CSS__", CSS + (BETA_CSS if beta else "")).replace("__CORE__", JS_CORE).replace("__APP__", app))
 
 
-def sw():
-    return SW.replace("__BUILD__", build_id())
+def sw(beta=False):
+    f = _flavor(beta)
+    return SW.replace("__BUILD__", build_id(beta)).replace("__SHELL__", f["shell"]).replace("__PAGEFILE__", f["page"])
