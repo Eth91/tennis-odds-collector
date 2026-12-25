@@ -806,6 +806,14 @@ def test_rank_tables_blend_moves_from_last_season_to_this_one():
     assert early["dvp"]["G"]["points"] == {"A": 1, "B": 2, "C": 3} and early["n"]["A"] == 2       # 2 games: last season
     assert late["dvp"]["G"]["points"] == {"A": 3, "B": 2, "C": 1}                                  # 60 games: this one
     assert early["teams"] == 3
+    # last season fades evenly and is out from BLEND_UNTIL games, however far it was from this one
+    assert RS.blend_k(0) == RS.BLEND_K and RS.blend_k(10) == pytest.approx(9) and RS.blend_k(25) == RS.blend_k(60) == 0
+    far = _FakeSeason({"A": 0.1, "B": 1.0, "C": 20.0}, {})
+    n25 = RS.rank_tables_blend(_FakeSeason(cur_rates, {"A": 25, "B": 25, "C": 25}), far, m, "2026-12-25")
+    n24 = RS.rank_tables_blend(_FakeSeason(cur_rates, {"A": 24, "B": 24, "C": 24}), far, m, "2026-12-24")
+    assert n25["dvp"]["G"]["points"] == {"A": 3, "B": 2, "C": 1} and n24["dvp"]["G"]["points"]["C"] == 3
+    ui = pathlib.Path(RS.__file__).with_name("nba_research_ui.py").read_text()          # the page says the same share
+    assert f"15 * Math.max(0, 1 - n / {RS.BLEND_UNTIL})" in ui and RS.BLEND_K == 15
 
 
 def test_absences_mark_fresh_news():
@@ -920,7 +928,7 @@ def test_mutants_research_plus():
         ("snapshot reading of the change log (the 2026-10-26 audit bug)",
          "        k = (gid, pid, stat, book)\n", "        k = (gid, pid, stat, book)\n        state[k] = {} if k not in dirty else state[k]\n",
          test_replay_carries_the_board_forward),
-        ("no blend: this season's 2 games decide", "f[st_] = (n * r + k * pf * lg_r) / (n + k) / lg_r",
+        ("no blend: this season's 2 games decide", "f[st_] = (n * r + kn * pf * lg_r) / (n + kn) / lg_r",
          "f[st_] = r / lg_r", test_rank_tables_blend_moves_from_last_season_to_this_one),
         ("every absence is fresh", '"fresh": any(g in played for g in (team_last or {}).get(team, []))',
          '"fresh": True', test_absences_mark_fresh_news))

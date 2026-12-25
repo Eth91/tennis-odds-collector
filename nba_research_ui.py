@@ -3375,6 +3375,8 @@ let VS_GRP = [["PG", "Point Guards"], ["SG", "Shooting Guards"], ["SF", "Small F
 const vsOwn = c => VS_GRP.some(g => g[0] === c.pos) ? c.pos : VS_GRP.some(g => g[0] === c.group) ? c.group
   : ((c.group && VS_GRP.find(g => MU_GROUP(g[0]) === c.group)) || VS_GRP[0])[0];
 const initialName = n => { const i = String(n || "").indexOf(" "); return i > 0 ? n[0] + ". " + n.slice(i + 1) : n || ""; };
+// last season's share of a defense's rank after n games (nba_research.blend_k: BLEND_K 15, none from BLEND_UNTIL 25)
+const lastW = n => { const k = 15 * Math.max(0, 1 - n / 25); return k / (k + n); };
 // the Matchup card's boxes (the player page's): a label, its value, what the value means; a rank takes the scale's color for the side shown
 const muTile = (lab, val, sub, cls) => `<div><i>${lab}</i><b class="num${cls ? " " + cls : ""}">${val || "—"}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
 function muRank(lab, r, n, side, sub) {
@@ -3453,7 +3455,7 @@ function renderMatchup() {
   $("#mpi", mp).onclick = () => openSheet(`<h2 id="sht">Ranks</h2>
     <div class="kv"><span>Teams ranked</span><b>${c.teams || "—"}</b></div>
     <div class="kv"><span>${esc(p.opp || "")} games this season</span><b>${c.rank_n != null ? c.rank_n : c.opp_games || 0}</b></div>
-    <div class="kv"><span>Last season's weight</span><b>${c.rank_n != null ? Math.round(15 / (15 + c.rank_n) * 100) + "%" : "—"}</b></div>
+    <div class="kv"><span>Last season's weight</span><b>${c.rank_n != null ? Math.round(lastW(c.rank_n) * 100) + "%" : "—"}</b></div>
     <div class="kv"><span>1st</span><b>the toughest</b></div>
     <div class="acts"><button class="btn pri" id="mpi-ok">Done</button></div>`, s => { $("#mpi-ok", s).onclick = closeSheet; });
   guardCard();

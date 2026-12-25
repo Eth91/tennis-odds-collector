@@ -19,7 +19,7 @@ LIMITS (shown on the page where they apply):
             The page is rebuilt every 2 min on the VM (cron); live box scores are fetched at each rebuild.
   logs      regular-season box scores, this season and last (nba_matchup.sqlite). No playoff games. NBA Cup games are
             marked by NBA.com's schedule (nba_cup); the Cup championship is not a regular-season game, so it is not in them.
-  matchup   ranks blend this season with last (rank_tables_blend, BLEND_K games); pace is this season only; no
+  matchup   ranks blend in last season until BLEND_UNTIL games (rank_tables_blend); pace is this season only; no
             defense-vs-position factor for threes.
   injuries  the official report as stored by nba_injury_report; news items are third-party, labeled as such.
   related   Pearson r over shared games: a description of the past, not a correlation model or a prediction.
@@ -1362,13 +1362,20 @@ def rank_tables(S, mcon, date):
     return out
 
 
-BLEND_K = 15     # games: this season's defense counts as much as last season's after BLEND_K games
+BLEND_K = 15     # games: what last season's defense counts as before a team has played (see blend_k)
+BLEND_UNTIL = 25  # games: last season is out of a team's ranks from here. Measured 2026-12-25 on what defenses allowed over
+#                  their next 3 games: at 11-20 games the blend did better (.035 v .011), at 25-32 it did not (.162 v .169)
+
+
+def blend_k(n, k=BLEND_K):
+    """The games last season counts as once a team has played n: k at 0, fading evenly to none at BLEND_UNTIL."""
+    return k * max(0.0, 1 - n / BLEND_UNTIL)
 
 
 def rank_tables_blend(S, S_prev, mcon, date, k=BLEND_K):
     """rank_tables, with each team's this-season rate pulled toward ITS OWN last-season factor (not the league's)
-    by k games: (n * rate + k * last-season factor * league rate) / (n + k). Early in a season the ranks are last
-    season's; they turn into this season's as games are played. The audit (2026-10-26) found this season's ranks
+    by kn = blend_k(n) games: (n * rate + kn * last-season factor * league rate) / (n + kn). Early in a season the
+    ranks are last season's; from BLEND_UNTIL games they are this season's alone. The audit (2026-10-26) found this season's ranks
     on 1-2 games carried no signal and last season's did. {"dvp", "def", "teams", "n": {team: games}}."""
     out = {"dvp": {}, "def": {}, "teams": 0, "n": {}}
     if S is None or S_prev is None:
@@ -1383,13 +1390,13 @@ def rank_tables_blend(S, S_prev, mcon, date, k=BLEND_K):
         cur = {}
         for t in teams:
             n, poss, tot = S._team_before(t, date) if t in S.by_team else (0, 0, {})
-            f = {}
+            f, kn = {}, blend_k(n, k)
             for st_, parts in MU_STATS().items():
                 lg_r = sum((lg[2] if lg else {}).get((g, p_), 0.0) for p_ in parts) if lg else 0.0
                 pf = prev[t].get(st_, 1.0)
                 if n and poss and lg_r > 0:
                     r = sum(tot.get((g, p_), 0.0) for p_ in parts) / poss
-                    f[st_] = (n * r + k * pf * lg_r) / (n + k) / lg_r
+                    f[st_] = (n * r + kn * pf * lg_r) / (n + kn) / lg_r
                 else:
                     f[st_] = pf
             cur[t] = f
@@ -1409,7 +1416,8 @@ def rank_tables_blend(S, S_prev, mcon, date, k=BLEND_K):
         lgv = sum(a.values()) / sum(p_.values()) if sum(p_.values()) else None
         return {t: a[t] / p_[t] / lgv for t in a if p_[t] and lgv}, a, p_
     cur_r, prev_r = ppp(S, date)[0], ppp(S_prev, "9999-12-31")[0]
-    out["def"] = _ranks({t: (n_of[t] * cur_r.get(t, 1.0) + k * prev_r.get(t, 1.0)) / (n_of[t] + k) for t in teams})
+    kd = {t: blend_k(n_of[t], k) for t in teams}
+    out["def"] = _ranks({t: (n_of[t] * cur_r.get(t, 1.0) + kd[t] * prev_r.get(t, 1.0)) / (n_of[t] + kd[t]) for t in teams})
     return out
 
 
