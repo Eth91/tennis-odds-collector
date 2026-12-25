@@ -593,23 +593,24 @@ transition:color .25s}
 .hro-i{position:absolute;right:4px;bottom:0;height:143px;width:auto}
 .sg2{padding:14px 15.3px 0}
 /* the line: a capsule like the rails, the side and the stat with it; the steppers at its ends */
-.lnr{display:flex;align-items:center;height:42.4px;padding:0 3.5px;border:1px solid #2a2a2a;border-radius:21.2px;background:#161616}
-.lnr #lnb{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:100%;padding:0;border:0;background:none;color:#fff;font-size:15.4px;white-space:nowrap}
+.lnr{display:flex;align-items:center;height:32px;padding:0 2.5px;border:1px solid #2a2a2a;border-radius:16px;background:#161616}
+.lnr #lnb{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:100%;padding:0;border:0;background:none;color:#fff;font-size:14.6px;white-space:nowrap}
 .lnr #lnb b{font-weight:700} .lnr #lnb svg{flex:none;width:11px;height:8px;margin-left:2px;color:#a1a1a1}
-.lstp{position:relative;width:35px;height:35px;flex:none;padding:0;border:0;border-radius:17.5px;background:#313131;color:#fff;font-size:19px;line-height:1}
-.lstp::after{content:"";position:absolute;inset:-5px}
+.lstp{position:relative;width:25px;height:25px;flex:none;padding:0;border:0;border-radius:12.5px;background:#313131;color:#fff;font-size:16px;line-height:1}
+.lstp::after{content:"";position:absolute;inset:-9px}
 .lstp:active{background:#3a3a3a;transform:scale(.88)}
-/* the list's hit-rate boxes, for his average, hit rate, rank and opponent */
-.cells{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:6.1px;margin-top:8.3px}
+/* the list's hit-rate boxes, for his average, hit rate, rank and opponent; the matchup wheel is the right third */
+.stm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6.1px;margin-top:8.3px}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6.1px}
 .cells>div,.cells>button{min-width:0;display:flex;flex-direction:column;justify-content:center;height:46px;padding:0 2px;border:0;border-radius:5px;background:#222;text-align:center;color:#fff;overflow:hidden}
 .cells i{display:block;font-style:normal;font-size:12.6px;line-height:14px;color:#a1a1a1;white-space:nowrap}
 .cells b{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:3px;font-size:15.6px;font-stretch:62%;line-height:18px;font-weight:500;white-space:nowrap}
 .cv{margin-left:5px;color:#a1a1a1;font-size:15px;line-height:1}
 .tri{font-size:11.5px;margin-right:1px}
 .cells .vs{color:#a1a1a1;font-size:14.9px;margin-right:3px} .tri.up{color:var(--grn)} .tri.dn{color:var(--red)}
-.muc{display:flex;align-items:center;gap:12px;width:100%;height:36px;margin-top:6.1px;padding:0 11px;border:0;border-radius:5px;background:#222;color:#fff;text-align:left;white-space:nowrap}
-.muc>b{font-size:14px;font-weight:600} .muc>em{margin-left:auto;font-style:normal;font-size:13.4px;font-weight:600} .muc>.cv{margin-left:-5px;font-size:16px}
-.muc .mus-t{flex:1;margin:0} .muc .mus-t u{border-color:#222}
+.muc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0;border:0;border-radius:5px;background:#222;color:#fff}
+.muc svg{display:block;width:88px;height:88px;margin-top:3px} .muc text{text-anchor:middle;fill:currentColor} .muc .gn{font-size:21px;font-weight:600} .muc .gw{font-size:12.4px;font-weight:600}
+.muc>span{position:absolute;left:0;right:0;bottom:4px;font-size:11.6px;line-height:14px;color:#a1a1a1;white-space:nowrap} .muc .cv{margin-left:3px;font-size:13px}
 .mus-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .mus-h b{font-size:15.4px;line-height:19px;font-weight:600} .mus-h span{font-size:12.6px;color:#a1a1a1;white-space:nowrap}
 .mus-t{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:9px 6px 8px}
 .mus-t i{height:5px;border-radius:2.5px;opacity:.28} .mus-t i.on{opacity:1}
@@ -2465,10 +2466,12 @@ function grade(p, side) {
   return {q: side === "under" ? 1 - q : q, r: r, n: n, k: k, c: {good: "up", mid: "md", bad: "dn"}[k], w: {good: "Good", mid: "Average", bad: "Tough"}[k] + " matchup",
           vs: `${p.opp || ""} vs ${dvp ? GRPN[c.group] || "his position" : "everyone"}`};
 }
-// the player page's one-line version of muScale: the word, the track, the rank (who it is against is on the Matchup page)
-function muRow(gr) {
-  if (!gr) return '<b>Matchup</b><em>Not ranked yet</em>';
-  return `<b class="${gr.c}">${gr.w}</b>${muTrack(gr)}<em class="num">${ord(gr.r)} of ${gr.n}</em>`;
+// the player page's wheel: the opponent's rank, the word under it, and the arc filled by how good it is for the side shown
+function muWheel(gr) {
+  const R = 36, C = 2 * Math.PI * R, arc = C * .75, fill = gr ? arc * Math.max(.06, gr.q) : 0;
+  const ring = (col, len) => `<circle cx="44" cy="44" r="${R}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/>`;
+  return `<svg class="${gr ? gr.c : ""}" viewBox="0 0 88 88" aria-hidden="true"><g transform="rotate(135 44 44)">${ring("#3a3a3a", arc)}${gr ? ring("currentColor", fill) : ""}</g>` +
+    `<text class="gn num" x="44" y="46">${gr ? ord(gr.r) : "–"}</text><text class="gw" x="44" y="61">${gr ? gr.w.replace(" matchup", "") : "No rank"}</text></svg>`;
 }
 const muTrack = gr => `<div class="mus-t" aria-hidden="true">${["bad", "mid", "good"].map(k => `<i class="${k}${k === gr.k ? " on" : ""}"></i>`).join("")}<u style="left:${(gr.q * 100).toFixed(1)}%"></u></div>`;
 // how good the matchup is for the side shown, in words and on a Tough - Good scale: the opponent's rank against his
@@ -2905,12 +2908,12 @@ function updateProp(mode) {
   if (!rest) $("#pcells").innerHTML = `<div class="lnr"><button class="lstp" data-lst="-1" aria-label="Lower the line">−</button>
       <button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${side === "under" ? "Under" : "Over"} <b>${line}</b> ${esc(NAME[p.market])}${ICON.down}</button>
       <button class="lstp" data-lst="1" aria-label="Raise the line">+</button></div>
-    <div class="cells">
+    <div class="stm"><div class="cells">
       <div><i>${esc(winLab)}${DT.q ? " " + DT.q + "Q" : ""} AVG</i><b>${s.avg === null ? "–" : tri(s.avg > line) + r1(s.avg)}</b></div>
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
       <div><i>OPPONENT</i><b>${opp}</b></div></div>
-    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muRow(gr)}<span class="cv">›</span></button>`;
+    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muWheel(gr)}<span>Matchup<span class="cv">›</span></span></button></div>`;
   // chart
   if (!rest) {
   cw.innerHTML = chart2(win, p.market, line, ov, !first);

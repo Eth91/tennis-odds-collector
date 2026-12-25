@@ -561,7 +561,7 @@ def test_page_controls_work_on_iphone():
     assert 'if (ST.market === "trends") Object.assign(ST, {market: ORDER[0], trend: "1"});' in html and 'if (ST.market === "movers") Object.assign(ST, {market: ORDER[0], moved: "1"});' in html
     assert "data-only=" in html and "function trendCard(p)" in html and "${trendCard(p)}" in html
     # the matchup in words on a Tough - Good scale, no letter grade; Stale last on the rail; the filter sheet has no form selects
-    assert "function muScale(gr)" in html and html.count("${muScale(gr)}") == 3 and html.count("${muRow(gr)}") == 1 and '"Grade "' not in html and "function gauge(" not in html
+    assert "function muScale(gr)" in html and html.count("${muScale(gr)}") == 3 and html.count("${muWheel(gr)}") == 1 and "function muRow(" not in html and '"Grade "' not in html and "function gauge(" not in html
     assert '"double_double", "stale"];' in html and '["live"].concat(NFL_ORDER, "stale")' in html
     assert "f-team" not in html and "data-ft=" in html and "data-fb=" in html
     # the Matchup page: the parts in boxes, the positions on a rail, the last ten summed up
