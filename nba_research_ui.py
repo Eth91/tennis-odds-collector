@@ -650,6 +650,7 @@ background:#161616;overflow-x:auto;scrollbar-width:none}
 .cf{margin:18px 15.3px 0}
 .cf-h{display:flex;align-items:center;gap:10.5px;height:19.2px}
 .cf-h h3{margin:0;font-size:12px;font-weight:600}
+.cells.avs{grid-template-columns:repeat(5,1fr)}
 .ca{height:19.2px;padding:0 9.2px;border:1px solid #4a4a4a;border-radius:9.6px;background:#171717;font-size:8.4px}
 .fcs{display:flex;flex-wrap:nowrap;gap:8.3px;margin:17.2px -15.3px 0;padding:0 15.3px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fcs::-webkit-scrollbar{display:none}
@@ -2771,6 +2772,7 @@ function renderProp(mode) {
     <div class="wrow"><div class="wcap" id="wcap" role="group" aria-label="Games window"><span class="pill2"></span>${wins.map(([k, lab]) => `<button class="wc" data-win="${k}"><i>${lab}</i><b></b></button>`).join("")}</div><button class="cb fb" id="pf" aria-label="All filters">${ICON.menu}</button></div>
     ${SPORT === "nba" ? `<div class="qrow"><div class="wcap qcap" id="qcap" role="group" aria-label="Quarter"><span class="pill2"></span>${QTRS.map(([q, lab]) => `<button class="wc" data-q="${q}" aria-label="${q ? ord(q) + " quarter" : "Full game"}" aria-pressed="${(DT.q || 0) === q}"><i>${lab}</i></button>`).join("")}</div></div>` : ""}
     <div class="sr" id="psr" role="status"></div>
+    ${SPORT === "nba" ? '<div class="cf" id="pav"></div>' : ""}
     <div class="cf" id="pcf"></div>
     ${trendCard(p)}
     <div class="sec2" id="pgs"></div>
@@ -2883,6 +2885,17 @@ function cupWin(was, now) {
   return DT.cupWin ? {win: DT.win === "l20" ? DT.cupWin : DT.win, cupWin: null} : w;
 }
 const cupWindow = was => Object.assign(DT, cupWin(was, DT.cup));
+// his averages over the games on the chart (the window and filters set): shots, usage and the tracking stats, each over the
+// games that have it (a night NBA.com has not posted yet is left out, never a 0)
+const AVGS = [["fga", "FGA", "Field goal attempts"], ["fg3a", "3PTA", "3-point attempts"], ["usg", "USG%", "Usage"], ["pot_ast", "POT AST", "Potential assists"], ["reb_ch", "REB CH", "Rebound chances"]];
+function avgRow(win, lab) {
+  const cell = ([k, ab, full]) => {
+    const v = win.map(l => l[k]).filter(x => x !== null && x !== undefined);
+    const a = v.length ? r1(v.reduce((s, x) => s + x, 0) / v.length) + (k === "usg" ? "%" : "") : "–";
+    return `<div role="group" aria-label="${full}, average ${a === "–" ? "not available" : a}"><i>${ab}</i><b>${a}</b></div>`;
+  };
+  return `<div class="cf-h"><h3>${esc(lab)} Averages</h3></div><div class="cells avs">${AVGS.map(cell).join("")}</div>`;
+}
 function updateProp(mode) {
   if (!PX) return;
   const first = !!mode && mode !== "rest", opening = mode === "open", rest = mode === "rest";
@@ -2928,6 +2941,7 @@ function updateProp(mode) {
   slide($("#qcap"), first);
   $("#psr").textContent = `${DT.q ? ord(DT.q) + " quarter · " : ""}${side === "under" ? "Under" : "Over"} ${line}: ${rate === null ? "no games" : Math.round(rate * 100) + "% of " + s.n + (s.n === 1 ? " game" : " games")}.${ov ? " White boxes = " + OVL[ov] + "." : ""}`;
   }
+  if (!rest && SPORT === "nba") $("#pav").innerHTML = avgRow(win, winLab + (DT.q ? " " + DT.q + "Q" : ""));
   // chart filter chips, one scrolling row: NBA Cup, the adjustable ranges, Starter, Blowouts, DvP, Def Rank, then Home … B2B;
   // the teammates on a row of their own just below: the With / Without button, then tonight's news and the ones set
   const on = (k, v) => DT[k] === v;
