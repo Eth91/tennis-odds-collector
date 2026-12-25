@@ -323,14 +323,14 @@ def test_payload_related_and_flags(payload):
     assert {r["id"] for r in rel} <= {"G1|1|assists", "G1|2|points"} and all(r["n"] >= 15 for r in rel)
     allen = next(p for p in payload["props"] if p["id"] == "G1|2|points")
     assert allen["flag"] == {"tier": "wowy", "card": 0, "why": "EDGE TOO BIG", "line": 11.5}
-    assert allen["ctx"]["group"] is None or allen["ctx"]["group"] in ("G", "F", "C")
+    assert allen["ctx"]["group"] is None or allen["ctx"]["group"] in RS.DVP_GROUPS
     b = next(p for p in payload["props"] if p["id"] == "G1|1|points")
-    assert b["ctx"]["group"] == "G" and b["ctx"]["opp_games"] == 0                 # SAC has no cached games
+    assert b["ctx"]["group"] == "SG" and b["ctx"]["opp_games"] == 0                 # SAC has no cached games
     assert b["ctx"]["def_rank"] is None and b["ctx"]["pace_rank"] is None           # no rank without opponent games
     assert b["ctx"]["pos"] == "SG" and allen["ctx"]["pos"] == "G"                    # his starts; else the index
     assert (b["ctx"]["pos_rank"], b["ctx"]["pos_n"]) == (1, 2) and allen["ctx"]["pos_rank"] == 2   # PPG among guards
     rt = payload["ranks"][GD]
-    assert rt["teams"] == 2 and sorted(rt["def"].values()) == [1, 2] and set(rt["dvp"]) == {"G", "F", "C"}
+    assert rt["teams"] == 2 and sorted(rt["def"].values()) == [1, 2] and set(rt["dvp"]) == set(RS.DVP_GROUPS)
     assert sorted(rt["dvp"]["G"]["points"].values()) == [1, 2]
     assert payload["ranks"]["2025-26"]["teams"] == 0                                  # no cached games last season
 
@@ -1698,6 +1698,43 @@ def test_zone_cards_open_on_the_matchup_view():
     assert "var COURT_HOT = .15;" in html
 
 
+def test_dvp_is_by_the_spot_he_plays_tonight():
+    """Stephon Castle, 2026-12-25: 15 of 31 starts at SF, the last ones at PG, projected at PG: ranked as a point guard."""
+    m = MU.connect(pathlib.Path(tempfile.mkdtemp()) / "m.sqlite")
+    ast_by = {"NYK": {"PG": 9, "SG": 1, "SF": 1}, "BOS": {"PG": 2, "SG": 8, "SF": 5}, "SAS": {"PG": 5, "SG": 4, "SF": 9}}   # allowed
+    days = [f"2026-11-{d:02d}" for d in range(1, 13)]
+    for i, d in enumerate(days):
+        for j, (home, away) in enumerate((("NYK", "BOS"), ("BOS", "SAS"), ("SAS", "NYK"))):
+            gid = f"{i}-{j}"
+            m.execute("INSERT INTO games (gid, season, date, home, away, home_pts, away_pts) VALUES (?, '2026-27', ?, ?, ?, 100, 100)", (gid, d, home, away))
+            for t, o in ((home, away), (away, home)):
+                m.execute("INSERT INTO team_games (gid, team, opp, fga, fta, oreb, tov) VALUES (?, ?, ?, 88, 20, 10, 13)", (gid, t, o))
+                for k, spot in enumerate(("PG", "SG", "SF")):
+                    m.execute("INSERT INTO player_games (gid, team, pid, pos, starter, min, pts, reb, ast) VALUES (?, ?, ?, ?, 1, 30, 10, 5, ?)",
+                              (gid, t, 100 + 10 * list(ast_by).index(t) + k, spot, ast_by[o][spot]))
+    for i in range(12):                                     # him: seven starts at SF, then five at PG; a bench man: none
+        for pid, st_, pos in ((7, 1, "SF" if i < 7 else "PG"), (8, 0, "")):
+            m.execute("INSERT INTO player_games (gid, team, pid, pos, starter, min, pts, reb, ast) VALUES (?, 'SAS', ?, ?, ?, 0, 0, 0, 0)", (f"{i}-2", pid, pos, st_))
+    m.commit()
+    S = MU.Season(m, "2026-27", index_pos={8: "G"})
+    assert S.group(7, "2026-12-25") == "F" and S.spot(7, "2026-12-25") == "PG" and S.spot(7, "2026-11-06") == "SF"
+    assert S.spot(8, "2026-12-25") is None and S.spot(7, "2026-11-01") is None
+    rt = RS.rank_tables(S, m, "2026-12-25")
+    assert rt["dvp"]["PG"]["assists"] == {"BOS": 1, "SAS": 2, "NYK": 3} and rt["dvp"]["SG"]["assists"] == {"NYK": 1, "SAS": 2, "BOS": 3}
+    assert set(rt["dvp"]) == {"G", "F", "C", "PG", "SG", "SF", "PF"}
+    gmap, prop = {"g": {"date_et": "2026-12-25"}}, lambda pid, mk="assists": {"gid": "g", "pid": pid, "team": "SAS", "opp": "NYK", "market": mk, "ctx": {"group": "F", "dvp_rank": 99}}
+    lu = lambda spot: {"2026-12-25|SAS": {"starters": [[7, "Stephon Castle", spot, None]]}}
+    for five, spot, rank in ((lu("SG"), "SG", 1), ({}, "PG", 3)):          # tonight's lineup first; without one, his last starts
+        p, dd_, bench = prop(7), prop(7, "double_double"), prop(8)
+        RS.tonight_spots([p, dd_, bench], gmap, five, {"2026-12-25": rt}, S, None)
+        assert (p["ctx"]["group"], p["ctx"]["dvp_rank"]) == (spot, rank)
+        assert dd_["ctx"] == {"group": spot, "dvp_rank": 99} and bench["ctx"] == {"group": "F", "dvp_rank": 99}   # never started: as he was
+    html = UI.page()
+    # a tap on the rail redraws the card for that position, not the table alone
+    assert '$("#mpk", mp).innerHTML = muCard(); vsTable();' in html and "const p = muAs(MUP.p)" in html and '<div id="mpk">${muCard()}</div>' in html
+    assert 'PG: "point guards"' in html and '[["PG", "PG"], ["SG", "SG"], ["SF", "SF"], ["PF", "PF"], ["C", "C"]];' in html
+
+
 def test_recent_games_vs_the_five_positions():
     html = UI.page()
     # NBA: the five positions (box-score starting slots, nba_vs); the list opens on his own, else the first in his group
@@ -1707,7 +1744,7 @@ def test_recent_games_vs_the_five_positions():
     assert '<span>Recent Games</span>${dd("mkt", TAB_ORDER.map(m => [m, NAME[m]]), MUP.mkt)}' in html
     assert html.count("const dd = (k, opts, cur) =>") == 3 and 'SPORT === "nba" ? k : n' in html   # the stat's button; the positions are a rail, by letters in the NBA
     assert '$("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;' in html
-    assert ("const vsOwn = c => VS_GRP.some(g => g[0] === c.pos) ? c.pos : VS_GRP.some(g => g[0] === c.group) ? c.group\n"
+    assert ('const vsOwn = c => VS_GRP.some(g => g[0] === c.group) ? c.group : VS_GRP.some(g => g[0] === c.pos) ? c.pos : c.group === "G" || c.group === "F" ? c.group\n'
             "  : ((c.group && VS_GRP.find(g => MU_GROUP(g[0]) === c.group)) || VS_GRP[0])[0];") in html
     # the NFL and the NHL keep their groups
     assert 'VS_GRP: [["QB", "QBs"], ["RB", "RBs"], ["WR", "WRs"], ["TE", "TEs"]],' in html
@@ -1722,12 +1759,12 @@ def test_vs_own_position():
     d = pathlib.Path(tempfile.mkdtemp())
     (d / "t.js").write_text("\n".join([line("let MU_GROUP = pos =>"), upto("let VS_GRP = [", "const initialName")]) + """
 const nhl = [["C", "Centers"], ["W", "Wingers"], ["D", "Defensemen"], ["G", "Goalies"]];
-const a = [{pos: "SG", group: "G"}, {pos: "G", group: "G"}, {group: "F"}, {group: "C"}, {}].map(vsOwn);
+const a = [{pos: "SG", group: "G"}, {pos: "SG", group: "PG"}, {pos: "G", group: "G"}, {group: "F"}, {group: "C"}, {}].map(vsOwn);
 VS_GRP = nhl; MU_GROUP = pos => ({C: "C", L: "W", R: "W", D: "D", G: "G"})[pos];
 console.log(JSON.stringify([a, [{pos: "L", group: "W"}, {pos: "D", group: "D"}, {}].map(vsOwn)]));
 """)
     nba, nhl = json.loads(subprocess.run([NODE, str(d / "t.js")], capture_output=True, text=True, check=True).stdout)
-    assert nba == ["SG", "PG", "SF", "C", "PG"]            # his slot; a bare G or F: the first of his group
+    assert nba == ["SG", "PG", "G", "F", "C", "PG"]        # his spot tonight first; never started: the broad group, both spots
     assert nhl == ["W", "D", "C"]                          # the NHL's groups as before
 
 

@@ -90,10 +90,10 @@ def test_slots_are_his_starts_before_the_game():
     m.execute("INSERT INTO player_games (gid, team, pid, pos, starter, min) VALUES ('B1', 'CHI', 4, '', 0, 20)")
     m.commit()
     slot = VS.slots(m, {4: "G", 5: "C", 6: "F-C"})
-    assert slot(1, "2026-10-25") == "SG"           # no start yet this season: his latest earlier season's most frequent
-    assert slot(1, "2026-10-27") == "PG"           # this season's starts before the game, not the game itself
-    assert slot(2, "2026-10-27") == "PF" and slot(2, "2026-10-30") == "C"
-    assert slot(2, "2026-10-29") == "C"            # 1-1: the more recent wins
+    assert slot(1, "2026-10-24") == "SG"           # no start yet this season: his latest earlier season's most frequent
+    assert slot(1, "2026-10-25") == "PG"           # he started that game at the point: a point guard in it
+    assert slot(2, "2026-10-26") == "PF" and slot(2, "2026-10-27") == "C" and slot(2, "2026-10-30") == "C"
+    assert slot(2, "2026-10-28") == "C"            # off the bench, 1-1 before it: the more recent wins
     assert slot(3, "2026-10-29") == "SF"           # started only last season
     assert slot(4, "2026-10-29") is None           # never started: a bench guard could be either guard
     assert slot(5, "2026-10-29") == "C" and slot(6, "2026-10-29") is None

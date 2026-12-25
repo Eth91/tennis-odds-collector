@@ -2331,7 +2331,10 @@ function propFor(id) {
   if (!v || !NAME[market]) return null;
   const g = D.games.filter(x => (x.home === v.team || x.away === v.team) && x.state !== "final" && x.state !== "postponed")
     .sort((a, b) => a.tip < b.tip ? -1 : 1)[0];
-  const opp = g ? (g.home === v.team ? g.away : g.home) : null, grp = MU_GROUP(v.pos), rk = g ? (D.ranks || {})[g.date] || {} : {};
+  const opp = g ? (g.home === v.team ? g.away : g.home) : null, rk = g ? (D.ranks || {})[g.date] || {} : {};
+  // his spot in the game's lineup, else his usual one, as nba_research.tonight_spots
+  const st = SPORT === "nba" && g ? (((D.lineups || {})[g.date + "|" + v.team] || {}).starters || []).find(x => x[0] === pid) : null;
+  const spot = st && st[2] || v.pos, grp = SPORT === "nba" && GRPN[spot] ? spot : MU_GROUP(v.pos);
   const vp = {id: id, v: true, gid: g ? g.gid : "none:" + v.team, pid: pid, market: market, player: v.name, team: v.team, opp: opp,
     home: g ? g.home === v.team : null, books: {}, main: null, hist: {}, proj: null, flag: null, live: null, summary: null,
     ctx: {pos: v.pos, group: grp, teams: rk.teams || 0, rank_n: g && rk.n ? rk.n[opp] : null,
@@ -2420,7 +2423,7 @@ let POSN = {PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "P
   F: "Forward", "G-F": "Guard-Forward", "F-G": "Forward-Guard", "F-C": "Forward-Center", "C-F": "Center-Forward"};
 let TAB_ORDER = ["points", "assists", "rebounds", "threes", "pts_ast", "pts_reb", "reb_ast", "pra", "double_double"];
 let TAB = {live: "Live", stale: "Stale", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A", double_double: "Dbl-Dbl"};
-let GRPN = {G: "guards", F: "forwards", C: "centers"};
+let GRPN = {G: "guards", F: "forwards", C: "centers", PG: "point guards", SG: "shooting guards", SF: "small forwards", PF: "power forwards"};
 const ICON = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3Z"/><path d="m10 13 4.5-4.5"/></svg>',
@@ -2759,7 +2762,7 @@ function renderProp(mode) {
       <div class="ph-t"><b>${esc(p.player)}</b><span>${esc(team[0])}</span></div><span class="sp2"></span>
       ${p.v ? "" : `<button class="cb" id="cmb" aria-label="Add to combo" aria-pressed="${inCombo(p.id)}">${ICON.combo}</button>`}<button class="cb" id="shr" aria-label="Share">${ICON.share}</button><button class="cb${fav ? " fav" : ""}" id="fav" aria-label="Favorite" aria-pressed="${fav}">${ICON.star}</button></div>
     <nav class="mt" aria-label="Markets"><div class="mt-in">${mkts.map(m => `<button data-mk="${m}" aria-pressed="${m === p.market}">${TAB[m]}</button>`).join("")}</div></nav>
-    <div class="hro"><div class="hro-l"><h2>${esc(p.player)}</h2><div class="hro-s">${esc(team[0])}</div><div class="hro-s">${esc(POSN[c.pos] || c.pos || "")}</div>
+    <div class="hro"><div class="hro-l"><h2>${esc(p.player)}</h2><div class="hro-s">${esc(team[0])}</div><div class="hro-s">${esc((SPORT === "nba" && VS_GRP.some(x => x[0] === c.group) ? POSN[c.group] : POSN[c.pos]) || c.pos || "")}</div>
       <div class="tlg" style="background:${team[1]}">${logo(p.team, "")}</div></div>
       <img class="hro-i" alt="" decoding="async" src="${heroSrc(p.pid)}" onerror="this.style.visibility='hidden'"></div>
     <div class="sg2" id="pcells"></div>
@@ -3372,7 +3375,8 @@ function lineSheet(p) {
 let MUP = null;
 let VS_GRP = [["PG", "Point Guards"], ["SG", "Shooting Guards"], ["SF", "Small Forwards"], ["PF", "Power Forwards"], ["C", "Centers"]];
 // the list opens on his own position, else the first in his group
-const vsOwn = c => VS_GRP.some(g => g[0] === c.pos) ? c.pos : VS_GRP.some(g => g[0] === c.group) ? c.group
+// (NBA: his spot tonight; a bench guard or forward who never started: both spots, neither lit on the rail)
+const vsOwn = c => VS_GRP.some(g => g[0] === c.group) ? c.group : VS_GRP.some(g => g[0] === c.pos) ? c.pos : c.group === "G" || c.group === "F" ? c.group
   : ((c.group && VS_GRP.find(g => MU_GROUP(g[0]) === c.group)) || VS_GRP[0])[0];
 const initialName = n => { const i = String(n || "").indexOf(" "); return i > 0 ? n[0] + ". " + n.slice(i + 1) : n || ""; };
 // last season's share of a defense's rank after n games (nba_research.blend_k: BLEND_K 15, none from BLEND_UNTIL 25)
@@ -3382,6 +3386,13 @@ const muTile = (lab, val, sub, cls) => `<div><i>${lab}</i><b class="num${cls ? "
 function muRank(lab, r, n, side, sub) {
   const k = r ? rankCls(r, n, side) : "", w = {good: "Good", mid: "Average", bad: "Tough"}[k];
   return muTile(lab, r ? ord(r) : "", [w, sub].filter(Boolean).join(" · "), {good: "up", mid: "md", bad: "dn"}[k]);
+}
+// the prop as the position on the rail sees it: that position's DvP rank (NFL: when the stat is ranked for it)
+function muAs(p) {
+  const c = p.ctx || {}, rk = (D.ranks || {})[gameOf(p.gid).date] || {}, of = t => ((t || {})[MUP.grp] || {})[p.market];
+  const t = of(rk.dvp);
+  if (MUP.grp === c.group || !t && SPORT !== "nba") return p;
+  return Object.assign({}, p, {ctx: Object.assign({}, c, {group: MUP.grp, dvp_rank: t && t[p.opp] || null, allow: (of(rk.val) || {})[p.opp], lg: of(rk.lg)})});
 }
 // the positions the defense's games are listed for: a rail like the page's others
 const muRail = () => `<div class="seg mprl" id="mpr" role="group" aria-label="Position"><span class="pill2"></span>${VS_GRP.map(([k, n]) =>
@@ -3393,7 +3404,7 @@ function muRailOn(mp) {
     if (b.dataset.gr === MUP.grp) return;
     MUP.grp = b.dataset.gr; MUP.more = false;
     if (SPORT !== "nba") { renderMatchup(); return; }          // its stats differ by position
-    press("[data-gr]", x => x === b, rail); slide(rail); vsTable();
+    press("[data-gr]", x => x === b, rail); slide(rail); $("#mpk", mp).innerHTML = muCard(); vsTable();
   });
 }
 function openMatchup(p, push) {
@@ -3421,21 +3432,26 @@ function closeMatchup(instant) {
   if (instant || REDUCED) done();
   else { mp.animate([{transform: "none"}, {transform: "translateX(100%)"}], {duration: 380, easing: EASE}).finished.then(done, done); setTimeout(done, 440); }
 }
+// the card's scale and boxes, for the position on the rail
+function muCard() {
+  const p = muAs(MUP.p), c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side);
+  return `<div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
+      <div class="mpx">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side)}
+      ${muRank("Def Rank · points allowed", c.def_rank, c.teams, side)}
+      ${muTile("Pace", c.pace_rank ? ord(c.pace_rank) : "", c.pace_rank ? "fastest" : "")}
+      ${g.lines ? muTile("Game", g.lines.total ? "Total " + g.lines.total : "", g.lines.spread_home !== undefined ? esc(g.home) + " " + (g.lines.spread_home > 0 ? "+" : "") + g.lines.spread_home : "") : ""}</div>`;
+}
 function renderMatchup() {
   if (SPORT === "nfl") return nflMatchup();
   if (SPORT === "nhl") return nhlMatchup();
-  const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp");
+  const p = MUP.p, c = p.ctx || {}, mp = $("#mp");
   const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
     <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
       <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mps" aria-label="Search">${ICON.search}</button><button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
-      <div class="mpx">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side)}
-      ${muRank("Def Rank · points allowed", c.def_rank, c.teams, side)}
-      ${muTile("Pace", c.pace_rank ? ord(c.pace_rank) : "", c.pace_rank ? "fastest" : "")}
-      ${g.lines ? muTile("Game", g.lines.total ? "Total " + g.lines.total : "", g.lines.spread_home !== undefined ? esc(g.home) + " " + (g.lines.spread_home > 0 ? "+" : "") + g.lines.spread_home : "") : ""}</div>
+      <div id="mpk">${muCard()}</div>
       <div class="mpft"><div><span>Regular Season</span><b>${esc(D.season.slice(0, 4))}</b></div>
         <button class="cb" id="mpi" aria-label="How the ranks are built">${ICON.info}</button><button class="cb" id="mpsh" aria-label="Share">${ICON.share}</button></div>
     </div>
@@ -3455,6 +3471,7 @@ function renderMatchup() {
   $("#mpi", mp).onclick = () => openSheet(`<h2 id="sht">Ranks</h2>
     <div class="kv"><span>Teams ranked</span><b>${c.teams || "—"}</b></div>
     <div class="kv"><span>${esc(p.opp || "")} games this season</span><b>${c.rank_n != null ? c.rank_n : c.opp_games || 0}</b></div>
+    <div class="kv"><span>DvP</span><b>what starters at that spot did</b></div>
     <div class="kv"><span>Last season's weight</span><b>${c.rank_n != null ? Math.round(lastW(c.rank_n) * 100) + "%" : "—"}</b></div>
     <div class="kv"><span>1st</span><b>the toughest</b></div>
     <div class="acts"><button class="btn pri" id="mpi-ok">Done</button></div>`, s => { $("#mpi-ok", s).onclick = closeSheet; });
@@ -3482,7 +3499,7 @@ function vsTable() {
   const el = $("#vst");
   if (!el || !MUP) return;
   if (!MUP.rows) { el.innerHTML = '<div class="vsk">' + '<div class="sk"></div>'.repeat(5) + "</div>"; return; }
-  const all = MUP.rows.filter(r => r[5] === MUP.grp), rows = all.slice(0, MUP.more ? 10 : 5), mk = MUP.mkt;
+  const all = MUP.rows.filter(r => r[5] === MUP.grp || ({G: ["PG", "SG"], F: ["SF", "PF"]}[MUP.grp] || []).indexOf(r[5]) >= 0), rows = all.slice(0, MUP.more ? 10 : 5), mk = MUP.mkt;
   if (!rows.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
   const tr = r => {
     const v = statValue({pts: r[7], reb: r[8], ast: r[9], fg3m: r[10]}, mk), ln = (r[11] || {})[mk];
@@ -3869,7 +3886,7 @@ function useSport(sp) {
   document.title = `__APPNAME__ · ${sp.toUpperCase()} Props`;
 }
 const DVP_GRPS = () => SPORT === "nfl" ? [["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"], ["K", "K"]]
-  : SPORT === "nhl" ? [["C", "Centers"], ["W", "Wingers"], ["D", "Defense"], ["G", "Goalies"]] : [["G", "Guards"], ["F", "Forwards"], ["C", "Centers"]];
+  : SPORT === "nhl" ? [["C", "Centers"], ["W", "Wingers"], ["D", "Defense"], ["G", "Goalies"]] : [["PG", "PG"], ["SG", "SG"], ["SF", "SF"], ["PF", "PF"], ["C", "C"]];
 // the game log's two columns before the stat: minutes and shots (NBA); snaps and the volume behind the stat (NFL)
 function logCols(p) {
   if (SPORT === "nhl") return [["TOI", l => l.min === null || l.min === undefined ? null : (+l.min).toFixed(1)], p.market === "saves" ? ["SA", l => l.sa] : ["SOG", l => l.shots]];
@@ -4085,7 +4102,7 @@ let BOX_COLS_OF = () => ["snap_pct", "pass_comp", "pass_att", "pass_yds", "pass_
 // ── the Matchup page, football's: the grade and its parts, the game around it, the defense's last games against his
 // group (D.vs), and for a back where the defense gives up yards ──
 function nflMatchup() {
-  const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp"), rkT = (D.ranks || {})[g.date] || {};
+  const p = MUP.p, pa = muAs(p), c = pa.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(pa, side), mp = $("#mp"), rkT = (D.ranks || {})[g.date] || {};
   const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
     <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const L = g.lines || {}, mine = L.spread_home === undefined || L.spread_home === null ? null : p.home ? L.spread_home : -L.spread_home;

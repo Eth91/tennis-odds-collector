@@ -5,7 +5,7 @@ the board had one, their closing main line and over price per market (FanDuel, e
 games vs <position> <market>" from it.
 
 Box rows come from docs/box/{gid}.json (nba_boxscore); positions from the starting slots NBA.com lists in its box scores
-(nba_matchup's player_games), point in time: his most frequent start before that game that season, else in his latest
+(nba_matchup's player_games): the slot he started that game at; off the bench, his most frequent start before it that season, else in his latest
 earlier season, else the index's when it says C. A player who never started is no position (None): a bench guard could be
 either guard. Closing lines from nba_lines (nba_research_score.boards_before_tip),
 cached per game in nba_vs_close.json, since a final game's closing board never changes. The board starts 2026-10-22,
@@ -50,7 +50,8 @@ def closing_mains(q, gids):
 
 
 def slots(mcon, idx_pos):
-    """slot(pid, date) -> his position (PG / SG / SF / PF / C) as of `date`: his most frequent starting slot before it
+    """slot(pid, date) -> his position (PG / SG / SF / PF / C) in his game on `date`: the slot he started it at, else
+    (off the bench) as of `date`: his most frequent starting slot before it
     that season, else in his latest earlier season with a start, else "C" when the index says C, else None."""
     starts = defaultdict(lambda: defaultdict(list))         # pid -> season -> [(date, slot)], oldest first
     for pid, season, date, pos in mcon.execute(
@@ -64,6 +65,9 @@ def slots(mcon, idx_pos):
 
     def slot(pid, date):
         season, by = R.season_of(date), starts.get(pid) or {}
+        that = [x for d, x in by.get(season, []) if d == date]
+        if that:
+            return that[0]
         now = [x for d, x in by.get(season, []) if d < date]
         if now:
             return mode(now)

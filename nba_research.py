@@ -1338,6 +1338,11 @@ def injury_news(ncon, inj_report, now):
             e["news"] = news.get(e["pid"], [])
 
 
+# DvP groups: the three broad ones (G, F, C: every player), and the four spots (PG..PF: what the other team's starter there
+# did, by the spot NBA.com lists him at that night). A player is ranked by his spot; G / F only when he has never started
+DVP_GROUPS = ("G", "F", "C", "PG", "SG", "SF", "PF")
+
+
 def rank_tables(S, mcon, date):
     """Point-in-time ranks before `date` among the teams that have played: {"dvp": {group: {market: {team: rank}}},
     "def": {team: rank}, "teams": n}. rank 1 = the TOUGHEST defense (fewest allowed); the last = the softest. dvp = the
@@ -1347,7 +1352,7 @@ def rank_tables(S, mcon, date):
     if not teams:
         return out
     lg = S._league_before(date)
-    for g in ("G", "F", "C"):
+    for g in DVP_GROUPS:
         fac = {t: S.group_factors(t, date, g, lg) for t in teams}
         out["dvp"][g] = {m: _ranks({t: fac[t].get(k, 1.0) for t in teams}) for m, k in MATCHUP_KEY.items()}
     allowed, poss = defaultdict(float), defaultdict(float)
@@ -1385,7 +1390,7 @@ def rank_tables_blend(S, S_prev, mcon, date, k=BLEND_K):
     lg, lg_p = S._league_before(date), S_prev._league_before("9999-12-31")
     n_of = {t: (S._team_before(t, date)[0] if t in S.by_team else 0) for t in teams}
     out["n"] = n_of
-    for g in ("G", "F", "C"):
+    for g in DVP_GROUPS:
         prev = {t: S_prev.group_factors(t, "9999-12-31", g, lg_p) for t in teams}
         cur = {}
         for t in teams:
@@ -1430,6 +1435,24 @@ def _ranks(vals):
     """{team: value} -> {team: rank}, 1 = the smallest value (fewest allowed)."""
     order = sorted(vals, key=lambda t: (vals[t], t))
     return {t: i + 1 for i, t in enumerate(order)}
+
+
+def tonight_spots(props, gmap, lu, ranks, S, S_prev):
+    """Sets each prop's ctx group to the spot he plays tonight (PG..C) and its dvp_rank to match, in place: his spot in
+    the game's lineup (posted, else projected); else the spot of his last starts this season, else of last season's;
+    else the broad group (G / F / C) already there."""
+    if S is None:
+        return
+    at = {(k, s[0]): s[2] for k, v in lu.items() for s in v.get("starters") or [] if s[2] in SLOTS}
+    for p in props:
+        d, c = gmap[p["gid"]]["date_et"], p["ctx"]
+        spot = at.get((f"{d}|{p['team']}", p["pid"])) or S.spot(p["pid"], d) or (S_prev.spot(p["pid"], "9999-12-31") if S_prev else None)
+        if not spot:
+            continue
+        c["group"] = spot
+        rt = ranks.get(d) or {}
+        if rt.get("teams") and p["opp"] and p["market"] in MATCHUP_KEY:
+            c["dvp_rank"] = rt["dvp"][spot][p["market"]].get(p["opp"])
 
 
 def positions(mcon, pids, seasons, idx_pos):
@@ -1720,6 +1743,7 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
     slots_ = start_slots(mcon, both)
     swap_out_expected(lu, projected_lineups(games, boxes, off_lu, idx, {}, slots_), off_lu)
     lu.update(projected_lineups(games, boxes, off_lu, idx, lu, slots_))
+    tonight_spots(props, gmap, lu, ranks, S, S_prev)
     # each slate team's minutes tonight (the Lineups tab's Projected minutes); on any failure the lineups carry none
     try:
         import nba_role as RL
