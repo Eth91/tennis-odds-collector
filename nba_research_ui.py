@@ -335,13 +335,23 @@ svg.ch g.br:focus{outline:none} svg.ch g.br:focus-visible rect{stroke:var(--blue
 /* the Matchup page: a full page over the player's (the reference's measures, 402 pt wide) */
 #mp{z-index:32}
 .mpc{margin:6px 15.3px 0;padding:14px 14px 12px;border:1px solid #2a2a2a;border-radius:16px;background:linear-gradient(#171717,#111)}
-.mpg{margin-bottom:8px} .mpg>span{display:block;margin-bottom:8px;font-size:13px;color:#9a9a9a}
-.mpc .kv{min-height:40px;font-size:14px;border-bottom-color:#262626}
-.mpft{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid #262626}
-.mpft>div{flex:1} .mpft span{display:block;font-size:15px;color:#8e8e8e} .mpft b{display:block;margin-top:2px;font-size:17px;font-weight:500;color:#8e8e8e}
+.mpg{margin-bottom:12px} .mpg>span{display:block;margin-bottom:9px;font-size:15.4px;color:#fff} .mpg>span b{font-weight:700}
+.mpg .mus-t{margin-left:0;margin-right:0}
+/* its parts, two to a row in the page's boxes; an odd last one takes the row */
+.mpx{display:grid;grid-template-columns:1fr 1fr;gap:6.1px}
+.mpx>div{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:64px;padding:7px 4px;border-radius:5px;background:#222;text-align:center}
+.mpx:not(.w1)>div:last-child:nth-child(odd),.mpx.w1>div:first-child,.mpx.w1>div:last-child:nth-child(even){grid-column:1/-1}
+.mpx i{font-style:normal;font-size:12.6px;font-stretch:66%;line-height:15px;color:#a1a1a1}
+.mpx b{margin-top:2px;font-size:17px;font-weight:600;line-height:21px;overflow-wrap:anywhere} .mpx small{margin-top:1px;font-size:12px;font-stretch:85%;line-height:15px;color:#a1a1a1}
+.mpsm{margin:12px 15.3px 0} .mpsm>div{min-height:50px}
+.mpft{display:flex;align-items:center;gap:10px;margin-top:12px}
+.mpft>div{flex:1;display:flex;align-items:baseline;gap:6px} .mpft span{font-size:15px;color:#8e8e8e} .mpft b{font-size:17px;font-weight:500;color:#8e8e8e}
+.seg.mprl{position:relative;margin:13px 15.3px 0;background:#161616} .mprl button{position:relative;z-index:1;min-width:0;background:none!important}
+.rsb{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:42px;height:27px;padding:0 6px;border-radius:5px;background:#222} .vs td.nil{color:#6e6e6e}
+.rsb.up{background:rgba(40,218,142,.18);color:#fff!important} .rsb.dn{background:rgba(255,9,12,.2);color:#fff!important} .vs .rsb i{margin-right:2px;font-size:11px}
 .mpft .cb{background:#1c1c1c}
 .mpt{margin:40px 15.3px 0;font-size:21px;font-weight:700;letter-spacing:-.2px}
-.mpf{display:flex;align-items:center;gap:9px;margin:13px 15.3px 0;font-size:15.5px;font-weight:600;white-space:nowrap}
+.mpf{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:16px 15.3px 0;font-size:15.5px;font-weight:600;white-space:nowrap}
 .dd{position:relative;display:inline-flex;align-items:center;gap:9px;height:27.3px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:14px;
 font-size:13.8px;font-weight:500}
 .dd svg{width:11px;height:7px}
@@ -3365,6 +3375,25 @@ let VS_GRP = [["PG", "Point Guards"], ["SG", "Shooting Guards"], ["SF", "Small F
 const vsOwn = c => VS_GRP.some(g => g[0] === c.pos) ? c.pos : VS_GRP.some(g => g[0] === c.group) ? c.group
   : ((c.group && VS_GRP.find(g => MU_GROUP(g[0]) === c.group)) || VS_GRP[0])[0];
 const initialName = n => { const i = String(n || "").indexOf(" "); return i > 0 ? n[0] + ". " + n.slice(i + 1) : n || ""; };
+// the Matchup card's boxes (the player page's): a label, its value, what the value means; a rank takes the scale's color for the side shown
+const muTile = (lab, val, sub, cls) => `<div><i>${lab}</i><b class="num${cls ? " " + cls : ""}">${val || "—"}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+function muRank(lab, r, n, side, sub) {
+  const k = r ? rankCls(r, n, side) : "", w = {good: "Good", mid: "Average", bad: "Tough"}[k];
+  return muTile(lab, r ? ord(r) : "", [w, sub].filter(Boolean).join(" · "), {good: "up", mid: "md", bad: "dn"}[k]);
+}
+// the positions the defense's games are listed for: a rail like the page's others
+const muRail = () => `<div class="seg mprl" id="mpr" role="group" aria-label="Position"><span class="pill2"></span>${VS_GRP.map(([k, n]) =>
+  `<button data-gr="${k}" aria-label="${esc(n)}" aria-pressed="${k === MUP.grp}">${esc(SPORT === "nba" ? k : n)}</button>`).join("")}</div>`;
+function muRailOn(mp) {
+  const rail = $("#mpr", mp);
+  slide(rail, true);
+  $$("[data-gr]", rail).forEach(b => b.onclick = () => {
+    if (b.dataset.gr === MUP.grp) return;
+    MUP.grp = b.dataset.gr; MUP.more = false;
+    if (SPORT !== "nba") { renderMatchup(); return; }          // its stats differ by position
+    press("[data-gr]", x => x === b, rail); slide(rail); vsTable();
+  });
+}
 function openMatchup(p, push) {
   if (!p) return;
   MUP = {p: p, grp: vsOwn(p.ctx || {}), mkt: p.market, more: false, rows: null,
@@ -3394,24 +3423,23 @@ function renderMatchup() {
   if (SPORT === "nfl") return nflMatchup();
   if (SPORT === "nhl") return nhlMatchup();
   const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp");
-  const rk = (r, n) => r ? `<span class="rk ${rankCls(r, n, side) === "good" ? "g" : rankCls(r, n, side) === "bad" ? "r" : "n"}">${ord(r)}</span>` : "—";
-  // the position shows as its letters (PF) on the button, so the stat's button still fits a phone; the list has the names
-  const dd = (k, opts, cur, code) => `<label class="dd"><span>${esc(code ? (opts.find(o => o[0] === cur) || opts[0])[0] : (opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
-    <select data-dd="${k}" aria-label="${k === "grp" ? "Position" : "Stat"}">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
+    <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
       <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mps" aria-label="Search">${ICON.search}</button><button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg"><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span>${muScale(gr)}</div>
-      <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}</b></div>
-      <div class="kv"><span>Def Rank · points allowed</span><b>${rk(c.def_rank, c.teams)}</b></div>
-      <div class="kv"><span>Pace</span><b>${c.pace_rank ? ord(c.pace_rank) + " fastest" : "—"}</b></div>
-      ${g.lines ? `<div class="kv"><span>Game</span><b>${g.lines.total ? "Total " + g.lines.total : ""}${g.lines.spread_home !== undefined ? " · " + esc(g.home) + " " + (g.lines.spread_home > 0 ? "+" : "") + g.lines.spread_home : ""}</b></div>` : ""}
+      <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
+      <div class="mpx">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side)}
+      ${muRank("Def Rank · points allowed", c.def_rank, c.teams, side)}
+      ${muTile("Pace", c.pace_rank ? ord(c.pace_rank) : "", c.pace_rank ? "fastest" : "")}
+      ${g.lines ? muTile("Game", g.lines.total ? "Total " + g.lines.total : "", g.lines.spread_home !== undefined ? esc(g.home) + " " + (g.lines.spread_home > 0 ? "+" : "") + g.lines.spread_home : "") : ""}</div>
       <div class="mpft"><div><span>Regular Season</span><b>${esc(D.season.slice(0, 4))}</b></div>
         <button class="cb" id="mpi" aria-label="How the ranks are built">${ICON.info}</button><button class="cb" id="mpsh" aria-label="Share">${ICON.share}</button></div>
     </div>
     <h2 class="mpt">${esc(p.opp || "")} Team Defense</h2>
-    <div class="mpf"><span>Recent Games vs</span>${dd("grp", VS_GRP, MUP.grp, true)}${dd("mkt", TAB_ORDER.map(m => [m, NAME[m]]), MUP.mkt)}</div>
+    ${muRail()}
+    <div class="mpf"><span>Recent Games</span>${dd("mkt", TAB_ORDER.map(m => [m, NAME[m]]), MUP.mkt)}</div>
     <div id="vst"></div>
     <div class="shc wg" id="wgd"></div>
     ${AST_M.has(p.market) ? '<div class="shc wg" id="asc"></div>' : ""}${REB_M.has(p.market) ? '<div class="shc wg" id="rbc"></div>' : ""}
@@ -3440,9 +3468,10 @@ function renderMatchup() {
   });
   $$("[data-dd]", mp).forEach(sel => sel.onchange = () => {
     MUP[sel.dataset.dd] = sel.value; MUP.more = false;
-    $("span", sel.parentNode).textContent = sel.dataset.dd === "grp" ? sel.value : sel.options[sel.selectedIndex].text;
+    $("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;
     vsTable();
   });
+  muRailOn(mp);
   vsTable();
 }
 function vsTable() {
@@ -3455,12 +3484,16 @@ function vsTable() {
   if (!rows.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
   const tr = r => {
     const v = statValue({pts: r[7], reb: r[8], ast: r[9], fg3m: r[10]}, mk), ln = (r[11] || {})[mk];
-    const res = !ln ? "" : v > ln[0] ? '<i class="up">▲</i>' : v < ln[0] ? '<i class="dn">▼</i>' : "";
+    const c = !ln || v === null ? "" : v > ln[0] ? "up" : v < ln[0] ? "dn" : "";
     const d = r[0].slice(5).split("-").map(Number).join("/");
-    return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td>${res}${v === null ? "–" : v}</td>
-      <td>${ln ? ln[0] : "–"}</td><td>${ln ? american(ln[1]) : "–"}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`;
+    return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb ${c}">${c ? `<i class="${c}">${c === "up" ? "▲" : "▼"}</i>` : ""}${v === null ? "–" : v}</span></td>
+      <td${ln ? "" : ' class="nil"'}>${ln ? ln[0] : "–"}</td><td${ln ? "" : ' class="nil"'}>${ln ? american(ln[1]) : "–"}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`;
   };
-  el.innerHTML = `<table class="vs"><colgroup><col style="width:35.5%"><col style="width:16%"><col style="width:15.5%"><col style="width:16%"><col></colgroup>
+  // the last ten at a glance: their average, and how many beat the line they had
+  const xs = all.slice(0, 10).map(r => [statValue({pts: r[7], reb: r[8], ast: r[9], fg3m: r[10]}, mk), (r[11] || {})[mk]]).filter(x => x[0] !== null), wl = xs.filter(x => x[1]);
+  const sum = !xs.length || mk === "double_double" ? "" : `<div class="mpx mpsm">${muTile(`Last ${xs.length} average`, r1(xs.reduce((a, x) => a + x[0], 0) / xs.length))}${
+    muTile("Went over their line", wl.length ? `${wl.filter(x => x[0] > x[1][0]).length} of ${wl.length}` : "")}</div>`;
+  el.innerHTML = `${sum}<table class="vs"><colgroup><col style="width:35.5%"><col style="width:16%"><col style="width:15.5%"><col style="width:16%"><col></colgroup>
     <thead><tr><th>PLAYER</th><th>RESULT</th><th>LINE</th><th>ODDS</th><th>DATE</th></tr></thead><tbody>${rows.map(tr).join("")}</tbody></table>
     ${all.length > 5 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
   const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
@@ -4051,9 +4084,8 @@ let BOX_COLS_OF = () => ["snap_pct", "pass_comp", "pass_att", "pass_yds", "pass_
 // group (D.vs), and for a back where the defense gives up yards ──
 function nflMatchup() {
   const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp"), rkT = (D.ranks || {})[g.date] || {};
-  const rk = (r, n) => r ? `<span class="rk ${rankCls(r, n, side) === "good" ? "g" : rankCls(r, n, side) === "bad" ? "r" : "n"}">${ord(r)}</span>` : "—";
   const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
-    <select data-dd="${k}" aria-label="${k === "grp" ? "Position" : "Stat"}">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const L = g.lines || {}, mine = L.spread_home === undefined || L.spread_home === null ? null : p.home ? L.spread_home : -L.spread_home;
   const T = (D.teams || {})[p.opp] || {}, Tm = (D.teams || {})[p.team] || {};
   const mks = (MUP.grp && rkT.dvp && rkT.dvp[MUP.grp] ? Object.keys(rkT.dvp[MUP.grp]) : []).filter(m => NAME[m]);
@@ -4062,17 +4094,18 @@ function nflMatchup() {
       <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg"><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span>${muScale(gr)}</div>
-      <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}${c.allow !== undefined ? ` <small class="mut">${r1(c.allow)} a game · league ${r1(c.lg)}</small>` : ""}</b></div>
-      <div class="kv"><span>Points allowed</span><b>${rk(c.def_rank, c.teams)}${T.pa ? ` <small class="mut">${r1(T.pa)} a game</small>` : ""}</b></div>
-      <div class="kv"><span>${esc(p.opp)} pace</span><b>${c.pace_rank ? ord(c.pace_rank) + " most plays" : "—"}${T.plays ? ` <small class="mut">${r1(T.plays)} a game</small>` : ""}</b></div>
-      <div class="kv"><span>${esc(p.team)} offense</span><b>${Tm.pts ? r1(Tm.pts) + " pts" : "—"}${Tm.neutral_pass ? ` · ${Math.round(Tm.neutral_pass * 100)}% pass` : ""}${Tm.sec_play ? ` · ${Math.round(Tm.sec_play)}s/play` : ""}</b></div>
-      ${mine !== null ? `<div class="kv"><span>Game</span><b>${esc(p.team)} ${mine > 0 ? "+" : mine < 0 ? "−" : ""}${mine === 0 ? "PK" : Math.abs(mine)}${L.total ? " · Total " + L.total : ""}</b></div>` : ""}
+      <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
+      <div class="mpx w1">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side, c.allow !== undefined ? `${r1(c.allow)} a game, league ${r1(c.lg)}` : "")}
+      ${muRank("Points allowed", c.def_rank, c.teams, side, T.pa ? r1(T.pa) + " a game" : "")}
+      ${muTile(esc(p.opp) + " pace", c.pace_rank ? ord(c.pace_rank) : "", (c.pace_rank ? "most plays" : "") + (T.plays ? `${c.pace_rank ? " · " : ""}${r1(T.plays)} a game` : ""))}
+      ${muTile(esc(p.team) + " offense", Tm.pts ? r1(Tm.pts) + " pts" : "", [Tm.neutral_pass ? Math.round(Tm.neutral_pass * 100) + "% pass" : "", Tm.sec_play ? Math.round(Tm.sec_play) + "s/play" : ""].filter(Boolean).join(" · "))}
+      ${mine !== null ? muTile("Game", `${esc(p.team)} ${mine > 0 ? "+" : mine < 0 ? "−" : ""}${mine === 0 ? "PK" : Math.abs(mine)}`, L.total ? "Total " + L.total : "") : ""}</div>
       <div class="mpft"><div><span>Regular Season</span><b>${esc(D.season.slice(0, 4))}</b></div>
         <button class="cb" id="mpi" aria-label="How the ranks are built">${ICON.info}</button><button class="cb" id="mpsh" aria-label="Share">${ICON.share}</button></div>
     </div>
     <h2 class="mpt">${esc(p.opp || "")} Team Defense</h2>
-    <div class="mpf"><span>Last games vs</span>${dd("grp", VS_GRP, MUP.grp)}${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
+    ${muRail()}
+    <div class="mpf"><span>Recent Games</span>${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
     <div id="vst"></div>
     <div class="shc" id="nfc"></div><div class="shc wg" id="nbg"></div><div class="shc wg" id="npr"></div>
     <div class="shc wg" id="ncv"></div><div class="shc wg" id="nmz"></div><div class="shc wg" id="nrd"></div><div class="shc wg" id="ncl"></div>`;
@@ -4089,10 +4122,10 @@ function nflMatchup() {
     <div class="acts"><button class="btn pri" id="mpi-ok">Done</button></div>`, s => { $("#mpi-ok", s).onclick = closeSheet; });
   $$("[data-dd]", mp).forEach(sel => sel.onchange = () => {
     MUP[sel.dataset.dd] = sel.value; MUP.more = false;
-    if (sel.dataset.dd === "grp") { renderMatchup(); return; }
     $("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;
     vsTable();
   });
+  muRailOn(mp);
   nflAdvCards(p, mp);
   vsTable();
 }
@@ -4374,7 +4407,7 @@ function nflVsTable() {
   el.innerHTML = `<table class="vs"><colgroup><col style="width:44%"><col style="width:18%"><col style="width:16%"><col></colgroup>
     <thead><tr><th>PLAYER</th><th>${esc((TAB[mk] || mk).toUpperCase())}</th><th>WEEK</th><th>DATE</th></tr></thead><tbody>${lgv[mk] !== undefined ? `<tr class="lga"><td>League avg</td><td>${r1(lgv[mk])}</td><td></td><td class="cd">a game</td></tr>` : ""}${rows.map(r => {
       const d = r[0].slice(5).split("-").map(Number).join("/"), wk = r[1].split("_")[1];
-      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td>${r[6][mk]}</td><td>${+wk}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
+      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb">${r[6][mk]}</span></td><td>${+wk}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
 
     ${all.length > 8 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
   const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
@@ -4483,9 +4516,8 @@ function nhlBxTable(t, p) {
 // group (D.vs) ──
 function nhlMatchup() {
   const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp"), rkT = (D.ranks || {})[g.date] || {};
-  const rk = (r, n) => r ? `<span class="rk ${rankCls(r, n, side) === "good" ? "g" : rankCls(r, n, side) === "bad" ? "r" : "n"}">${ord(r)}</span>` : "—";
   const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
-    <select data-dd="${k}" aria-label="${k === "grp" ? "Position" : "Stat"}">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const L = g.lines || {}, ml = L.ml, win = ml ? (p.home ? ml.home : ml.away) : null;
   const T = (D.teams || {})[p.opp] || {}, Tm = (D.teams || {})[p.team] || {}, gl = (g.goalies || {})[p.opp];
   const mks = (MUP.grp && rkT.dvp && rkT.dvp[MUP.grp] ? Object.keys(rkT.dvp[MUP.grp]) : []).filter(m => NAME[m]);
@@ -4494,19 +4526,20 @@ function nhlMatchup() {
       <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg"><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span>${muScale(gr)}</div>
-      <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}${c.allow !== undefined ? ` <small class="mut">${r1(c.allow)} a game · league ${r1(c.lg)}</small>` : ""}</b></div>
-      <div class="kv"><span>Goals allowed</span><b>${rk(c.def_rank, c.teams)}${T.ga !== undefined ? ` <small class="mut">${r1(T.ga)} a game</small>` : ""}</b></div>
-      <div class="kv"><span>Shots allowed</span><b>${rk(T.sa_rank, c.teams)}${T.sa !== undefined ? ` <small class="mut">${r1(T.sa)} a game</small>` : ""}</b></div>
-      <div class="kv"><span>${esc(p.opp)} pace</span><b>${c.pace_rank ? ord(c.pace_rank) + " most shots" : "—"}${T.pace ? ` <small class="mut">${r1(T.pace)} both teams</small>` : ""}</b></div>
-      <div class="kv"><span>Special teams</span><b>${esc(p.team)} PP ${Tm.pp !== null && Tm.pp !== undefined ? Tm.pp + "%" : "–"} · ${esc(p.opp)} PK ${T.pk !== null && T.pk !== undefined ? T.pk + "%" : "–"}</b></div>
-      ${gl ? `<div class="kv"><span>${esc(p.opp)} goalie</span><b>${esc(nameOf(gl.name))} <small class="mut">${esc(gl.status)}</small></b></div>` : ""}
-      ${win !== null || L.total ? `<div class="kv"><span>Game</span><b>${win !== null ? `${esc(p.team)} ${Math.round(win * 100)}% to win` : ""}${L.total ? (win !== null ? " · " : "") + "Total " + L.total : ""}</b></div>` : ""}
+      <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
+      <div class="mpx w1">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side, c.allow !== undefined ? `${r1(c.allow)} a game, league ${r1(c.lg)}` : "")}
+      ${muRank("Goals allowed", c.def_rank, c.teams, side, T.ga !== undefined ? r1(T.ga) + " a game" : "")}
+      ${muRank("Shots allowed", T.sa_rank, c.teams, side, T.sa !== undefined ? r1(T.sa) + " a game" : "")}
+      ${muTile(esc(p.opp) + " pace", c.pace_rank ? ord(c.pace_rank) : "", (c.pace_rank ? "most shots" : "") + (T.pace ? `${c.pace_rank ? " · " : ""}${r1(T.pace)} both teams` : ""))}
+      ${muTile("Special teams", `${esc(p.team)} PP ${Tm.pp !== null && Tm.pp !== undefined ? Tm.pp + "%" : "–"}`, `${esc(p.opp)} PK ${T.pk !== null && T.pk !== undefined ? T.pk + "%" : "–"}`)}
+      ${gl ? muTile(esc(p.opp) + " goalie", esc(nameOf(gl.name)), esc(gl.status)) : ""}
+      ${win !== null || L.total ? muTile("Game", win !== null ? `${esc(p.team)} ${Math.round(win * 100)}% to win` : "Total " + L.total, win !== null && L.total ? "Total " + L.total : "") : ""}</div>
       <div class="mpft"><div><span>Regular Season</span><b>${esc(D.season.slice(0, 4))}</b></div>
         <button class="cb" id="mpi" aria-label="How the ranks are built">${ICON.info}</button><button class="cb" id="mpsh" aria-label="Share">${ICON.share}</button></div>
     </div>
     <h2 class="mpt">${esc(p.opp || "")} Team Defense</h2>
-    <div class="mpf"><span>Last games vs</span>${dd("grp", VS_GRP, MUP.grp)}${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
+    ${muRail()}
+    <div class="mpf"><span>Recent Games</span>${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
     <div id="vst"></div>`;
   $(".bk", mp).onclick = () => history.back();
   $(".ph", mp).onclick = e => { if (!e.target.closest("button")) mp.scrollTo({top: 0, behavior: REDUCED ? "auto" : "smooth"}); };
@@ -4521,10 +4554,10 @@ function nhlMatchup() {
     <div class="acts"><button class="btn pri" id="mpi-ok">Done</button></div>`, s => { $("#mpi-ok", s).onclick = closeSheet; });
   $$("[data-dd]", mp).forEach(sel => sel.onchange = () => {
     MUP[sel.dataset.dd] = sel.value; MUP.more = false;
-    if (sel.dataset.dd === "grp") { renderMatchup(); return; }
     $("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;
     vsTable();
   });
+  muRailOn(mp);
   vsTable();
 }
 function nhlVsTable() {
@@ -4537,7 +4570,7 @@ function nhlVsTable() {
   el.innerHTML = `<table class="vs"><colgroup><col style="width:44%"><col style="width:18%"><col style="width:16%"><col></colgroup>
     <thead><tr><th>PLAYER</th><th>${esc((TAB[mk] || mk).toUpperCase())}</th><th>TOI</th><th>DATE</th></tr></thead><tbody>${lgv[mk] !== undefined ? `<tr class="lga"><td>League avg</td><td>${r1(lgv[mk])}</td><td></td><td class="cd">a game</td></tr>` : ""}${rows.map(r => {
       const d = r[0].slice(5).split("-").map(Number).join("/");
-      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td>${r[6][mk]}</td><td>${r[6].min === null || r[6].min === undefined ? "–" : (+r[6].min).toFixed(1)}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
+      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb">${r[6][mk]}</span></td><td>${r[6].min === null || r[6].min === undefined ? "–" : (+r[6].min).toFixed(1)}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
     ${all.length > 10 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
   const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
   $$("tr[data-g]", el).forEach(t => { t.onclick = () => boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid});

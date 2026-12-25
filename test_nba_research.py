@@ -564,6 +564,9 @@ def test_page_controls_work_on_iphone():
     assert "function muScale(gr)" in html and html.count("${muScale(gr)}") == 3 and html.count("${muRow(gr)}") == 1 and '"Grade "' not in html and "function gauge(" not in html
     assert '"double_double", "stale"];' in html and '["live"].concat(NFL_ORDER, "stale")' in html
     assert "f-team" not in html and "data-ft=" in html and "data-fb=" in html
+    # the Matchup page: the parts in boxes, the positions on a rail, the last ten summed up
+    assert html.count('${muRank(`DvP') == 3 and html.count("${muRail()}") == 3 and html.count("  muRailOn(mp);") == 3
+    assert 'dd("grp"' not in html and "Went over their line" in html
     # no badges and no VALUE on a prop's row (the user, 2026-12-24)
     row = html[html.index("function row(p) {"):html.index("function banners()")]
     assert 'class="tg' not in row and "injTag" not in row and "VALUE" not in row and "<i>ODDS</i>" in row
@@ -1693,9 +1696,9 @@ def test_recent_games_vs_the_five_positions():
     assert 'let VS_GRP = [["PG", "Point Guards"], ["SG", "Shooting Guards"], ["SF", "Small Forwards"], ["PF", "Power Forwards"], ["C", "Centers"]];' in html
     assert "MUP = {p: p, grp: vsOwn(p.ctx || {})," in html
     # its button shows the letters (PF) so the stat's button still fits on a phone; the list has the names
-    assert '${dd("grp", VS_GRP, MUP.grp, true)}${dd("mkt", TAB_ORDER.map(m => [m, NAME[m]]), MUP.mkt)}' in html
-    assert "const dd = (k, opts, cur, code) =>" in html and html.count("const dd = (k, opts, cur) =>") == 2   # NFL, NHL as before
-    assert '$("span", sel.parentNode).textContent = sel.dataset.dd === "grp" ? sel.value : sel.options[sel.selectedIndex].text;' in html
+    assert '<span>Recent Games</span>${dd("mkt", TAB_ORDER.map(m => [m, NAME[m]]), MUP.mkt)}' in html
+    assert html.count("const dd = (k, opts, cur) =>") == 3 and 'SPORT === "nba" ? k : n' in html   # the stat's button; the positions are a rail, by letters in the NBA
+    assert '$("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;' in html
     assert ("const vsOwn = c => VS_GRP.some(g => g[0] === c.pos) ? c.pos : VS_GRP.some(g => g[0] === c.group) ? c.group\n"
             "  : ((c.group && VS_GRP.find(g => MU_GROUP(g[0]) === c.group)) || VS_GRP[0])[0];") in html
     # the NFL and the NHL keep their groups
