@@ -637,7 +637,7 @@ def for_payload(props, games, now, log_db=None, cache=None, gamelogs=None, match
         by_prop, players, rows_used = {}, {}, set()
         for p in props:
             j = at.get((p["gid"], p["pid"]))
-            if j is None:
+            if j is None or p["market"] not in PD.MARKET_PARTS:       # a market the model does not cover (double-doubles)
                 continue
             rows_used.add(j)
             s = summarize(d, j, p["market"])

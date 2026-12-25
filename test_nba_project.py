@@ -302,6 +302,9 @@ def test_refresh_then_payload_and_stale(monkeypatch):
     games = [{"gid": "G", "date_et": "2024-02-01", "utc": "2024-02-02T00:00:00Z"}]
     now = dt_.datetime(2024, 2, 1, 18, 0, tzinfo=dt_.timezone.utc)
     by, pl, meta = NP.for_payload(props, games, now, log_db=d / "log.sqlite", **kw)
+    dd = dict(props[0], id="G|102|double_double", market="double_double")     # a market with no model: skipped, the rest kept
+    by2, _, m2 = NP.for_payload([dd] + props, games, now, **kw)
+    assert m2["error"] is None and set(by2) == {"G|102|points"}
     s = by["G|102|points"]
     assert meta["error"] is None and s["q10"] <= s["q50"] <= s["q90"] and sum(s["pmf"][1]) == pytest.approx(1, abs=2e-3)
     assert "G|999|points" not in by and meta["coverage"] == {"props": 2, "projected": 1, "thin_history": 0, "players": 1,

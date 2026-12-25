@@ -350,6 +350,8 @@ const inp = JSON.parse(fs.readFileSync(process.argv[2]));
 const out = {hits: inp.cases.map((v, i) => C.hitSummary(v, inp.lines[i]))};
 out.vals = inp.logs.map(l => [C.statValue(l, 'pra'), C.statValue(l, 'threes')]);
 out.win = ['l5','l10','l20','season','last','all'].map(w => C.windowed(inp.logs, w, '2026-27').length);
+const wk = 'pp-pp--ppppppppp'.split('').map((c, i) => ({i: i, date: '2026-10-01', dnp: c === '-' ? 1 : 0}));     // 13 played, 3 missed
+out.wdnp = ['l5','l10','l20'].map(w => { const x = C.windowed(wk, w, '2026-27'); return [x.length, x.filter(l => !l.dnp).length]; });
 out.splits = C.splitRows(inp.logs, 'points', 24.5, {opp: 'UTA', without: [{name: 'N', played: inp.played, since: '2026-09-01', team: 'PHX'}]})
   .map(r => [r.label, r.s.n, r.s.over]);
 const props = inp.props, g = {G1: {date: '2026-10-26'}, G2: {date: '2026-10-26'}};
@@ -412,6 +414,7 @@ console.log(JSON.stringify(out));
     assert out["wind"] == [["a"], ["b", "c"]]               # windy; calm or indoors; no weather is neither
     assert out["dvp"] == [["b", "d", "a", "c", "e"], ["a", "d", "b", "c", "e"], ["a", "d", "b", "c", "e"]]
     assert out["win"] == [5, 10, 20, 30, 0, 30]
+    assert out["wdnp"] == [[5, 5], [12, 10], [16, 13]]                      # last n games played; missed weeks between them stay
     sp = {r[0]: r[1:] for r in out["splits"]}
     assert sp["Home"][0] + sp["Away"][0] == 30 and sp["Started"][0] == 30 and sp["Bench"][0] == 0
     assert sp["Without N"][0] == 10                                            # Nurkic sat the last 10
@@ -528,17 +531,17 @@ def test_page_controls_work_on_iphone():
     assert 'if (gb) boxSheet(gb.dataset.gid, gb.dataset.tm, p);' in html and 'data-gid="${esc(l.gid)}"' in html
     # a box already loaded: the sheet is a box sheet (its team switch positioned) before the switch's pill is measured
     assert 's => { s.dataset.kind = "box"; bind(s, b); }' in html
-    assert 'fetch(`${SPORT === "nfl" ? "nflbox" : SPORT === "nhl" ? "nhlbox" : "box"}/${encodeURIComponent(gid)}.json`)' in html and "barTip(" not in html and ".tip{" not in html
+    assert 'getf(`${SPORT === "nfl" ? "nflbox" : SPORT === "nhl" ? "nhlbox" : "box"}/${encodeURIComponent(gid)}.json`)' in html and "barTip(" not in html and ".tip{" not in html
     # the gauge opens the Matchup page (a page of its own in the history), with the opponent's recent games vs a position
     # group from docs/vs/{TEAM}.json (nba_vs): 5 rows, More / Less to 10, a row opens that game's box score
     assert '$("#mub", pg).onclick = () => { if (p.opp) openMatchup(p); };' in html and "function matchupSheet(" not in html
     # any player's page, prop or not: "v|<pid>|<market>" from docs/player/{pid}.json (nba_players), every stat's tab, a line
     # he sets (his average to the half below), no books; search finds any player; box score and Injuries rows open one
-    assert "fetch(`player/${pid}.json`)" in html and 'fetch("player/index.json")' in html and "function propFor(id)" in html
+    assert "getf(`player/${pid}.json`)" in html and 'getf("player/index.json")' in html and "function propFor(id)" in html
     assert "line: p.v ? vLine(p) :" in html and "const mkts = p.v ? TAB_ORDER :" in html and 'if (p.v) { $("#pproj").innerHTML = ""; $("#pbk").innerHTML = ""; }' in html
     assert 'String(gid).startsWith("none:")' in html and "if (ST.view === \"props\" && q.length >= 2) searchPlayers(q);" in html
     assert '<tr data-vp="${r[0]}"' in html and 'data-vp="${e.pid}"' in html and "openPlayer(+v.dataset.vp)" in html
-    assert "fetch(`vs/${encodeURIComponent(p.opp || \"\")}.json`)" in html and 'if (MUP) h.set("mu", "1");' in html
+    assert "getf(`vs/${encodeURIComponent(p.opp || \"\")}.json`)" in html and 'if (MUP) h.set("mu", "1");' in html
     assert 'if (MUP && !h.get("mu")) closeMatchup(swiped);' in html and "rows = all.slice(0, MUP.more ? 10 : 5)" in html
     assert 'boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid})' in html and '<div id="mp" class="pg"' in html
     # the box score rises once, full height, with the box in it: fetched on touch-down and kept, the bars on screen
@@ -548,12 +551,12 @@ def test_page_controls_work_on_iphone():
     assert "Loading…</div>', () => {});\n  const s = $(\"#sheet\"), n = SHEET_N;\n  s.dataset.kind = \"box\"" not in html
     # the Matchup page's shot chart (docs/shots/{season}.json, nba_shots): six zones shaded against the league, the
     # player or the opponent's defense, this season once the opponent has 10 games, and where it gets scored on
-    assert '<div class="shc" id="shc"></div>' in html and "fetch(`shots/${encodeURIComponent(season)}.json`)" in html
+    assert '<div class="shc" id="shc"></div>' in html and "getf(`shots/${encodeURIComponent(season)}.json`)" in html
     assert "MUP.shSeason = t && t.gp >= 10 ? D.season : prevSeason(D.season);" in html and "Where ${esc(p.opp)} gets scored on" in html
     assert "opp[k][0] * SH_PTS[k] / t.gp - j.league[k][0] * SH_PTS[k] / games" in html and "SH_PATH.length" not in html
     # the shot dots (docs/shots/p/{pid}.json): every shot on a to-scale court (the corner line 22 ft out, so a dot lands
     # in its zone), made green over missed red rings, Shots by default for the player, Zones as before; defense: zones
-    assert "const SH_R3 = 237.5, SH_CX = 220," in html and "fetch(`shots/p/${pid}.json`)" in html
+    assert "const SH_R3 = 237.5, SH_CX = 220," in html and "getf(`shots/p/${pid}.json`)" in html
     assert 'shView: "m", shSeason: null, shMode: "shots"' in html and 'const dotsOn = view === "player" && MUP.shMode !== "zones";' in html
     # Trending and Line moved are filters (the old Trends / Movers tabs land on them), with a Trend card on the player page; Lineups beside Injuries (NEW starters, the usual
     # five not starting), who guards him on the Matchup page (docs/matchups/{pid}.json, nba_defmatch)
@@ -573,17 +576,17 @@ def test_page_controls_work_on_iphone():
     assert '["value", "Value"]' not in html and "<i>VALUE</i>" not in html
     assert '(ST.iv === "lu" ? (SPORT === "nfl" ? depthView() : SPORT === "nhl" ? nhlLinesView() : lineupsView()) : ST.iv === "ro" ?' in html and "function luTeam(t, e, key)" in html and 'isNew(pid) ? " · NEW" : ""' in html
     # role changes (docs/player/roles.json), the Live tab (props under way from their closing boards: only there), game script
-    assert 'fetch("player/roles.json")' in html and "function rolesView(" in html and 'data-iv="ro"' in html
+    assert 'getf("player/roles.json")' in html and "function rolesView(" in html and 'data-iv="ro"' in html
     assert 'const ALL_TABS = ["live", "stale"];' in html and "list = list.filter(p => !p.closed);" in html
     # the flags (D.flags: the under plays that ping) are a line on the prop's page, SHADOW · NOT A
     # BET; their list gave its place in the bottom bar to Big Games (a saved Flags view opens it, a saved Markets view
     # opens Props). WOWY (nba_onoff's on/off splits) sits between Big Games and Injuries, the bar four wide
     assert 'let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html and "mrow" not in html
     assert 'if (["props", "big", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";' in html and '"markets"' not in html
-    assert '.tbc[data-n="4"]{width:272px}' in html and 'fetch(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`' in html
+    assert '.tbc[data-n="4"]{width:272px}' in html and 'getf(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`' in html
     # the With / Without sheet's shortcut: each teammate's On/off link opens WOWY on his team with that teammate off the
     # court and the prop's stat, the prop's player marked; only where the sport has the WOWY view
-    assert '${no} w/o</small>${VIEWS.some(v => v[0] === "wowy") ? `<button class="lk wyk" data-wy="${m.key}">On/off ›</button>` : ""}' in html
+    assert '>${cnt}</small>${VIEWS.some(v => v[0] === "wowy") ? `<button class="lk wyk" data-wy="${m.key}">On/off ›</button>` : ""}' in html
     assert ".mrn .wyk{display:block;" in html, "its own line: the stats line's ellipsis would hide it on a phone"
     assert '$$("[data-wy]", s).forEach(b => b.onclick = () => toWowy(PX.p, +b.dataset.wy));' in html
     assert 'Object.assign(ST, {wt: p.team, wo: String(off), q: ""}, wowyStats().some(x => x[0] === p.market) ? {ws: p.market} : {});' in html
@@ -601,11 +604,11 @@ def test_page_controls_work_on_iphone():
     # schedule spots: a card on the player page, the back-to-back team in orange on its game card
     assert "function schedCard(p, g, logs, line, side)" in html and '$("#psc").innerHTML = schedCard(' in html and "function cardNote(g)" in html
     # referees: docs/refs.json (nba_refs) on the Matchup page and one line in the game script; officials under 10 games left out of the crew's mean
-    assert 'fetch("refs.json?t="' in html and '<div class="shc wg" id="rfc"></div>' in html and "refCard();" in html and "refsRow(p, g);" in html
+    assert 'getf("refs.json?t="' in html and '<div class="shc wg" id="rfc"></div>' in html and "refCard();" in html and "refsRow(p, g);" in html
     assert "d: r && r[1] >= 10 ?" in html
     # the combo checker: kept on the phone, opened from the floating button, the math in the shared core
     assert 'localStorage.getItem(LS("pickz_combo"))' in html and "comboStats(L, CMB_W, D.season)" in html and 'id="cmb"' in html and "comboPill();" in html
-    assert "fetch(`matchups/${pid}.json`)" in html and '<div class="shc wg" id="wgd"></div>' in html and "guardCard();" in html
+    assert "getf(`matchups/${pid}.json`)" in html and '<div class="shc wg" id="wgd"></div>' in html and "guardCard();" in html
     # the floating header fades what scrolls under it (no text under its title)
     assert '.ph::before{content:"";position:absolute;' in html
     # every sheet in the player page's look: near-black with a thin edge, capsule toggles, outline chips and buttons,
@@ -1457,7 +1460,7 @@ def test_matchup_shows_assist_and_rebound_zones_only_for_their_props():
     assert 'const AST_M = new Set(["assists", "pts_ast", "reb_ast", "pra"]), REB_M = new Set(["rebounds", "pts_reb", "reb_ast", "pra"]);' in html
     assert """${AST_M.has(p.market) ? '<div class="shc wg" id="asc"></div>' : ""}${REB_M.has(p.market) ? '<div class="shc wg" id="rbc"></div>' : ""}""" in html
     assert 'if (AST_M.has(p.market)) zoneCard("ast");' in html and 'if (REB_M.has(p.market)) zoneCard("reb");' in html
-    assert "fetch(`${dir}/${encodeURIComponent(s)}.json?t=${t}`)" in html and 'const pbpLoad = sideJson("pbp", new Map()), rebdLoad = sideJson("rebd", new Map());' in html
+    assert "getf(`${dir}/${encodeURIComponent(s)}.json?t=${t}`)" in html and 'const pbpLoad = sideJson("pbp", new Map()), rebdLoad = sideJson("rebd", new Map());' in html
     # the shot chart only on props with points or threes in them: none on assists, rebounds or R+A
     assert 'const SHOT_M = new Set(["points", "threes", "pts_reb", "pts_ast", "pra"]);' in html
     assert """${SHOT_M.has(p.market) ? '<div class="shc" id="shc"></div>' : ""}""" in html and "if (SHOT_M.has(p.market)) shotLoad(D.season)" in html

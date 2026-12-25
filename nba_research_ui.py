@@ -87,7 +87,7 @@ body{--red:#ff090c;--grn:#28da8e}
 .t3s{display:grid;grid-template-columns:repeat(3,1fr);gap:6.1px}
 .t3s.c7{grid-template-columns:repeat(7,1fr);gap:4px}
 .t3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5px;min-width:0;min-height:56px;padding:6px 3px 5px;border-radius:5px;background:#222;text-align:center}
-.t3 i{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:9.6px;line-height:12px;color:#fff}
+.t3 i{display:block;max-width:100%;overflow:hidden;font-style:normal;font-size:9.6px;line-height:12px;color:#fff}
 .t3 i.pc{color:#8e8e8e}
 .t3 b{font-size:16px;line-height:19px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .t3 b.up{color:var(--grn)} .t3 b.dn{color:var(--red)}
@@ -463,7 +463,7 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .bgr .oc.o{left:auto;right:74px} .bgr .oc.e{left:auto;right:8px} .bgr .who{right:142px} .bgr .oc .mv{margin-left:3px} .bgr .oc .mv.up{color:var(--grn)} .bgr .oc .mv.dn{color:var(--red)}
 .bgf{position:absolute;left:69.5px;right:15.3px;top:53px;margin:0;line-height:17px} .bgr .bx6{top:79px}
 .ror .who{right:86px} .ror .lin{font-size:13.6px;color:#b0b0b0} .ror .lin b{color:#fff;font-weight:600} .ror small{font-size:11.5px;color:#7c7c7c}
-.ros{margin-top:2px;font-size:12.5px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ros span{color:var(--org)}
+.ros{margin-top:2px;font-size:12.5px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ros span{color:var(--org)} .ror .ros{white-space:normal;line-height:16px}
 .rod{position:absolute;right:15.3px;top:18px;font-size:19px;font-weight:800;text-align:right} .rod.up{color:var(--grn)} .rod.dn{color:var(--red)}
 .rod i{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:#8e8e8e}
 /* WOWY */
@@ -860,9 +860,10 @@ function rowsToLogs(cols, rows) {
   return rows.map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c] = r[i]; }); return o; });
 }
 function windowed(logs, win, season, opp) {
-  if (win === "l5") return logs.slice(-5);
-  if (win === "l10") return logs.slice(-10);
-  if (win === "l20") return logs.slice(-20);
+  if (win === "l5" || win === "l10" || win === "l20") {       // games he played: a missed week (dnp) shows between them, uncounted
+    for (var k = +win.slice(1), i = logs.length; i > 0 && k > 0;) if (!logs[--i].dnp) k--;
+    return logs.slice(i || 0);
+  }
   if (win === "h2h") return logs.filter(function (l) { return l.opp === opp; });
   if (win === "season") return logs.filter(function (l) { return seasonOf(l.date) === season; });
   if (win === "last") return logs.filter(function (l) { return seasonOf(l.date) !== season; });
@@ -1338,6 +1339,9 @@ const unit = m => (D.markets || {})[m] || m;
 const YES_ONLY = new Set(["double_double"]);
 const lineTxt = (m, ln) => YES_ONLY.has(m) ? "Double-double" : ln + " " + esc(unit(m));
 // long names shorten to an initial, as on the reference ("M. Diabaté")
+// fetch, asking again when the server drops a request (a 5xx or a broken connection): twice more at most
+const getf = (u, o, n) => fetch(u, o).then(r => { if (r.status < 500 || n === 0) return r; throw r; })
+  .catch(e => n === 0 ? Promise.reject(e) : new Promise(ok => setTimeout(ok, n === 1 ? 1200 : 400)).then(() => getf(u, o, n === 1 ? 0 : 1)));
 const nameOf = n => n.length > 13 && n.indexOf(" ") > 0 ? n[0] + ". " + n.slice(n.indexOf(" ") + 1) : n;
 const r1 = v => Math.round(v * 10) / 10;
 let RATES = new Map(), ROWS = new Map(), OU_FROM = null, LIVE_IN = true;
@@ -1401,6 +1405,16 @@ function trend(p) {                              // {side, z} or null — mirror
   const a = z("l10"), b = z("l20");
   if (a === null || b === null) return null;
   return a >= 1 && b >= 1 ? {side: "over", z: a + b} : a <= -1 && b <= -1 ? {side: "under", z: -a - b} : null;
+}
+// text wider than its box (w px at size px / weight) is set in narrower letters so it fits instead of being cut; only a
+// name too long even for the narrowest gets smaller too (lo: the narrowest allowed)
+const FITX = document.createElement("canvas").getContext("2d");
+function fitw(s, w, size, weight, lo) {
+  FITX.font = `${weight} ${size}px -apple-system, "SF Pro Text", system-ui, sans-serif`;
+  const q = (w - 1.5) / FITX.measureText(String(s)).width, min = lo || 34;
+  if (!(q < 1)) return "";
+  const st = Math.max(min, Math.floor(q >= .82 ? 100 - (1 - q) * 222 : 60 - (.82 - q) * 136)), got = st >= 60 ? 1 - (100 - st) / 222 : .82 - (60 - st) / 136;
+  return ` style="font-stretch:${st}%${q < got - .02 && !lo ? `;font-size:${(size * q / got).toFixed(1)}px` : ""}"`;
 }
 const lastName = n => { const w = String(n || "").split(" ").filter(x => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(x)); return w[w.length - 1] || ""; };
 function moveOf(p) {                              // the main line's move since the book opened it (FanDuel, else DK)
@@ -1756,7 +1770,7 @@ function recentShow(on) {
   const box = document.createElement("div");
   box.id = "rcn";
   box.innerHTML = '<div class="lhd"><span>Recent</span></div><div class="rcs">' + r.map(([pid, name, team]) =>
-    `<button class="rcp" data-vp="${pid}" aria-label="${esc(name)}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${esc(team)}</i></button>`).join("") + "</div>";
+    `<button class="rcp" data-vp="${pid}" aria-label="${esc(name)}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${esc(team)}</i></button>`).join("") + "</div>";
   lst.prepend(box);
   fold(box, true);
 }
@@ -1849,6 +1863,10 @@ const INJ_C = {Out: "to", Doubtful: "to", Questionable: "tq", "Day-To-Day": "tq"
 const INJ_S = {Out: "OUT", Doubtful: "DOUBT", Questionable: "Q", "Day-To-Day": "DTD"};
 const INJ_P = {Out: 1, Doubtful: .9, Questionable: .4, "Day-To-Day": .3};      // the chance he sits, until the report has a record (NHL: ESPN's day-to-day)
 const injReason = r => String(r || "").replace(/^Injury\/Illness\s*-\s*/i, "").replace(/^G League\s*-\s*/i, "G League · ").replace(/;\s*/g, " ");
+const practice = s => /^did not participate/i.test(s) ? "Did not practice" : String(s || "");
+// a Roles / WOWY row's height: 16px a line of reasons, as many lines as they measure
+const rosH = s => { FITX.font = '400 12.5px -apple-system, "SF Pro Text", system-ui, sans-serif'; const w = FITX.measureText(String(s).replace(/<[^>]*>/g, "")).width, n = w <= VW - 158 ? 1 : Math.ceil(w / (VW - 185));
+  return n > 1 ? ` style="height:${66 + 16 * n}px;contain-intrinsic-size:auto ${66 + 16 * n}px"` : ""; };
 const injRot = e => e.mpg !== null && e.mpg >= (SPORT === "nfl" ? 30 : 10);    // NFL: 30% of the snaps
 function injSits(status) {                       // how often players listed so have sat since 10/22 (proj_meta.availability)
   const a = ((D.proj_meta || {}).availability || {})[status];
@@ -1879,18 +1897,22 @@ function injProp(pid) {                          // tonight's prop for a teammat
     .sort((a, b) => ORDER.indexOf(a.market) - ORDER.indexOf(b.market))[0] || null;
 }
 // a box: the teammate on top, what he took below (a start, from k of n games or "?" by position; or minutes a game)
+// a box's name is already in narrow letters (66%, 10.4px): one too long for the box goes narrower still
+const ijbFit = s => { FITX.font = '400 10.4px -apple-system, "SF Pro Text", system-ui, sans-serif'; const q = ((VW - 402) / 4 + 78) / FITX.measureText(s).width;
+  return q < .85 ? ` style="font-stretch:${Math.max(30, Math.floor(60 - (.82 - q) * 136))}%"` : ""; };
 function injBox(m, val, cls) {                      // a tap opens his prop on this slate, else his player page
   const p = injProp(m.pid);
-  return `<button class="ijb"${p ? ` data-id="${esc(p.id)}"` : ` data-vp="${m.pid}"`}><i>${esc(m.name)}</i><b class="${cls}">${val}</b></button>`;
+  return `<button class="ijb"${p ? ` data-id="${esc(p.id)}"` : ` data-vp="${m.pid}"`}><i${ijbFit(m.name)}>${esc(m.name)}</i><b class="${cls}">${val}</b></button>`;
 }
 function injRow(e) {
   const bx = [], s = e.starts;
   if (s) bx.push(injBox(s, s.how === "games" ? `Starts <small>${s.k}/${s.n}</small>` : s.how === "depth" ? "Next up" : "Starts?", s.how === "games" ? "" : "sm"));
   e.minutes.filter(m => !s || m.pid !== s.pid).forEach(m => bx.push(injBox(m, "+" + m.gain.toFixed(1) + ` <small>${SPORT === "nfl" ? "opp" : "min"}</small>`, "up")));   // one box a player (NFL: targets + carries a game)
   const tags = `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>${e.carried ? `<span class="tg tn" title="His team has not filed tonight's report yet: this is its report for its last game">LAST ${esc(iso(e.carried + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", timeZone: "UTC"}).toUpperCase())}</span>` : e.fresh ? '<span class="tg tf">NEW</span>' : ""}`;
+  const lin = `${SPORT !== "nba" ? (e.pos || "") + " · " : ""}${e.starter ? (SPORT === "nhl" ? "Regular" : "Starter") : SPORT === "nfl" ? "Reserve" : SPORT === "nhl" ? "Depth" : "Bench"}${e.reason ? " · " + injReason(e.reason) : ""}`;
   return `<div class="pr ir${bx.length ? "" : " ir0"}${e.practice ? " irp" : ""}" data-vp="${e.pid}"><span class="av">${head(e.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(e.name))}<span class="cd">${esc(e.team)}</span>${tags}</div>
-    <div class="lin">${SPORT !== "nba" ? esc(e.pos || "") + " · " : ""}${e.starter ? (SPORT === "nhl" ? "Regular" : "Starter") : SPORT === "nfl" ? "Reserve" : SPORT === "nhl" ? "Depth" : "Bench"}${e.reason ? " · " + esc(injReason(e.reason)) : ""}</div>${e.practice ? `<div class="ros">Practice: ${esc(e.practice)}</div>` : ""}</div>
+    <div class="who"><div class="nm"><span${fitw(nameOf(e.name), VW - 190 - 30 - (e.fresh ? 78 : e.carried ? 100 : 40), 15.4, 600)}>${esc(nameOf(e.name))}</span><span class="cd">${esc(e.team)}</span>${tags}</div>
+    <div class="lin"${fitw(lin, 190, 13.6, 400, 45)}>${esc(lin)}</div>${e.practice ? `<div class="ros">Practice: ${esc(practice(e.practice))}</div>` : ""}</div>
     <div class="oc o ocv"><b class="num">${e.mpg.toFixed(1)}</b>${e.season && e.season !== D.season ? `<i>${esc(e.season.slice(2))}</i>` : ""}</div>
     <div class="oc e ocv"><b class="num">${e.missed}</b></div>
     ${bx.length ? `<div class="bx4">${bx.slice(0, 4).join("")}</div>` : ""}</div>` + injStrip(e);
@@ -1947,7 +1969,7 @@ let ROLES = null;
 let ROLE_ST = [["min", "Minutes", "min", "MIN"], ["fga", "FGA", "FGA", "FGA"], ["fg3a", "3PTA", "3PA", "3PTA"],
                  ["pot_ast", "Potential Assists", "pot. ast", "POT AST"], ["reb_ch", "Rebound Chances", "reb ch.", "REB CH"], ["usg", "Usage", "% usage", "USG%"]];
 let ROLE_TH = {min: 4, fga: 3, fg3a: 2, pot_ast: 2.5, reb_ch: 3, usg: 4};
-const rolesLoad = () => SPORT !== "nba" ? Promise.resolve(D.roles || null) : ROLES || (ROLES = fetch("player/roles.json").then(r => r.ok ? r.json() : null).catch(() => null));
+const rolesLoad = () => SPORT !== "nba" ? Promise.resolve(D.roles || null) : ROLES || (ROLES = getf("player/roles.json").then(r => r.ok ? r.json() : null).catch(() => null));
 function rolesView(swap) {
   rolesLoad().then(j => {
     const el = $("#rov");
@@ -1987,7 +2009,7 @@ function rolesView(swap) {
                    : now >= .8 && was < .5 ? "Now starting" : now <= .2 && was >= .5 ? "Lost his start" : "",
                    r.out.length ? `<span>${r.out.map(n => esc(lastName(n))).join(", ")} out</span>` : "",
                    k !== "usg" && r.usg[0] !== null && r.usg[1] !== null ? `USG ${Math.round(r.usg[1])} → ${Math.round(r.usg[0])}%` : ""].filter(Boolean);
-      return `<button class="pr ir ir0 ror" data-vp="${r.pid}"><span class="av">${head(r.pid)}</span><div class="who"><div class="nm">${esc(nameOf(r.name))}<span class="cd">${esc(r.team)}</span></div>
+      return `<button class="pr ir ir0 ror" data-vp="${r.pid}"${rosH(why.join(" · "))}><span class="av">${head(r.pid)}</span><div class="who"><div class="nm">${esc(nameOf(r.name))}<span class="cd">${esc(r.team)}</span></div>
         <div class="lin">${v[1]} → <b>${v[0]}</b> ${sd[2]}</div>
         <div class="ros">${why.join(" · ")}</div></div>
         <span class="rod ${up ? "up" : "dn"}">${up ? "▲" : "▼"}${Math.abs(dv).toFixed(1)}<i>${sd[3]}</i></span></button>`; }).join("");
@@ -2050,7 +2072,7 @@ function luTeam(t, e, key) {
   const usual = new Set(e.usual), isNew = pid => usual.size > 0 && !usual.has(pid), proj = e.status === "Projected";
   const tag = st => st ? `<span class="tg ${INJ_C[st] || "tn"}">${INJ_S[st] || esc(String(st).toUpperCase())}</span>` : "";
   // every five carries each starter's report status (Q, DTD, DOUBT, OUT); a projected five: who comes in for whom below
-  const tiles = e.starters.map(([pid, name, pos, st]) => `<button class="lus${isNew(pid) ? " new" : ""}" data-vp="${pid}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${esc(pos)}${isNew(pid) ? " · NEW" : ""}${INJ_S[st] ? ` <span class="tg ${INJ_C[st]}">${INJ_S[st]}</span>` : ""}</i>${proj ? luWhy((e.why || {})[pid]) : ""}</button>`).join("");
+  const tiles = e.starters.map(([pid, name, pos, st]) => `<button class="lus${isNew(pid) ? " new" : ""}" data-vp="${pid}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${esc(pos)}${isNew(pid) ? " · NEW" : ""}${INJ_S[st] ? ` <span class="tg ${INJ_C[st]}">${INJ_S[st]}</span>` : ""}</i>${proj ? luWhy((e.why || {})[pid]) : ""}</button>`).join("");
   const nm = pid => (e.starters.find(x => x[0] === pid) || [, ""])[1];
   const subs = e.status !== "Confirmed" && (e.subs || []).length ? `<div class="lum"><b>In for</b>${e.subs.map(([pid, out, outName]) =>
     `${esc(lastName(nm(pid)))} for <button data-vp="${out}">${esc(nameOf(outName))}</button>${tag((e.missing.find(m => m[0] === out) || [])[2])}`).join(", ")}</div>` : "";
@@ -2096,7 +2118,7 @@ function toWowy(p, off) {
 function wowyLoad(t) {                    // a team's file, again after 10 minutes (it is rebuilt every 20)
   const k = SPORT + t, c = WOWY.get(k);
   if (c && Date.now() - c.at < 600000) return c.p;
-  const p = fetch(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const p = getf(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
   WOWY.set(k, {at: Date.now(), p: p});
   return p;
 }
@@ -2142,7 +2164,7 @@ function wowyView(swap) {
     const mpg = p => doc.gp && doc.gp[p] ? Math.round(mins.get(p) / 60 / doc.gp[p]) + (hk ? " TOI" : " mpg") : Math.round(mins.get(p) / 60) + " min";
     const ice = hk ? "ice" : "court";
     const chip = p => { const k = ys.indexOf(p), s = k >= 0 ? sel[k] : null;
-      return `<button class="lus" data-wo="${p}" aria-pressed="${!!s}">${s ? `<s class="wyb${s[1] ? " on" : ""}">${s[1] ? "ON" : "OFF"}</s>` : ""}<span class="av">${head(p)}</span><b>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`; };
+      return `<button class="lus" data-wo="${p}" aria-pressed="${!!s}">${s ? `<s class="wyb${s[1] ? " on" : ""}">${s[1] ? "ON" : "OFF"}</s>` : ""}<span class="av">${head(p)}</span><b${fitw(lastName(nm(p)), 60, 12, 600)}>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`; };
     el.innerHTML = `<nav class="mt rrl" aria-label="Team"><div class="mt-in" id="wtl"><span class="pill2"></span>${teams.map(x => `<button data-wt="${x}">${logo(x, "wtg")}${esc(x)}</button>`).join("")}</div></nav>` +
       (roster.length ? `<div class="wyp" role="group" aria-label="${hk ? "On or off the ice" : "On or off the court, up to three"}">${roster.map(chip).join("")}</div>
         <div class="wym${sel.length > 2 ? " w3" : ""}">${sel.map((s, i) => `<div class="wyt"><b>${esc(lastName(nm(s[0])))}</b><div class="seg mseg" role="group" aria-label="${esc(lastName(nm(s[0])))} on the ${ice}"><button data-wn="${i}" data-on="0" aria-pressed="${!s[1]}">Off</button><button data-wn="${i}" data-on="1" aria-pressed="${s[1]}">On</button></div></div>`).join("")}</div>
@@ -2199,12 +2221,13 @@ function wowyView(swap) {
     const base = one ? (s0[1] ? "Without" : "With") : "Rest";
     const title = one ? `<b>${esc(nameOf(nm(y)))}</b> ${s0[1] ? "on" : "off"} the ${ice} ${mm(T.in[0])} min, ${s0[1] ? "off" : "on"} ${mm(T.out[0])}`
       : `<b>${filt.charAt(0).toUpperCase() + filt.slice(1)}</b> ${mm(T.in[0])} min, the rest ${mm(T.out[0])}`;
+    const wyWhy = r => `${r.inS ? `${mm(r.inS)} min ${one ? filt : "then"} · ${mm(r.outS)} ${base.toLowerCase()}` : `Never on the ${ice} ${filt}`}${sure(r) || !r.inS ? "" : " · small sample"}`;
     const nets = net(T.in) !== null && net(T.out) !== null ? ` · ${esc(t)} ${sgn(net(T.in))} ${one ? (s0[1] ? "with him" : "without him") : "then"}, ${sgn(net(T.out))} ${one ? (s0[1] ? "without" : "with") : "the rest"} (net ${hk ? "goals per 60" : "per 48"})` : "";
     wl.innerHTML = `<div class="wyh">${title}${nets}</div>
       <div class="lhd wyl"><span>${rows.length} teammates · ${esc(lab)} ${per}</span><span>${base} → ${filt}</span></div>` +
-      (rows.length ? rows.map(r => `<button class="pr ir ir0 ror${sure(r) ? "" : " wys"}${r.p === WOWY_ME ? " wme" : ""}" data-vp="${r.p}"><span class="av">${head(r.p)}</span><div class="who"><div class="nm">${esc(nameOf(nm(r.p)))}<span class="cd">${esc(t)}</span></div>
+      (rows.length ? rows.map(r => `<button class="pr ir ir0 ror${sure(r) ? "" : " wys"}${r.p === WOWY_ME ? " wme" : ""}" data-vp="${r.p}"${rosH(wyWhy(r))}><span class="av">${head(r.p)}</span><div class="who"><div class="nm">${esc(nameOf(nm(r.p)))}<span class="cd">${esc(t)}</span></div>
         <div class="lin">${r.b === null ? "—" : r.b.toFixed(1)} → <b>${r.a === null ? "—" : r.a.toFixed(1)}</b> ${ug ? "% usage" : esc(lab.toLowerCase())}</div>
-        <div class="ros">${r.inS ? `${mm(r.inS)} min ${one ? filt : "then"} · ${mm(r.outS)} ${base.toLowerCase()}` : `Never on the ${ice} ${filt}`}${sure(r) || !r.inS ? "" : " · small sample"}</div></div>
+        <div class="ros">${esc(wyWhy(r))}</div></div>
         ${r.d === null ? "" : `<span class="rod ${r.d >= 0 ? "up" : "dn"}">${r.d >= 0 ? "▲" : "▼"}${Math.abs(r.d).toFixed(1)}<i>${PER}</i></span>`}</button>`).join("")
       : '<div class="empty"><b>No teammates</b></div>');
     const me = $(".wme", wl);
@@ -2345,7 +2368,7 @@ function scoreSheet() {
   s.dataset.kind = "score";
   const fill = html => { if (SHEET_N === n && !s.hidden) { sheetSize(s, () => { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Scorecard <span class="tg tf">NOT A BET</span></h2>' + html; }); const d = $("#sc-ok", s); if (d) d.onclick = closeSheet; } };
   const pc = x => (x * 100).toFixed(1) + "%";
-  fetch(SPORT + "_research_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
+  getf(SPORT + "_research_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
     if (!j.props) { fill('<div class="empty"><b>No graded games yet</b></div><div class="acts stk"><button class="btn pri" id="sc-ok">Done</button></div>'); return; }
     const b = j.brier || {};
     const rows = j.signals.filter(x => x.signal !== "Value > 0").map(x => `<div class="scr"><div><b>${esc(x.signal)}</b><i class="vd ${x.verdict === "helps" ? "g" : x.verdict === "hurts" ? "r" : ""}">${esc(x.verdict)}${x.followed !== undefined ? ` · followed ${pc(x.followed)}` : ""}</i></div><div class="num">${x.n || "–"}</div><div class="num">${x.n ? `${pc(x.rate)}<span>vs ${pc(x.implied)}</span>` : "–"}</div><div class="num ${x.roi > 0 ? "up" : x.roi < 0 ? "mu" : ""}">${x.n ? (x.roi > 0 ? "+" : "") + pc(x.roi) : "–"}</div></div>`).join("");
@@ -2404,13 +2427,13 @@ const VPL = new Map();
 let PIDX = null, VP = new Map(), SRCH_N = 0;
 function playerIndex() {
   if (SPORT !== "nba") return Promise.resolve(nflIndex());
-  if (!PIDX) PIDX = fetch("player/index.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => j ? j.players : []);
+  if (!PIDX) PIDX = getf("player/index.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => j ? j.players : []);
   return PIDX;
 }
 function playerLoad(pid) {
   if (SPORT !== "nba") return nflPlayerLoad(pid);
   if (VPL.has(pid)) return Promise.resolve(VPL.get(pid));
-  return fetch(`player/${pid}.json`).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => { VPL.set(pid, j); return j; });
+  return getf(`player/${pid}.json`).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => { VPL.set(pid, j); return j; });
 }
 // a prop by id, or a player page: "v|<pid>|<market>" (his next game on the slate, if any, for the opponent and ranks)
 function propFor(id) {
@@ -2698,7 +2721,7 @@ function projScoreSheet() {
   const vds = (B.verdicts || []).map(v => { const m = /^(.*):\s*(YES|NO)\b\s*(.*?)\.?$/.exec(v);
     return m ? `<div class="kv"><span>${esc(m[1])}${m[3] ? ` <small>${esc(m[3])}</small>` : ""}</span><b class="${m[2] === "YES" ? "up" : "dn"}">${m[2]}</b></div>` : `<div class="kv"><span>${esc(v)}</span></div>`; }).join("");
   const fill = html => { if (SHEET_N === n && !s.hidden) { sheetSize(s, () => { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Model scorecard <span class="tg tf">NOT A BET</span></h2>' + html; }); const d = $("#ps-ok", s); if (d) d.onclick = closeSheet; } };
-  fetch("nba_proj_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  getf("nba_proj_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     const fwd = j && j.graded ? `<div class="kv"><span>graded since ${esc(j.from || "")}</span><b>${j.graded} props</b></div>
       <div class="kv"><span>log loss</span><b>model ${f4(j.model_logloss)} · blend ${f4(j.blend_logloss)}${j.close_logloss != null ? " · close " + f4(j.close_logloss) : ""}</b></div>
       ${j.blend_minus_close ? `<div class="kv"><span>blend − close</span><b>${ci(j.blend_minus_close)}</b></div>` : ""}
@@ -2767,7 +2790,7 @@ function bxTable(t, p) {
 // fetched while the page is idle, so a tap usually finds the box already here
 const BOXC = new Map();
 function boxGet(gid) {
-  if (!BOXC.has(gid)) BOXC.set(gid, fetch(`${SPORT === "nfl" ? "nflbox" : SPORT === "nhl" ? "nhlbox" : "box"}/${encodeURIComponent(gid)}.json`)
+  if (!BOXC.has(gid)) BOXC.set(gid, getf(`${SPORT === "nfl" ? "nflbox" : SPORT === "nhl" ? "nhlbox" : "box"}/${encodeURIComponent(gid)}.json`)
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .catch(e => { BOXC.delete(gid); throw e; }));
   return BOXC.get(gid);
@@ -2839,7 +2862,7 @@ function renderProp(mode) {
   // availability
   const rpE = p.v && (((D.inj_report || {})[g.date + "|" + p.team] || {}).players || []).find(e => e.pid === p.pid);
   const inj = D.injuries[g.date + "|" + p.pid] || (rpE ? {official: {status: rpE.status, reason: rpE.reason}, listed_team: true} : {}), rep = D.sources.report[g.date];
-  const prac = SPORT === "nfl" && inj.official && inj.official.practice ? `<div class="kv"><span>Practice</span><b>${esc(inj.official.practice)}</b></div>` : "";
+  const prac = SPORT === "nfl" && inj.official && inj.official.practice ? `<div class="kv"><span>Practice</span><b>${esc(practice(inj.official.practice))}</b></div>` : "";
   const arows = [`<div class="kv"><span>Injury report${rep ? ` <small>${mt((inj.official || {}).published || rep.published, true)}</small>` : ""}</span><b>${inj.official ? esc(inj.official.status) + (inj.official.reason ? " · " + esc(inj.official.reason.replace("Injury/Illness - ", "")) : "") : rep ? (inj.listed_team ? "Not listed" : "Team not listed yet") : "Not out yet"}</b></div>`];
   if (prac) arows.push(prac);
   if (SPORT === "nfl") arows.push(nflDepthRow(p));
@@ -2915,7 +2938,7 @@ const QD = new Map(), QP = new Map();                     // pid -> his quarter 
 let Q_N = 0;
 function quarterLoad(pid) {
   const t = Math.floor(Date.now() / 600000), k = pid + "|" + t;
-  if (!QP.has(k)) QP.set(k, fetch(`quarters/${pid}.json?t=${t}`).then(r => r.ok ? r.json() : null).catch(() => null)
+  if (!QP.has(k)) QP.set(k, getf(`quarters/${pid}.json?t=${t}`).then(r => r.ok ? r.json() : null).catch(() => null)
     .then(d => { if (d && d.games) QD.set(pid, d); return QD.get(pid) || null; }));
   return QP.get(k);
 }
@@ -3149,7 +3172,7 @@ const AST_M = new Set(["assists", "pts_ast", "reb_ast", "pra"]), REB_M = new Set
 const SHOT_M = new Set(["points", "threes", "pts_reb", "pts_ast", "pra"]);     // the shot chart: props with points or threes in them
 // the side files a season at a time (docs/pbp, nba_pbp; docs/rebd, nba_rebd), fetched again every 10 minutes
 const sideJson = (dir, M) => s => { const t = Math.floor(Date.now() / 600000), k = s + "|" + t;
-  if (!M.has(k)) M.set(k, fetch(`${dir}/${encodeURIComponent(s)}.json?t=${t}`).then(r => r.ok ? r.json() : null).catch(() => null)); return M.get(k); };
+  if (!M.has(k)) M.set(k, getf(`${dir}/${encodeURIComponent(s)}.json?t=${t}`).then(r => r.ok ? r.json() : null).catch(() => null)); return M.get(k); };
 const pbpLoad = sideJson("pbp", new Map()), rebdLoad = sideJson("rebd", new Map());
 // the rebound rings (docs/rebd, NBA.com's tracking): where he secured his rebounds, 0-3 / 3-6 / 6-10 / 10+ ft from the
 // hoop, each shaded by his share against the players with rebound lines; a close-up of the court around the rim. The
@@ -3269,7 +3292,7 @@ function zoneCard(kind) {
 // ── referees (docs/refs.json, nba_refs): tonight's crew and how each official's games have run against the league's,
 // both teams together a game: fouls, free throw attempts, points, possessions ──
 let REFS = null;
-const refsLoad = () => REFS || (REFS = fetch("refs.json?t=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.json() : null).catch(() => null));
+const refsLoad = () => REFS || (REFS = getf("refs.json?t=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.json() : null).catch(() => null));
 const signed = (x, d) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d === undefined ? 1 : d);
 function crewOf(j, gid) {
   const c = j && j.games && j.games[gid];
@@ -3530,7 +3553,7 @@ function openMatchup(p, push) {
   mp.hidden = false;
   renderMatchup();
   mp.scrollTop = 0;
-  (SPORT !== "nba" ? Promise.resolve({rows: (D.vs || {})[p.opp] || []}) : fetch(`vs/${encodeURIComponent(p.opp || "")}.json`).then(r => r.ok ? r.json() : null).catch(() => null))
+  (SPORT !== "nba" ? Promise.resolve({rows: (D.vs || {})[p.opp] || []}) : getf(`vs/${encodeURIComponent(p.opp || "")}.json`).then(r => r.ok ? r.json() : null).catch(() => null))
     .then(j => { if (MUP && MUP.p === p) { MUP.rows = j && j.rows || []; vsTable(); swapIn($("#vst")); } });
   const go = () => {
     if (!MUP || mp.classList.contains("on")) return;
@@ -3562,7 +3585,7 @@ function renderMatchup() {
   const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
     <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
-      <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
+      <div class="ph-t"><b${fitw(p.player + " vs " + (p.opp || ""), VW - 220, 14.3, 600)}>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mps" aria-label="Search">${ICON.search}</button><button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
       <div id="mpk">${muCard()}</div>
@@ -3638,7 +3661,7 @@ function vsTable() {
 // zones where the opponent gives up the most points a game over the league's average, beside how often he shoots there
 const SHOTS = new Map();
 function shotLoad(season) {
-  if (!SHOTS.has(season)) SHOTS.set(season, fetch(`shots/${encodeURIComponent(season)}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  if (!SHOTS.has(season)) SHOTS.set(season, getf(`shots/${encodeURIComponent(season)}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
   return SHOTS.get(season);
 }
 const prevSeason = s => (+s.slice(0, 4) - 1) + "-" + s.slice(2, 4);
@@ -3684,7 +3707,7 @@ const courtKey = (over, opp, noun, small) => `<div class="fkey"><span><i class="
 // each player's shots, for the dots (docs/shots/p/{pid}.json, nba_shots): {s: {season: [x, y, made, ...]}}
 const SHOTP = new Map();
 function shotDots(pid) {
-  if (!SHOTP.has(pid)) SHOTP.set(pid, fetch(`shots/p/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  if (!SHOTP.has(pid)) SHOTP.set(pid, getf(`shots/p/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
   return SHOTP.get(pid);
 }
 const pctOf = z => z && z[1] ? z[0] / z[1] : null;
@@ -3761,7 +3784,7 @@ function shotCard() {
 // with the most possessions against them first; a row opens the defender ──
 const MATCHC = new Map();
 function matchLoad(pid) {
-  if (!MATCHC.has(pid)) MATCHC.set(pid, fetch(`matchups/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  if (!MATCHC.has(pid)) MATCHC.set(pid, getf(`matchups/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
   return MATCHC.get(pid);
 }
 function guardCard() {
@@ -3810,8 +3833,9 @@ function mateRows(p, logs, without, dr) {
   return matesAll(p, without).map(m => {
     const e = rep.find(x => x.pid === +m.key), v = dr.with[m.key] ? "w" : dr.without[m.key] ? "o" : "";
     const nw = mine.filter(l => m.played.indexOf(l.gid) >= 0).length, no = mine.filter(l => l.date >= m.since && m.played.indexOf(l.gid) < 0).length;
-    return `<div class="mrr"><span class="av mav">${head(+m.key)}</span><div class="mrn"><b>${esc(m.name)}${e && INJ_C[e.status] ? `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>` : ""}</b>
-      <small>${m.mpg != null ? (+m.mpg).toFixed(1) + (SPORT === "nhl" ? " TOI · " : " MPG · ") : ""}${nw} with · ${no} w/o</small>${VIEWS.some(v => v[0] === "wowy") ? `<button class="lk wyk" data-wy="${m.key}">On/off ›</button>` : ""}</div>
+    const cnt = (m.mpg != null ? (+m.mpg).toFixed(1) + (SPORT === "nhl" ? " TOI · " : SPORT === "nfl" ? " SNAP% · " : " MPG · ") : "") + `${nw} with · ${no} w/o`;
+    return `<div class="mrr"><span class="av mav">${head(+m.key)}</span><div class="mrn"><b${fitw(m.name, VW - 232 - (e && INJ_C[e.status] ? 42 : 0), 15, 600)}>${esc(m.name)}${e && INJ_C[e.status] ? `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>` : ""}</b>
+      <small${fitw(cnt, VW - 232, 12, 400, 60)}>${cnt}</small>${VIEWS.some(v => v[0] === "wowy") ? `<button class="lk wyk" data-wy="${m.key}">On/off ›</button>` : ""}</div>
       <div class="seg mseg" role="group" aria-label="${esc(m.name)}">${[["", "Any"], ["w", "With"], ["o", "W/O"]].map(([k, t]) =>
         `<button data-mk2="${m.key}" data-mv="${k}" aria-pressed="${v === k}">${t}</button>`).join("")}</div></div>`;
   }).join("");
@@ -3939,7 +3963,7 @@ const NFL_CFG = {
   ROLE_ST: [["snap_pct", "Snaps", "% snaps", "SNAP%"], ["targets", "Targets", "tgt", "TGT"], ["rush_att", "Carries", "car", "CAR"],
             ["tgt_share", "Target Share", "% tgt", "TGT%"], ["rz", "Red Zone", "rz looks", "RZ"]],
   ROLE_TH: {snap_pct: 12, targets: 2.5, rush_att: 4, tgt_share: 7, rz: 1.5},
-  logo: (t, c) => NFL_TEAMS[t] ? `<img class="${c || "lg"}" alt="" decoding="async" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${NFL_TEAMS[t][2]}.png&w=80&h=80">` : "",
+  logo: (t, c) => NFL_TEAMS[t] ? `<img class="${c || "lg"}" alt="" decoding="async" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500${/^(LAR|NYJ|NYG)$/.test(t) ? "-dark" : ""}/${NFL_TEAMS[t][2]}.png&w=80&h=80">` : "",
   heroSrc: pid => nflHead(pid, true),
   head: pid => { const s = nflHead(pid); return `<img class="hs" alt="" loading="lazy" decoding="async" src="${esc(s)}" onerror="this.style.visibility='hidden'"${s ? "" : ' style="visibility:hidden"'}>`; },
 };
@@ -4077,7 +4101,7 @@ function prefetchOther() {
   clearTimeout(OTHER_T);
   const other = nextSport(SPORT);
   if (DATA[other] || (navigator.connection && navigator.connection.saveData)) return;
-  OTHER_T = setTimeout(() => fetch(dataUrl(other) + "?t=" + Date.now(), {cache: "no-store"})
+  OTHER_T = setTimeout(() => getf(dataUrl(other) + "?t=" + Date.now(), {cache: "no-store"})
     .then(r => { if (!r.ok) return null; const m = r.headers.get("Last-Modified"); return r.text().then(t => [t, m]); })
     .then(x => calm(600000, 2500).then(() => x))
     .then(x => x && idle(() => { if (DATA[other] || other === SPORT) return; DATA[other] = JSON.parse(x[0]); LASTMOD[other] = x[1] || LASTMOD[other]; }))
@@ -4225,7 +4249,7 @@ function nflMatchup() {
   const mks = (MUP.grp && rkT.dvp && rkT.dvp[MUP.grp] ? Object.keys(rkT.dvp[MUP.grp]) : []).filter(m => NAME[m]);
   if (mks.indexOf(MUP.mkt) < 0) MUP.mkt = mks[0] || p.market;
   mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
-      <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
+      <div class="ph-t"><b${fitw(p.player + " vs " + (p.opp || ""), VW - 220, 14.3, 600)}>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
       <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
@@ -4556,7 +4580,7 @@ function depthView() {
   const stat = (t, pid) => { const e = (((D.inj_report || {})[ST.date + "|" + t] || {}).players || []).find(x => x.pid === pid); return e ? e.status : null; };
   const team = t => { const d = DC[t] || {};
     const row = (k, n) => (d[k] || []).slice(0, n).map(([pid, name], i) => { const st = stat(t, pid);
-      return `<button class="lus${i === 0 ? "" : " bk2"}" data-vp="${pid}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${k}${i + 1}${st ? ` · <em class="lq">${INJ_S[st] || esc(st)}</em>` : ""}</i></button>`; }).join("");
+      return `<button class="lus${i === 0 ? "" : " bk2"}" data-vp="${pid}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${k}${i + 1}${st ? ` · <em class="lq">${INJ_S[st] || esc(st)}</em>` : ""}</i></button>`; }).join("");
     return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg tn">ESPN</span></div><div class="lur dcr">${row("QB", 2)}${row("RB", 3)}${row("WR", 5)}${row("TE", 2)}${row("K", 1)}</div></div>`; };
   return gs.map(g => `<div class="lug"><div class="lugh"><span>${esc(g.away)} @ ${esc(g.home)}</span><span>${when(g)}</span></div>${[g.away, g.home].map(team).join("")}</div>`).join("");
 }
@@ -4657,7 +4681,7 @@ function nhlMatchup() {
   const mks = (MUP.grp && rkT.dvp && rkT.dvp[MUP.grp] ? Object.keys(rkT.dvp[MUP.grp]) : []).filter(m => NAME[m]);
   if (mks.indexOf(MUP.mkt) < 0) MUP.mkt = mks[0] || p.market;
   mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
-      <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
+      <div class="ph-t"><b${fitw(p.player + " vs " + (p.opp || ""), VW - 220, 14.3, 600)}>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
       <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
@@ -4719,7 +4743,7 @@ function nhlLinesView() {
   const team = (t, g) => { const d = DC[t], gl = (g.goalies || {})[t];
     if (!d) return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg tn">NO GAME YET</span></div></div>`;
     const toi = d.toi || {}, tile = (pid, name, lab) => { const st = stat(t, pid), m = toi[String(pid)];
-      return `<button class="lus" data-vp="${pid}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${lab}${m !== undefined ? " · " + (+m).toFixed(1) : ""}${st ? ` · <em class="lq">${INJ_S[st] || esc(st)}</em>` : ""}</i></button>`; };
+      return `<button class="lus" data-vp="${pid}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${lab}${m !== undefined ? " · " + (+m).toFixed(1) : ""}${st ? ` · <em class="lq">${INJ_S[st] || esc(st)}</em>` : ""}</i></button>`; };
     const units = (k, lab, cls, pre) => (d[k] || []).length ? `<div class="nhs">${lab}</div><div class="lur ${cls}">${d[k].map((u, i) => u.map(([pid, name]) => tile(pid, name, pre + (i + 1))).join("")).join("")}</div>` : "";
     const pp = k => (d[k] || []).length ? `<div class="nhs">${k}</div><div class="lur">${d[k].map(([pid, name]) => tile(pid, name, k)).join("")}</div>` : "";
     const dd = d.date ? (+d.date.slice(5, 7)) + "/" + (+d.date.slice(8)) : "";
@@ -4768,7 +4792,7 @@ function load() {
   const boot = !FRESH;
   if (boot) { busy(true); cacheRead().then(j => { if (j && !D && !FRESH) apply(j); }); }
   const sp = SPORT;
-  return fetch(dataUrl() + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status);
+  return getf(dataUrl() + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status);
       if (sp === SPORT) LAST_MOD = r.headers.get("Last-Modified") || LAST_MOD; return r.text(); })
     .then(text => D ? calm(4000).then(() => text) : text)            // a refresh lands between movements, never in one
     .then(text => {
