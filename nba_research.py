@@ -1033,6 +1033,8 @@ def fill_in(d, team, boxes, official, roster, core, gone, slots=None):
     return out
 
 
+BACK_FIT = 0.2           # who sits for him: the fewest starts, weighed against how well the five left fits PG to C (so a
+#                          forward's return never benches the only center; 2025-26 and 2026-27 returns: 53% of fives against 51%)
 BACK_SHARE = 0.8         # a regular starter back from a missed game: started 80%+ of his last 5 games for the team (3+)
 
 
@@ -1040,7 +1042,7 @@ def _project_team(d, team, boxes, official, roster, slots=None):
     """(five, subs, usual, why, back) or None. LAST GAME'S FIVE (audit/lineups in the rolex branch: all five right 61%
     against 46% for the usual five, as of 6 PM ET this season): the five who started the team's last game and are on its
     roster, less anyone Out or Doubtful; a regular starter who missed that game and is available comes back in, for the
-    five's newest starter (fewest starts this season); open spots go to fill_in's picks (who the team starts when the
+    five's newest starter (fewest starts this season, the five left still fitting PG to C: BACK_FIT); open spots go to fill_in's picks (who the team starts when the
     missing man sits, at a position that fits). why: {pid: ["streak", n] | ["back", games missed] | ["in"]}."""
     usual = _usual_five(d, team, boxes, roster)
     if usual is None:
@@ -1050,6 +1052,7 @@ def _project_team(d, team, boxes, official, roster, slots=None):
     mine = {int(k) for k, v in roster.items() if v[0] == team}
     ok = lambda pid: (official.get((d, pid)) or {}).get("status") not in LINEUP_OUT
     nstart = lambda q: sum(b[3][q][0] for b in seasonb if q in b[3])
+    num = lambda p: spot_num(p, slots, (roster.get(str(p)) or ["", "", ""])[2])
 
     def streak(q):
         n = 0
@@ -1079,7 +1082,8 @@ def _project_team(d, team, boxes, official, roster, slots=None):
                 pool = [x for x in five if why.get(x, [""])[0] != "back"]
                 if not pool:
                     continue
-                five.remove(min(pool, key=nstart))
+                five.remove(min(pool, key=lambda x: (nstart(x) / len(seasonb) + BACK_FIT * five_fit(
+                    [num(p) for p in five if p != x] + [num(q)]), nstart(x))))
             five.append(q)
             why[q] = ["back", missed(q)]
             back.append([q, missed(q)])
@@ -1091,14 +1095,16 @@ def _project_team(d, team, boxes, official, roster, slots=None):
         why[q] = ["in"]
         if u is not None:
             subs.append([q, u, nm])
-    # a usual starter still out whose spot was filled before tonight: the newer starter who has had it
+    # a usual starter still out whose spot was filled before tonight: the newer starter nearest his position who has
+    # started without him (a regular back tonight is in for nobody)
     for u in usual:
-        new = [q for q in five if q not in usual and q not in {s[0] for s in subs}]
+        new = [q for q in five if q not in usual and q not in {s[0] for s in subs} and why[q][0] != "back"]
         if ok(u) or u in {s[1] for s in subs} or not new:
             continue
         sat = [b[3] for b in seasonb if not b[3].get(u, (0, 0))[0]]
-        q = max(new, key=lambda q: sum(b.get(q, (0, 0))[0] for b in sat))
-        if any(b.get(q, (0, 0))[0] for b in sat):
+        n_sat = lambda q: sum(b.get(q, (0, 0))[0] for b in sat)
+        q = min(new, key=lambda q: (not n_sat(q), abs(num(q) - num(u)), -n_sat(q)))
+        if n_sat(q) and abs(num(q) - num(u)) <= 2:
             subs.append([q, u, (roster.get(str(u)) or ["", ""])[1]])
     return five, subs, usual, why, [x for x in back if x[0] in five]
 

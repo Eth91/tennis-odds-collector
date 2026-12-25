@@ -1904,6 +1904,23 @@ def test_expected_five_never_shows_a_big_at_the_missing_guards_slot():
     assert [s[0] for s in lu[f"{D}|BOS"]["starters"]] == [1, 2, 3, 4, 5]
 
 
+def test_a_forward_back_does_not_bench_the_only_center():
+    # PHI: 5 (C) is out, 6 (the backup center, 4 starts) has started without him; 4 (PF) missed the last game and 8, a
+    # wing with 6 starts, started for him. 4 is back: 8 sits, not 6, and 6 is the one noted as in for 5
+    rows = []
+    for i in range(14):
+        on = [1, 2, 3, 4, 5] if i < 5 else [1, 2, 8, 4, 5] if i < 10 else [1, 2, 3, 4, 6] if i < 13 else [1, 2, 3, 8, 6]
+        rows.append((f"p{i}", f"2026-11-{10 + i}", "2026-27", {p: (1, 30.0) for p in on}))
+    roster = {str(p): ["PHI", f"P{p} X", x] for p, x in zip((1, 2, 3, 4, 5, 6, 8), ("G", "G", "F", "F", "C", "C", "F"))}
+    slots = {1: {"PG": [14, 0]}, 2: {"SG": [14, 0]}, 3: {"SF": [9, 0]}, 4: {"PF": [13, 0]}, 5: {"C": [10, 0]},
+             6: {"C": [4, 0]}, 8: {"SF": [5, 0], "PF": [1, 0]}}
+    D = "2026-11-30"
+    e = RS.projected_lineups([{"date_et": D, "home": "PHI", "away": "UTA"}], {"PHI": rows}, {(D, 5): {"status": "Out"}},
+                             roster, {}, slots)[f"{D}|PHI"]
+    assert [s[:3:2] for s in e["starters"]] == [[1, "PG"], [2, "SG"], [3, "SF"], [4, "PF"], [6, "C"]]
+    assert e["back"] == [[4, 1]] and e["subs"] == [[6, 5, "P5 X"]]
+
+
 def test_fill_in_makes_five_when_short():
     D, games, boxes, off, roster, slots = _guard_out()
     out = {(D, p): {"status": "Out"} for p in (1, 2, 5)}
