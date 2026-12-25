@@ -597,8 +597,9 @@ transition:color .25s}
 .cv{margin-left:5px;color:#a1a1a1;font-size:15px;line-height:1}
 .tri{font-size:11.5px;margin-right:1px}
 .cells .vs{color:#a1a1a1;font-size:14.9px;margin-right:3px} .tri.up{color:var(--grn)} .tri.dn{color:var(--red)}
-.muc{position:relative;display:block;width:100%;margin-top:8.3px;padding:10px 32px 9px 13px;border:1px solid #2a2a2a;border-radius:13px;background:#131313;color:#fff;text-align:left}
-.muc>.cv{position:absolute;right:13px;top:50%;margin-top:-9px;font-size:18px}
+.muc{display:flex;align-items:center;gap:12px;width:100%;height:36px;margin-top:6.1px;padding:0 11px;border:0;border-radius:5px;background:#222;color:#fff;text-align:left;white-space:nowrap}
+.muc>b{font-size:14px;font-weight:600} .muc>em{margin-left:auto;font-style:normal;font-size:13.4px;font-weight:600} .muc>.cv{margin-left:-5px;font-size:16px}
+.muc .mus-t{flex:1;margin:0} .muc .mus-t u{border-color:#222}
 .mus-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .mus-h b{font-size:15.4px;line-height:19px;font-weight:600} .mus-h span{font-size:12.6px;color:#a1a1a1;white-space:nowrap}
 .mus-t{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:9px 6px 8px}
 .mus-t i{height:5px;border-radius:2.5px;opacity:.28} .mus-t i.on{opacity:1}
@@ -2451,12 +2452,18 @@ function grade(p, side) {
   return {q: side === "under" ? 1 - q : q, r: r, n: n, k: k, c: {good: "up", mid: "md", bad: "dn"}[k], w: {good: "Good", mid: "Average", bad: "Tough"}[k] + " matchup",
           vs: `${p.opp || ""} vs ${dvp ? GRPN[c.group] || "his position" : "everyone"}`};
 }
+// the player page's one-line version of muScale: the word, the track, the rank (who it is against is on the Matchup page)
+function muRow(gr) {
+  if (!gr) return '<b>Matchup</b><em>Not ranked yet</em>';
+  return `<b class="${gr.c}">${gr.w}</b>${muTrack(gr)}<em class="num">${ord(gr.r)} of ${gr.n}</em>`;
+}
+const muTrack = gr => `<div class="mus-t" aria-hidden="true">${["bad", "mid", "good"].map(k => `<i class="${k}${k === gr.k ? " on" : ""}"></i>`).join("")}<u style="left:${(gr.q * 100).toFixed(1)}%"></u></div>`;
 // how good the matchup is for the side shown, in words and on a Tough - Good scale: the opponent's rank against his
 // position in this stat, colored by thirds as the list's DvP box is
 function muScale(gr) {
   if (!gr) return '<div class="mus"><div class="mus-h"><b>Matchup</b><span>Not ranked yet</span></div></div>';
   return `<div class="mus"><div class="mus-h"><b class="${gr.c}">${gr.w}</b><span>${esc(gr.vs)}</span></div>
-    <div class="mus-t" aria-hidden="true">${["bad", "mid", "good"].map(k => `<i class="${k}${k === gr.k ? " on" : ""}"></i>`).join("")}<u style="left:${(gr.q * 100).toFixed(1)}%"></u></div>
+    ${muTrack(gr)}
     <div class="mus-f"><span>Tough</span><b class="num">${ord(gr.r)} of ${gr.n}</b><span>Good</span></div></div>`;
 }
 // ov = the log key drawn as white outline boxes over the stat bars (min / fga / fg3a / fta / usg), or null
@@ -2890,7 +2897,7 @@ function updateProp(mode) {
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
       <div><i>OPPONENT</i><b>${opp}</b></div></div>
-    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muScale(gr)}<span class="cv">›</span></button>`;
+    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muRow(gr)}<span class="cv">›</span></button>`;
   // chart
   if (!rest) {
   cw.innerHTML = chart2(win, p.market, line, ov, !first);
