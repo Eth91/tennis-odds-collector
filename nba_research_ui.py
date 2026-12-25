@@ -31,7 +31,7 @@ html,body{background:#0f0f0f}   /* the canvas too: a view shorter than the scree
 body{--red:#ff090c;--grn:#28da8e}
 @supports (color:color(display-p3 1 0 0)){body{--red:color(display-p3 1 .035 .047);--grn:color(display-p3 .157 .855 .557)}}
 /* the reference's numbers are Apple's condensed system face (SF Pro at ~66% width), which Safari reaches through font-stretch */
-.cd,.oc,.bkh,.cells,svg.c2{font-family:system-ui,-apple-system,"Roboto Condensed",sans-serif;font-stretch:66%}
+.cd,.oc,.bkh,.cells,.muc>span,svg.c2{font-family:system-ui,-apple-system,"Roboto Condensed",sans-serif;font-stretch:66%}
 .lh-r{display:flex;align-items:center;gap:8.3px;height:calc(var(--st) + 42.8px);padding:var(--st) 15.3px 0}
 .cb.tx{font-size:13.2px;font-weight:400}
 /* ── the league switch: the label rolls NBA <-> NFL in place (html[data-sp]) ── */
@@ -600,17 +600,17 @@ transition:color .25s}
 .lstp::after{content:"";position:absolute;inset:-9px}
 .lstp:active{background:#3a3a3a;transform:scale(.88)}
 /* the list's hit-rate boxes, for his average, hit rate, rank and opponent; the matchup wheel is the right third */
-.stm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6.1px;margin-top:8.3px}
-.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6.1px}
+.stm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:7px;margin-top:7px}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cells>div,.cells>button{min-width:0;display:flex;flex-direction:column;justify-content:center;height:46px;padding:0 2px;border:0;border-radius:5px;background:#222;text-align:center;color:#fff;overflow:hidden}
-.cells i{display:block;font-style:normal;font-size:12.6px;line-height:14px;color:#a1a1a1;white-space:nowrap}
+.cells i{display:block;font-style:normal;font-size:11.4px;line-height:13px;color:#a1a1a1;white-space:nowrap}
 .cells b{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:3px;font-size:15.6px;font-stretch:62%;line-height:18px;font-weight:500;white-space:nowrap}
 .cv{margin-left:5px;color:#a1a1a1;font-size:15px;line-height:1}
 .tri{font-size:11.5px;margin-right:1px}
 .cells .vs{color:#a1a1a1;font-size:14.9px;margin-right:3px} .tri.up{color:var(--grn)} .tri.dn{color:var(--red)}
 .muc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0;border:0;border-radius:5px;background:#222;color:#fff}
-.muc svg{display:block;width:88px;height:88px;margin-top:3px} .muc text{text-anchor:middle;fill:currentColor} .muc .gn{font-size:21px;font-weight:600} .muc .gw{font-size:12.4px;font-weight:600}
-.muc>span{position:absolute;left:0;right:0;bottom:4px;font-size:11.6px;line-height:14px;color:#a1a1a1;white-space:nowrap} .muc .cv{margin-left:3px;font-size:13px}
+.muc svg{display:block;width:78px;height:78px;margin-top:-5px} .muc text{text-anchor:middle;fill:currentColor} .muc .gn{font-size:21px;font-weight:600} .muc .gw{font-size:9.6px;font-weight:500}
+.muc>span{position:absolute;left:0;right:0;bottom:7px;font-size:11.4px;line-height:13px;color:#a1a1a1;white-space:nowrap} .muc .cv{margin-left:3px;font-size:12px}
 .mus-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .mus-h b{font-size:15.4px;line-height:19px;font-weight:600} .mus-h span{font-size:12.6px;color:#a1a1a1;white-space:nowrap}
 .mus-t{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:9px 6px 8px}
 .mus-t i{height:5px;border-radius:2.5px;opacity:.28} .mus-t i.on{opacity:1}
@@ -2468,10 +2468,10 @@ function grade(p, side) {
 }
 // the player page's wheel: the opponent's rank, the word under it, and the arc filled by how good it is for the side shown
 function muWheel(gr) {
-  const R = 36, C = 2 * Math.PI * R, arc = C * .75, fill = gr ? arc * Math.max(.06, gr.q) : 0;
-  const ring = (col, len) => `<circle cx="44" cy="44" r="${R}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/>`;
-  return `<svg class="${gr ? gr.c : ""}" viewBox="0 0 88 88" aria-hidden="true"><g transform="rotate(135 44 44)">${ring("#3a3a3a", arc)}${gr ? ring("currentColor", fill) : ""}</g>` +
-    `<text class="gn num" x="44" y="46">${gr ? ord(gr.r) : "–"}</text><text class="gw" x="44" y="61">${gr ? gr.w.replace(" matchup", "") : "No rank"}</text></svg>`;
+  const R = 35, C = 2 * Math.PI * R, arc = C * .75, fill = gr ? arc * Math.max(.06, gr.q) : 0;
+  const ring = (col, len) => `<circle cx="39" cy="39" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/>`;
+  return `<svg class="${gr ? gr.c : ""}" viewBox="0 0 78 78" aria-hidden="true"><g transform="rotate(135 39 39)">${ring("#3a3a3a", arc)}${gr ? ring("currentColor", fill) : ""}</g>` +
+    `<text class="gn num" x="39" y="43">${gr ? ord(gr.r) : "–"}</text><text class="gw" x="39" y="55">${gr ? gr.w.replace(" matchup", "") : "No rank"}</text></svg>`;
 }
 const muTrack = gr => `<div class="mus-t" aria-hidden="true">${["bad", "mid", "good"].map(k => `<i class="${k}${k === gr.k ? " on" : ""}"></i>`).join("")}<u style="left:${(gr.q * 100).toFixed(1)}%"></u></div>`;
 // how good the matchup is for the side shown, in words and on a Tough - Good scale: the opponent's rank against his
@@ -2913,7 +2913,7 @@ function updateProp(mode) {
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
       <div><i>OPPONENT</i><b>${opp}</b></div></div>
-    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muWheel(gr)}<span>Matchup<span class="cv">›</span></span></button></div>`;
+    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muWheel(gr)}<span>MATCHUP<span class="cv">›</span></span></button></div>`;
   // chart
   if (!rest) {
   cw.innerHTML = chart2(win, p.market, line, ov, !first);
