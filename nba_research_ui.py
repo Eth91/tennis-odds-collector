@@ -609,7 +609,7 @@ transition:color .25s}
 .tri{font-size:11.5px;margin-right:1px}
 .cells .vs{color:#a1a1a1;font-size:14.9px;margin-right:3px} .tri.up{color:var(--grn)} .tri.dn{color:var(--red)}
 .muc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0;border:0;border-radius:5px;background:#222;color:#fff}
-.muc svg{display:block;width:78px;height:78px;margin-top:-5px} .muc text{text-anchor:middle;fill:currentColor} .muc .gn{font-size:21px;font-weight:600} .muc .gw{font-size:9.6px;font-weight:500}
+.muc svg{display:block;width:78px;height:78px;margin-top:-5px} .muc text{text-anchor:middle;fill:currentColor} .muc .gn{font-size:21px;font-weight:600}
 .muc>span{position:absolute;left:0;right:0;bottom:7px;font-size:11.4px;line-height:13px;color:#a1a1a1;white-space:nowrap} .muc .cv{margin-left:3px;font-size:12px}
 .mus-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .mus-h b{font-size:15.4px;line-height:19px;font-weight:600} .mus-h span{font-size:12.6px;color:#a1a1a1;white-space:nowrap}
 .mus-t{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:9px 6px 8px}
@@ -2466,12 +2466,12 @@ function grade(p, side) {
   return {q: side === "under" ? 1 - q : q, r: r, n: n, k: k, c: {good: "up", mid: "md", bad: "dn"}[k], w: {good: "Good", mid: "Average", bad: "Tough"}[k] + " matchup",
           vs: `${p.opp || ""} vs ${dvp ? GRPN[c.group] || "his position" : "everyone"}`};
 }
-// the player page's wheel: the opponent's rank, the word under it, and the arc filled by how good it is for the side shown
+// the player page's wheel: the opponent's rank, in the matchup's color, and the arc filled by how good it is for the side shown
 function muWheel(gr) {
   const R = 35, C = 2 * Math.PI * R, arc = C * .75, fill = gr ? arc * Math.max(.06, gr.q) : 0;
   const ring = (col, len) => `<circle cx="39" cy="39" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/>`;
   return `<svg class="${gr ? gr.c : ""}" viewBox="0 0 78 78" aria-hidden="true"><g transform="rotate(135 39 39)">${ring("#3a3a3a", arc)}${gr ? ring("currentColor", fill) : ""}</g>` +
-    `<text class="gn num" x="39" y="43">${gr ? ord(gr.r) : "–"}</text><text class="gw" x="39" y="55">${gr ? gr.w.replace(" matchup", "") : "No rank"}</text></svg>`;
+    `<text class="gn num" x="39" y="46.5">${gr ? ord(gr.r) : "–"}</text></svg>`;
 }
 const muTrack = gr => `<div class="mus-t" aria-hidden="true">${["bad", "mid", "good"].map(k => `<i class="${k}${k === gr.k ? " on" : ""}"></i>`).join("")}<u style="left:${(gr.q * 100).toFixed(1)}%"></u></div>`;
 // how good the matchup is for the side shown, in words and on a Tough - Good scale: the opponent's rank against his
