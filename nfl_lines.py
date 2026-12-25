@@ -476,6 +476,7 @@ def cycle(books=None, now=None, sched=None, roster=None, fetchers=None, db=None,
     con.executescript(DDL)
     report, failed = [], []
     for book in books:
+        con.commit()      # the last book lands before this one downloads: held open, the write lock shut every reader out
         t0 = time.time()
         try:
             got = fetchers[book]()

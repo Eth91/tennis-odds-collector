@@ -1076,6 +1076,38 @@ def test_page_navigation_guards():
     assert "REFS = null; ROLES = null;" in html and "if (CUR && pageSig(CUR) !== pg0) redrawPage();" in html and "if (PDOWN) { REDRAW = true; return; }" in html
 
 
+def test_a_locked_store_is_asked_again():
+    import sqlite3
+
+    class Q:
+        def __init__(self, fails, msg="database is locked"):
+            self.fails, self.msg, self.n = fails, msg, 0
+
+        def execute(self, sql, args=()):
+            self.n += 1
+            if self.n <= self.fails:
+                raise sqlite3.OperationalError(self.msg)
+            return self
+
+        def fetchall(self):
+            return [("fd", "2026-12-25T01:00:00", "G1", 1, "A B", "points", 10.5, "over", 1.9)]
+    q = Q(2)
+    assert RS.book_quotes(q, ["G1"])[1] == {("G1", 1): "A B"} and q.n == 3
+    for bad, n in ((Q(9), 3), (Q(9, "no such table: board"), 1)):       # still locked, or broken: it says so
+        try:
+            RS.book_quotes(bad, ["G1"])
+            raise AssertionError("must raise")
+        except sqlite3.OperationalError:
+            assert bad.n == n
+
+
+def test_page_labels_stay_put():
+    html = UI.page()
+    # the stat's number sits at the bar's foot whatever is drawn over it; each tab's word keeps its own layer over the pill
+    assert "vy = vin ? B - 3.5 : B - hv - 4;" in html and "vy = B - hv + 16" not in html
+    assert ".pill2~button{will-change:transform}" in html
+
+
 def test_page_boots_from_its_last_copy_and_animates_swaps():
     html = UI.page()
     # no pull to refresh (the user found it bad); the 2-minute refresh and the back-from-another-app refresh stay

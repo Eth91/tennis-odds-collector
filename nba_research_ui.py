@@ -775,6 +775,9 @@ svg.pjh text{fill:#8e8e8e;font-size:10px}
 transition:transform .36s cubic-bezier(.32,.72,0,1),width .36s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
 .tbc{position:relative}
 .tbc .pill2{background:rgba(255,255,255,.13)}
+/* each label keeps its own layer: iOS dropped the pressed one's while the pill slid under it and the rail scrolled. The
+pill is a tint that comes out as the same #313131 on the rails' #161616, so it can't hide a word either */
+.pill2~button{will-change:transform} .mt .pill2,.wcap .pill2{background:rgba(255,255,255,.1159)}
 .tbc button{z-index:1}
 /* motion: an iOS push for the player page, springy sheets, press feedback, bars that grow in */
 .shade{position:fixed;inset:0;z-index:29;background:#000;opacity:0;pointer-events:none;transition:opacity .44s cubic-bezier(.32,.72,0,1)}
@@ -2629,21 +2632,20 @@ function chart2(logs, market, line, ov, grow) {
     const hv = v !== null && v > 0 ? B - y(v) : 0;
     if (hv) g += `<rect class="bv" x="${x}" y="${y(v)}" width="${w}" height="${hv}" fill="${fill}"/>`;
     // the stat's label: inside the bar's foot when it fits, else just above the bar
-    let vy = hv >= 18 ? B - 3.5 : B - hv - 4, vin = hv >= 18;
+    const vin = hv >= 18, vy = vin ? B - 3.5 : B - hv - 4;
     if (num(m)) {
       const hm = B - ym(m);
       g += hm > 0 ? `<rect class="bm" x="${x + .65}" y="${ym(m) + .65}" width="${w - 1.3}" height="${Math.max(0, hm - .65)}" fill="none" stroke="#fff" stroke-width="1.1"/>`
         : `<line class="bm" x1="${x}" x2="${x + w}" y1="${B - .55}" y2="${B - .55}" stroke="#fff" stroke-width="1.1"/>`;
       // its label: inside the box's top when the box clears the bar by 34+, else just above the box's top
       let my = hm - hv >= 34 ? ym(m) + 18 : ym(m) - 5;
-      if (hm < hv && hm >= 34) my = ym(m) + 17;           // a tall box inside the bar: its label at its top, the stat's at the foot
-      else if (hm < hv && vin) {                         // a short box would cover the stat's label at the foot:
-        if (hv >= 40) {                                  // move that label to the bar's top, and this one inside its box
-          vy = B - hv + 16;                              // when the box fits it (else just above, below the stat's)
-          my = hm >= 16 ? ym(m) + 14 : Math.max(ym(m) - 5, vy + 13);
-        } else if (my > B - 20) my = B - hv - 5;         // or, in a short bar, put this one above the bar
+      if (hm < hv && hm >= 34) my = ym(m) + 17;           // a tall box inside the bar: its label at its top
+      else if (hm < hv && vin) {                         // a short box: its label just above it, clear of the stat's,
+        my = Math.min(ym(m) - 5, B - 19);                // which is always at the foot
+        if (B - my + 11 > hv) my = B - hv - 5;           // no room left in the bar: above the bar
       }
       if (!vin && Math.abs(my - vy) < 13) my = Math.min(my, vy) - 13;   // both above a short bar: stack them
+      if (v === null && l.dnp) my = Math.min(my, B - 20);                // above the DNP
       my = Math.max(my, T + 9);                                          // never above the plot
       g += `<text class="mn" x="${cx}" y="${my}" text-anchor="middle">${ov === "min" || ov === "usg" ? r1(m) : SIGNED_OV.has(ov) && m > 0 ? "+" + r1(m) : r1(m)}</text>`;
     }

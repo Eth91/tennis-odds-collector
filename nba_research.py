@@ -284,6 +284,17 @@ def _ro(path):
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=RO_WAIT_S) if path.exists() else None
 
 
+def _rows(q, sql, args=(), tries=3):
+    """The query's rows. A store still locked after the connection's own wait (RO_WAIT_S) is asked again, so a slow
+    collector write makes this build late, not lost."""
+    for i in range(tries):
+        try:
+            return q.execute(sql, args).fetchall()
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) or i == tries - 1:
+                raise
+
+
 def book_quotes(q, gids, markets=None):
     """{(gid, pid, market): {book: {"updated", "rungs": [[line, over, under]], "main"}}}, {(gid, pid): name},
     {book: newest collected_at}. nba_lines.board holds each book's latest board."""
@@ -294,8 +305,8 @@ def book_quotes(q, gids, markets=None):
     marks = ",".join("?" * len(gids))
     raw = defaultdict(lambda: defaultdict(lambda: [None, None]))
     upd = {}
-    for book, at, gid, pid, player, stat, line, side, odds in q.execute(
-            f"SELECT book, collected_at, gid, pid, player, stat, line, side, odds FROM board WHERE gid IN ({marks}) "
+    for book, at, gid, pid, player, stat, line, side, odds in _rows(
+            q, f"SELECT book, collected_at, gid, pid, player, stat, line, side, odds FROM board WHERE gid IN ({marks}) "
             f"AND pid IS NOT NULL", list(gids)):
         if stat not in (MARKETS if markets is None else markets) or odds is None:
             continue

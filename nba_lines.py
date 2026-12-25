@@ -290,6 +290,7 @@ def cycle(books=None, only_gids=None):
     con.executescript(DDL)
     report, failed = [], []
     for book in books:
+        con.commit()      # the last book lands before this one downloads: held open, the write lock shut every reader out
         t0 = time.time()
         scope = set(only_gids) if (only_gids and book == "fd") else None
         try:

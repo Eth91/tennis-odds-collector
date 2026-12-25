@@ -82,6 +82,29 @@ def check(mod):
     return ok
 
 
+def test_each_book_lands_before_the_next_downloads():
+    mod = importlib.reload(L)
+    d, state, saved = setup(mod)
+    seen = []
+
+    def fake_dk():                                                 # a reader, and a writer, while DraftKings downloads
+        c = sqlite3.connect(mod.DB, timeout=0)
+        seen.append(c.execute("SELECT COUNT(*) FROM board WHERE book='fd'").fetchone()[0])
+        c.execute("BEGIN IMMEDIATE")
+        c.rollback()
+        return [], ""
+    dk = mod.BOOKS.get("dk")
+    mod.BOOKS["dk"] = fake_dk
+    try:
+        assert mod.cycle(("fd", "dk")) == []
+        assert seen == [6]
+    finally:
+        mod.BOOKS["dk"] = dk
+        for k, v in saved.items():
+            setattr(mod.R, k, v)
+        importlib.reload(L)
+
+
 def test_partial():
     assert check(importlib.reload(L))
     importlib.reload(L)
