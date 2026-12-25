@@ -560,6 +560,10 @@ def test_page_controls_work_on_iphone():
     assert 'trends: "Trends"' not in html and 'movers: "Movers"' not in html and "list = onlyShow(list, ST);" in html
     assert 'if (ST.market === "trends") Object.assign(ST, {market: ORDER[0], trend: "1"});' in html and 'if (ST.market === "movers") Object.assign(ST, {market: ORDER[0], moved: "1"});' in html
     assert "data-only=" in html and "function trendCard(p)" in html and "${trendCard(p)}" in html
+    # the matchup in words on a Tough - Good scale, no letter grade; Stale last on the rail; the filter sheet has no form selects
+    assert "function muScale(gr)" in html and html.count("${muScale(gr)}") == 4 and '"Grade "' not in html and "function gauge(" not in html
+    assert '"double_double", "stale"];' in html and '["live"].concat(NFL_ORDER, "stale")' in html
+    assert "f-team" not in html and "data-ft=" in html and "data-fb=" in html
     # no badges and no VALUE on a prop's row (the user, 2026-12-24)
     row = html[html.index("function row(p) {"):html.index("function banners()")]
     assert 'class="tg' not in row and "injTag" not in row and "VALUE" not in row and "<i>ODDS</i>" in row
@@ -610,7 +614,7 @@ def test_page_controls_work_on_iphone():
     # the reference layout: game cards, a floating Props / Markets / Injuries bar, a books table
     assert all(k in html for k in ('class="gc"', 'data-view="', '["injuries", "Injuries"]', 'id="pbk"'))
     # the Watchlist is a filter now (an old #view=watch link lands on it); a teammate named in an injury read opens his prop
-    assert '["watch", "Watchlist"]' not in html and 'Object.assign(ST, {view: "props", watch: "1"})' in html and "data-wl=" in html
+    assert '["watch", "Watchlist"]' not in html and 'Object.assign(ST, {view: "props", watch: "1"})' in html and '["watch", ICON.star + "Watchlist"]' in html
     assert ".ijb[data-id]" in html and "function injView(" in html and 'ST.view === "injuries"' in html
     # the prop page's With / Without: any teammate, several at once, from the chip's sheet or the full filter sheet
     assert "function mateSheet(" in html and "data-mk2=" in html and "with: ms.filter(m => x.with[m.key]), without: ms.filter(m => x.without[m.key])" in html

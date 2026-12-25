@@ -335,8 +335,7 @@ svg.ch g.br:focus{outline:none} svg.ch g.br:focus-visible rect{stroke:var(--blue
 /* the Matchup page: a full page over the player's (the reference's measures, 402 pt wide) */
 #mp{z-index:32}
 .mpc{margin:6px 15.3px 0;padding:14px 14px 12px;border:1px solid #2a2a2a;border-radius:16px;background:linear-gradient(#171717,#111)}
-.mpg{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.mpg b{display:block;font-size:17px;font-weight:700} .mpg span{display:block;margin-top:2px;font-size:13px;color:#9a9a9a}
+.mpg{margin-bottom:8px} .mpg>span{display:block;margin-bottom:8px;font-size:13px;color:#9a9a9a}
 .mpc .kv{min-height:40px;font-size:14px;border-bottom-color:#262626}
 .mpft{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid #262626}
 .mpft>div{flex:1} .mpft span{display:block;font-size:15px;color:#8e8e8e} .mpft b{display:block;margin-top:2px;font-size:17px;font-weight:500;color:#8e8e8e}
@@ -483,9 +482,14 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .lin .mvo{color:#9a9a9a} .lin .mv.up{color:var(--grn)} .lin .mv.dn{color:var(--red)}
 /* the box score sheet: one height whatever is in it, so it never resizes while it rises; a skeleton of the box's shape */
 .sheet[data-kind="box"]{height:86vh}
-.sheet[data-kind="box"] .seg{position:relative}
-.sheet[data-kind="box"] .seg button{position:relative;z-index:1;background:none}
-.sheet[data-kind="box"] .seg .pill2{background:#313131}
+.sheet:is([data-kind="box"],[data-kind="filt"]) .seg{position:relative}
+.sheet:is([data-kind="box"],[data-kind="filt"]) .seg button{position:relative;z-index:1;background:none}
+.sheet:is([data-kind="box"],[data-kind="filt"]) .seg .pill2{background:#313131}
+/* Sort & filter: the page's own rails and chips; the teams scroll in one row to the sheet's edges, a from - to pair shares a capsule */
+.sheet[data-kind="filt"] .seg{background:#161616} .sheet[data-kind="filt"] .sg .chips{margin-top:0} .sheet[data-kind="filt"] .chip svg{width:13px;height:13px;margin-right:6px;fill:currentColor}
+.frl2{position:relative;flex-wrap:nowrap;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none} .frl2::-webkit-scrollbar{display:none} .frl2 .chip{flex:none} .frl2 img{width:17px;height:17px;margin-right:6px}
+.frg input{flex:1;min-width:0;width:0;height:35px;padding:0;border:0;border-radius:17.5px;background:none;color:#fff;font-size:16px;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.frg input::-webkit-inner-spin-button{display:none} .frg input::placeholder{color:#6e6e6e} .frg i{flex:none;font-style:normal;font-size:12.6px;color:#a1a1a1}
 .bxsk i,.bxsk b{position:relative;overflow:hidden;display:block;border-radius:8px;background:#141414}
 .bxsk i:nth-child(1){width:62%;height:30px;margin:2px auto 8px} .bxsk i:nth-child(2){width:34%;height:14px;margin:0 auto 14px}
 .bxsk i:nth-child(3){height:42px;border-radius:21px;margin-bottom:12px} .bxsk b{height:34px;margin-bottom:4px}
@@ -577,21 +581,30 @@ transition:color .25s}
 .tlg{position:absolute;left:0;top:89.5px;display:flex;align-items:center;justify-content:center;width:43.7px;height:43.7px;border-radius:50%}
 .tlg img{width:30px;height:30px}
 .hro-i{position:absolute;right:4px;bottom:0;height:143px;width:auto}
-.sg2{position:relative;height:93px;padding:0 15.3px}
-.cells{position:absolute;left:15.3px;top:14.1px;display:grid;grid-template-columns:73px 92px auto;row-gap:11.4px}
-.lnc b{gap:0} .lnc #lnb{min-width:30px;padding:0 3px;border:0;background:none;color:#fff;font:inherit;text-align:center}
-.lstp{position:relative;width:22px;height:22px;flex:none;padding:0;border:1px solid #3a3a3a;border-radius:11px;background:#181818;color:#fff;font-size:16px;font-stretch:100%;line-height:1}
-.lstp::after{content:"";position:absolute;inset:-9px -4px}
-.lstp:active{background:#2a2a2a;transform:scale(.88)}
-.cells>div,.cells>button{min-width:0;padding:0;border:0;background:none;text-align:left;color:#fff}
+.sg2{padding:14px 15.3px 0}
+/* the line: a capsule like the rails, the side and the stat with it; the steppers at its ends */
+.lnr{display:flex;align-items:center;height:42.4px;padding:0 3.5px;border:1px solid #2a2a2a;border-radius:21.2px;background:#161616}
+.lnr #lnb{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:100%;padding:0;border:0;background:none;color:#fff;font-size:15.4px;white-space:nowrap}
+.lnr #lnb b{font-weight:700} .lnr #lnb svg{flex:none;width:11px;height:8px;margin-left:2px;color:#a1a1a1}
+.lstp{position:relative;width:35px;height:35px;flex:none;padding:0;border:0;border-radius:17.5px;background:#313131;color:#fff;font-size:19px;line-height:1}
+.lstp::after{content:"";position:absolute;inset:-5px}
+.lstp:active{background:#3a3a3a;transform:scale(.88)}
+/* the list's hit-rate boxes, for his average, hit rate, rank and opponent */
+.cells{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:6.1px;margin-top:8.3px}
+.cells>div,.cells>button{min-width:0;display:flex;flex-direction:column;justify-content:center;height:46px;padding:0 2px;border:0;border-radius:5px;background:#222;text-align:center;color:#fff;overflow:hidden}
 .cells i{display:block;font-style:normal;font-size:12.6px;line-height:14px;color:#a1a1a1;white-space:nowrap}
-.cells b{display:flex;align-items:center;gap:1px;margin-top:3px;font-size:14.9px;font-stretch:62%;line-height:17px;font-weight:400;white-space:nowrap}
+.cells b{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:3px;font-size:15.6px;font-stretch:62%;line-height:18px;font-weight:500;white-space:nowrap}
 .cv{margin-left:5px;color:#a1a1a1;font-size:15px;line-height:1}
 .tri{font-size:11.5px;margin-right:1px}
 .cells .vs{color:#a1a1a1;font-size:14.9px;margin-right:3px} .tri.up{color:var(--grn)} .tri.dn{color:var(--red)}
-.muc{position:absolute;right:15.3px;top:13.1px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-width:94.4px;height:79.5px;padding:0;border:1px solid #2a2a2a;border-radius:13px;background:#131313;color:#fff;font-size:11.6px}
-.muc svg{margin:-4px 0 -2px}
+.muc{position:relative;display:block;width:100%;margin-top:8.3px;padding:10px 32px 9px 13px;border:1px solid #2a2a2a;border-radius:13px;background:#131313;color:#fff;text-align:left}
+.muc>.cv{position:absolute;right:13px;top:50%;margin-top:-9px;font-size:18px}
+.mus-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .mus-h b{font-size:15.4px;line-height:19px;font-weight:600} .mus-h span{font-size:12.6px;color:#a1a1a1;white-space:nowrap}
+.mus-t{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:9px 6px 8px}
+.mus-t i{height:5px;border-radius:2.5px;opacity:.28} .mus-t i.on{opacity:1}
+.mus-t .bad{background:var(--red)} .mus-t .mid{background:var(--yel)} .mus-t .good{background:var(--grn)}
+.mus-t u{position:absolute;top:-4px;width:13px;height:13px;margin-left:-6.5px;border:3px solid #131313;border-radius:50%;background:#fff;box-sizing:border-box;outline:1.5px solid #fff;outline-offset:-3px}
+.mus-f{display:flex;align-items:center;justify-content:space-between;font-size:12px;line-height:15px;color:#a1a1a1} .mus-f b{font-size:13.4px;font-weight:600;color:#fff}
 .c2w{position:relative;margin-top:11px;padding:0 15.3px;overflow-x:auto;scrollbar-width:none}
 .c2w::-webkit-scrollbar{display:none}
 svg.c2{display:block}
@@ -1296,7 +1309,7 @@ function when(g) {
 }
 const vs = p => p.team ? (p.home ? "vs " : "@ ") + p.opp : "";
 // ── list ──
-let MKT_TABS = ["live", "stale", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
+let MKT_TABS = ["live", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double", "stale"];
 const ALL_TABS = ["live", "stale"];  // tabs that span every market
 // Trends (nba_research_score.trend_side): the L10 and L20 hit rates both 1+ SD from what the price implies, the same
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
@@ -2182,30 +2195,28 @@ function sheetDrag() {
 function filterSheet() {
   const dr = Object.assign({}, ST, {sort: sortKey(ST.sort)}), teams = {};
   D.props.forEach(p => { if ((gameOf(p.gid) || {}).date === ST.date && p.team) teams[p.team] = 1; });
-  const opt = (v, lab, cur) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(lab)}</option>`;
   openSheet(`<h2 id="sht">Sort &amp; filter</h2>
-    <div class="sg"><span>Side</span><div class="seg" role="group" aria-label="Side"><button data-sd="over" aria-pressed="${dr.side === "over"}">Over</button><button data-sd="under" aria-pressed="${dr.side === "under"}">Under</button></div></div>
-    <div class="sg"><span>Show</span><div class="seg" role="group" aria-label="Show"><button data-wl="" aria-pressed="${!dr.watch}">All</button><button data-wl="1" aria-pressed="${!!dr.watch}">${ICON.star}Watchlist</button></div></div>
-    <div class="sg"><span>Only</span><div class="chips">${[["trend", "Trending"], ["moved", "Line moved"]].map(([k, lab]) => `<button class="chip" data-only="${k}" aria-pressed="${!!dr[k]}">${lab}</button>`).join("")}</div></div>
+    <div class="sg"><span>Side</span><div class="seg" role="group" aria-label="Side"><span class="pill2"></span><button data-sd="over" aria-pressed="${dr.side === "over"}">Over</button><button data-sd="under" aria-pressed="${dr.side === "under"}">Under</button></div></div>
+    <div class="sg"><span>Sportsbook</span><div class="seg" role="group" aria-label="Sportsbook"><span class="pill2"></span>${[["all", "Both"], ["fd", "FanDuel"], ["dk", "DraftKings"]].map(([k, lab]) => `<button data-fb="${k}" aria-pressed="${dr.book === k}">${lab}</button>`).join("")}</div></div>
+    <div class="sg"><span>Show only</span><div class="chips">${[["watch", ICON.star + "Watchlist"], ["trend", "Trending"], ["moved", "Line moved"]].map(([k, lab]) => `<button class="chip" data-only="${k}" aria-pressed="${!!dr[k]}">${lab}</button>`).join("")}</div></div>
     <div class="sg"><span>Sort by</span><div class="chips">${SORTS.filter(([k]) => k !== "cup" || cupSort()).map(([k, lab]) => `<button class="chip" data-sort="${k}" aria-pressed="${k === dr.sort}">${lab.replace(" hit rate", "").replace("Head-to-head", "H2H")}<span class="ar">${k === dr.sort ? (dr.dir === "desc" ? " ↓" : " ↑") : ""}</span></button>`).join("")}</div></div>
-    <label class="fl"><span>Team</span><select id="f-team">${opt("all", "All teams", dr.team)}${Object.keys(teams).sort().map(t => opt(t, t, dr.team)).join("")}</select></label>
-    <label class="fl"><span>Sportsbook</span><select id="f-book">${opt("all", "Both", dr.book)}${opt("fd", "FanDuel", dr.book)}${opt("dk", "DraftKings", dr.book)}</select></label>
-    <div class="two"><label class="fl"><span>Line from</span><input id="f-lmin" type="number" inputmode="decimal" step="0.5" value="${esc(dr.lmin)}"></label>
-    <label class="fl"><span>Line to</span><input id="f-lmax" type="number" inputmode="decimal" step="0.5" value="${esc(dr.lmax)}"></label></div>
-    <div class="two"><label class="fl"><span>Odds from</span><input id="f-omin" type="number" inputmode="numeric" placeholder="-200" value="${esc(dr.omin)}"></label>
-    <label class="fl"><span>Odds to</span><input id="f-omax" type="number" inputmode="numeric" placeholder="+150" value="${esc(dr.omax)}"></label></div>
+    <div class="sg"><span>Team</span><div class="chips frl2">${["all"].concat(Object.keys(teams).sort()).map(t => `<button class="chip" data-ft="${esc(t)}" aria-pressed="${dr.team === t}">${t === "all" ? "All" : logo(t, "") + esc(t)}</button>`).join("")}</div></div>
+    <div class="two">${[["l", "Line", "decimal", ' step="0.5"', "Min", "Max"], ["o", "Odds", "numeric", "", "-200", "+150"]].map(([k, lab, im, st, a, b]) => `<div class="sg"><span>${lab}</span><div class="seg frg"><input id="f-${k}min" type="number" inputmode="${im}"${st} placeholder="${a}" aria-label="${lab} from" value="${esc(dr[k + "min"])}"><i>to</i><input id="f-${k}max" type="number" inputmode="${im}"${st} placeholder="${b}" aria-label="${lab} to" value="${esc(dr[k + "max"])}"></div></div>`).join("")}</div>
     <div class="acts stk"><button class="btn" id="f-reset">Reset</button><button class="btn pri" id="f-ok"></button></div>`, s => {
-    const read = () => { dr.team = $("#f-team", s).value; dr.book = $("#f-book", s).value; ["lmin", "lmax", "omin", "omax"].forEach(k => dr[k] = $("#f-" + k, s).value); };
+    s.dataset.kind = "filt";
+    const segs = now => $$(".seg", s).forEach(b => slide(b, now)), read = () => { ["lmin", "lmax", "omin", "omax"].forEach(k => dr[k] = $("#f-" + k, s).value); };
     const upd = () => { read(); const f = favs(), n = sortProps(onlyShow(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ST.view === "big" || ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
-    $$("[data-sd]", s).forEach(b => b.onclick = () => { dr.side = b.dataset.sd; press("[data-sd]", x => x === b, s); upd(); });
-    $$("[data-wl]", s).forEach(b => b.onclick = () => { dr.watch = b.dataset.wl; press("[data-wl]", x => x === b, s); upd(); });
+    $$("[data-sd]", s).forEach(b => b.onclick = () => { dr.side = b.dataset.sd; press("[data-sd]", x => x === b, s); segs(); upd(); });
+    $$("[data-fb]", s).forEach(b => b.onclick = () => { dr.book = b.dataset.fb; press("[data-fb]", x => x === b, s); segs(); upd(); });
+    $$("[data-ft]", s).forEach(b => b.onclick = () => { dr.team = b.dataset.ft; press("[data-ft]", x => x === b, s); upd(); });
+    const tr = $(".frl2", s), t0 = $('[aria-pressed="true"]', tr); segs(true); if (t0) tr.scrollLeft = t0.offsetLeft - 60;
     $$("[data-only]", s).forEach(b => b.onclick = () => { const k = b.dataset.only; dr[k] = dr[k] ? "" : "1"; b.setAttribute("aria-pressed", !!dr[k]); upd(); });
     $$("[data-sort]", s).forEach(b => b.onclick = () => {
       const k = b.dataset.sort;
       if (k === dr.sort) dr.dir = dr.dir === "desc" ? "asc" : "desc"; else { dr.sort = k; dr.dir = k === "player" || k === "line" ? "asc" : "desc"; }
       press("[data-sort]", x => x.dataset.sort === dr.sort, s); $$("[data-sort] .ar", s).forEach(a => a.textContent = a.parentNode.dataset.sort === dr.sort ? (dr.dir === "desc" ? " ↓" : " ↑") : "");
     });
-    $$("select,input", s).forEach(e => e.onchange = e.oninput = upd);
+    $$("input", s).forEach(e => e.onchange = e.oninput = upd);
     $("#f-ok", s).onclick = () => { read(); Object.assign(ST, {side: dr.side, sort: dr.sort, dir: dr.dir, team: dr.team, book: dr.book, lmin: dr.lmin, lmax: dr.lmax, omin: dr.omin, omax: dr.omax, watch: dr.watch, trend: dr.trend, moved: dr.moved}); save(); closeSheet(); renderList(); tabbar(); };
     $("#f-reset", s).onclick = () => { Object.assign(ST, {side: "over", sort: "hit10", dir: "desc"}); closeSheet(); resetFilters(); };
     upd();
@@ -2434,19 +2445,19 @@ function oppSet(table, tier, n) {
   return out;
 }
 function grade(p, side) {
-  const c = p.ctx || {}, r = c.dvp_rank || c.def_rank, n = c.teams;
+  const c = p.ctx || {}, dvp = !!c.dvp_rank, r = c.dvp_rank || c.def_rank, n = c.teams;
   if (!r || !n || n < 2) return null;
-  let q = (r - 1) / (n - 1);                       // 0 = the toughest, 1 = the softest
-  if (side === "under") q = 1 - q;
-  return {q: q, g: q >= .8 ? "A" : q >= .6 ? "B" : q >= .4 ? "C" : q >= .2 ? "D" : "F"};
+  const q = (r - 1) / (n - 1), k = rankCls(r, n, side);        // q: 0 = the toughest defense, 1 = the softest (flipped for an under)
+  return {q: side === "under" ? 1 - q : q, r: r, n: n, k: k, c: {good: "up", mid: "md", bad: "dn"}[k], w: {good: "Good", mid: "Average", bad: "Tough"}[k] + " matchup",
+          vs: `${p.opp || ""} vs ${dvp ? GRPN[c.group] || "his position" : "everyone"}`};
 }
-function gauge(gr) {
-  const R = 31, C = 2 * Math.PI * R, arc = C * .75, col = !gr ? "#48484a" : gr.q >= .6 ? "#28da8e" : gr.q >= .4 ? "#ffd60a" : "#ff3b30";
-  const fill = gr ? arc * Math.max(.06, gr.q) : 0;
-  return `<svg viewBox="0 0 80 80" width="53" height="53" aria-hidden="true"><g transform="rotate(135 40 40)">` +
-    `<circle cx="40" cy="40" r="${R}" fill="none" stroke="#1d3a2e" stroke-width="7" stroke-linecap="round" stroke-dasharray="${arc} ${C}"/>` +
-    `<circle cx="40" cy="40" r="${R}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${fill} ${C}"/></g>` +
-    `<text x="40" y="51" text-anchor="middle" font-size="31" font-weight="500" fill="${col}">${gr ? gr.g : "–"}</text></svg>`;
+// how good the matchup is for the side shown, in words and on a Tough - Good scale: the opponent's rank against his
+// position in this stat, colored by thirds as the list's DvP box is
+function muScale(gr) {
+  if (!gr) return '<div class="mus"><div class="mus-h"><b>Matchup</b><span>Not ranked yet</span></div></div>';
+  return `<div class="mus"><div class="mus-h"><b class="${gr.c}">${gr.w}</b><span>${esc(gr.vs)}</span></div>
+    <div class="mus-t" aria-hidden="true">${["bad", "mid", "good"].map(k => `<i class="${k}${k === gr.k ? " on" : ""}"></i>`).join("")}<u style="left:${(gr.q * 100).toFixed(1)}%"></u></div>
+    <div class="mus-f"><span>Tough</span><b class="num">${ord(gr.r)} of ${gr.n}</b><span>Good</span></div></div>`;
 }
 // ov = the log key drawn as white outline boxes over the stat bars (min / fga / fg3a / fta / usg), or null
 function chart2(logs, market, line, ov, grow) {
@@ -2871,14 +2882,15 @@ function updateProp(mode) {
   const ovOn = k => forMarket(k, p.market) && !!(DT.open[k] || DT.ranges[k]);
   const ov = DT.ovs.slice().reverse().find(ovOn) || Object.keys(OVL).find(ovOn) || null;
   // cells
-  if (!rest) $("#pcells").innerHTML = `<div class="cells">
+  if (!rest) $("#pcells").innerHTML = `<div class="lnr"><button class="lstp" data-lst="-1" aria-label="Lower the line">−</button>
+      <button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${side === "under" ? "Under" : "Over"} <b>${line}</b> ${esc(NAME[p.market])}${ICON.down}</button>
+      <button class="lstp" data-lst="1" aria-label="Raise the line">+</button></div>
+    <div class="cells">
       <div><i>${esc(winLab)}${DT.q ? " " + DT.q + "Q" : ""} AVG</i><b>${s.avg === null ? "–" : tri(s.avg > line) + r1(s.avg)}</b></div>
-      <div class="lnc"><i>LINE</i><b><button class="lstp" data-lst="-1" aria-label="Lower the line">−</button><button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${line}</button><button class="lstp" data-lst="1" aria-label="Raise the line">+</button></b></div>
-      <div><i>PROP</i><b>${esc(NAME[p.market])}</b></div>
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
       <div><i>OPPONENT</i><b>${opp}</b></div></div>
-      <button class="muc" id="mub">${gauge(gr)}<span>Matchup <span class="cv">›</span></span></button>`;
+    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muScale(gr)}<span class="cv">›</span></button>`;
   // chart
   if (!rest) {
   cw.innerHTML = chart2(win, p.market, line, ov, !first);
@@ -3337,7 +3349,7 @@ function lineSheet(p) {
     $("#ls-ok", s).onclick = done;
   });
 }
-// ── the Matchup page (from the gauge): the grade and its parts, then "<OPP> Team Defense": the opponent's recent games
+// ── the Matchup page (from the matchup scale): the scale and its parts, then "<OPP> Team Defense": the opponent's recent games
 // against players of a position (NBA: the five, by starting slot), each with his result, closing line and over price
 // (docs/vs/{TEAM}.json, nba_vs); a row opens that game's box score ──
 let MUP = null;
@@ -3383,7 +3395,7 @@ function renderMatchup() {
       <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mps" aria-label="Search">${ICON.search}</button><button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg">${gauge(gr)}<div><b>${gr ? "Grade " + gr.g : "Not graded yet"}</b><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span></div></div>
+      <div class="mpg"><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span>${muScale(gr)}</div>
       <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}</b></div>
       <div class="kv"><span>Def Rank · points allowed</span><b>${rk(c.def_rank, c.teams)}</b></div>
       <div class="kv"><span>Pace</span><b>${c.pace_rank ? ord(c.pace_rank) + " fastest" : "—"}</b></div>
@@ -3722,7 +3734,7 @@ function nflHead(pid, big) {                                  // ESPN's photo by
   return id ? espnHead(id, big) : (pl && pl.headshot) || "";
 }
 const NFL_CFG = {
-  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live", "stale"].concat(NFL_ORDER),
+  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live"].concat(NFL_ORDER, "stale"),
   NAME: {pass_yds: "Passing Yards", pass_tds: "Passing TDs", pass_att: "Pass Attempts", pass_comp: "Completions", pass_int: "Interceptions",
          long_comp: "Longest Completion", rush_yds: "Rushing Yards", rush_att: "Rush Attempts", long_rush: "Longest Rush", rec: "Receptions",
          rec_yds: "Receiving Yards", long_rec: "Longest Reception", rush_rec_yds: "Rush + Rec Yards", pass_rush_yds: "Pass + Rush Yards",
@@ -4043,7 +4055,7 @@ function nflMatchup() {
       <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg">${gauge(gr)}<div><b>${gr ? "Grade " + gr.g : "Not graded yet"}</b><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span></div></div>
+      <div class="mpg"><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span>${muScale(gr)}</div>
       <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}${c.allow !== undefined ? ` <small class="mut">${r1(c.allow)} a game · league ${r1(c.lg)}</small>` : ""}</b></div>
       <div class="kv"><span>Points allowed</span><b>${rk(c.def_rank, c.teams)}${T.pa ? ` <small class="mut">${r1(T.pa)} a game</small>` : ""}</b></div>
       <div class="kv"><span>${esc(p.opp)} pace</span><b>${c.pace_rank ? ord(c.pace_rank) + " most plays" : "—"}${T.plays ? ` <small class="mut">${r1(T.plays)} a game</small>` : ""}</b></div>
@@ -4475,7 +4487,7 @@ function nhlMatchup() {
       <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg">${gauge(gr)}<div><b>${gr ? "Grade " + gr.g : "Not graded yet"}</b><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span></div></div>
+      <div class="mpg"><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span>${muScale(gr)}</div>
       <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}${c.allow !== undefined ? ` <small class="mut">${r1(c.allow)} a game · league ${r1(c.lg)}</small>` : ""}</b></div>
       <div class="kv"><span>Goals allowed</span><b>${rk(c.def_rank, c.teams)}${T.ga !== undefined ? ` <small class="mut">${r1(T.ga)} a game</small>` : ""}</b></div>
       <div class="kv"><span>Shots allowed</span><b>${rk(T.sa_rank, c.teams)}${T.sa !== undefined ? ` <small class="mut">${r1(T.sa)} a game</small>` : ""}</b></div>
