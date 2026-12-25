@@ -105,6 +105,27 @@ def test_each_book_lands_before_the_next_downloads():
         importlib.reload(L)
 
 
+def test_a_reader_in_the_way_loses_nothing():
+    p = pathlib.Path(tempfile.mkdtemp()) / "s.sqlite"
+    w = sqlite3.connect(p, timeout=0)
+    w.execute("CREATE TABLE t(a)")
+    w.executemany("INSERT INTO t VALUES (?)", [(i,) for i in range(5)])
+    w.commit()
+    r = sqlite3.connect(p)
+    cur = r.execute("SELECT a FROM t")
+    cur.fetchone()                                                 # a reader part way through
+    w.execute("INSERT INTO t VALUES (99)")
+    assert L.save(w, tries=1, must=False) is False                 # not yet: carried to the next save
+    try:
+        L.save(w)
+        raise AssertionError("must raise")
+    except sqlite3.OperationalError:
+        pass
+    cur.close()
+    assert L.save(w) is True
+    assert r.execute("SELECT COUNT(*) FROM t").fetchone() == (6,)
+
+
 def test_partial():
     assert check(importlib.reload(L))
     importlib.reload(L)

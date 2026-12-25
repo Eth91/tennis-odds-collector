@@ -45,6 +45,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import nfl_common as C
+from nba_lines import save
 
 HERE = Path(__file__).resolve().parent
 DB = Path(os.environ.get("NFL_LINES_DB", HERE / "nfl_lines.sqlite"))
@@ -474,9 +475,10 @@ def cycle(books=None, now=None, sched=None, roster=None, fetchers=None, db=None,
 
     con = sqlite3.connect(db or DB_, timeout=60)
     con.executescript(DDL)
+    con.execute("PRAGMA cache_spill=OFF")      # as nba_lines: a spilled batch locks every reader out until the commit
     report, failed = [], []
     for book in books:
-        con.commit()      # the last book lands before this one downloads: held open, the write lock shut every reader out
+        save(con, tries=1, must=False)      # the last book lands before this one downloads; if a reader is in the way, with this one
         t0 = time.time()
         try:
             got = fetchers[book]()
@@ -558,7 +560,7 @@ def cycle(books=None, now=None, sched=None, roster=None, fetchers=None, db=None,
         report.append(f"   {book} stats: {dict(sorted(stats.items()))}")
         if unresolved:
             report.append(f"   {book} unresolved names: {sorted(unresolved)[:8]}")
-    con.commit()
+    save(con)
     con.close()
     print(f"[{ts}] {lg.label} lines -> {Path(db or DB_).name}")
     for line in report:
