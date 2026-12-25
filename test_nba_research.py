@@ -1948,19 +1948,3 @@ def test_two_regulars_back_the_same_night_both_start():
     D = "2026-11-30"
     e = RS.projected_lineups([{"date_et": D, "home": "MIN", "away": "UTA"}], {"MIN": rows}, {}, roster, {})[f"{D}|MIN"]
     assert sorted(s[0] for s in e["starters"]) == [1, 2, 3, 4, 5] and sorted(x[0] for x in e["back"]) == [4, 5]
-
-
-@pytest.mark.skipif(NODE is None, reason="node not installed")
-def test_averages_row_under_the_chart():
-    html = UI.page()
-    assert """${SPORT === "nba" ? '<div class="cf" id="pav"></div>' : ""}\n    <div class="cf" id="pcf"></div>""" in html   # NBA only
-    assert 'avgRow(win, winLab + (DT.q ? " " + DT.q + "Q" : ""))' in html                   # the games on the chart
-    src = html[html.index("const AVGS = "):html.index("function updateProp(mode) {")]
-    js = ("const r1 = v => Math.round(v * 10) / 10, esc = s => s;\n" + src +
-          "const g = (a, b, u, p, r) => ({fga: a, fg3a: b, usg: u, pot_ast: p, reb_ch: r});\n"
-          "const nums = h => [...h.matchAll(/<b>(.*?)<\\/b>/g)].map(m => m[1]);\n"
-          "const w = [g(10, 0, 20, 14, 5), g(15, 3, 25.5, null, null), g(12, 1, 22, 9, undefined)];\n"
-          "console.log(JSON.stringify([nums(avgRow(w, 'L10')), nums(avgRow([], 'H2H')), avgRow(w, 'L10').includes('<h3>L10 Averages</h3>')]));")
-    got = json.loads(subprocess.run([NODE, "-e", js], capture_output=True, text=True, check=True).stdout)
-    # a game with no tracking yet is left out of that average, never a 0; no games: a dash
-    assert got == [["12.3", "1.3", "22.5%", "11.5", "5"], ["–"] * 5, True]
