@@ -246,7 +246,7 @@ color:#fff;font-size:13px;font-weight:500}
 .scrim.on{pointer-events:auto}
 .scrim.on{opacity:1}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:86vh;overflow-y:auto;padding:8px 16px calc(var(--sb) + 16px);
-border-top:1px solid #2a2a2a;border-radius:20px 20px 0 0;background:#0c0c0c;box-shadow:0 -12px 40px rgba(0,0,0,.6);
+border-top:1px solid #2a2a2a;border-radius:20px 20px 0 0;background:#0c0c0c;box-shadow:0 -12px 40px rgba(0,0,0,.6),0 120px 0 #0c0c0c,0 240px 0 #0c0c0c;
 transform:translateY(100%);overscroll-behavior:contain}
 .sheet.on{transform:none}
 .sheet:focus{outline:none}
@@ -544,7 +544,7 @@ details.log summary{display:flex;justify-content:space-between;align-items:cente
 font-size:13px;font-weight:600;color:var(--l2);text-transform:uppercase;letter-spacing:.03em}
 details.log summary::-webkit-details-marker{display:none}
 details.log summary:after{content:"Show";text-transform:none;letter-spacing:0;color:var(--blue);font-weight:500;font-size:15px}
-details.log[open] summary:after{content:"Hide"}
+details.log[open]:not(.shut) summary:after{content:"Hide"}
 table{width:100%;margin-top:8px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th{padding:6px 4px;border-bottom:.5px solid var(--sep);font-size:11px;font-weight:600;color:var(--l3);text-align:left}
 td{padding:9px 4px;border-bottom:.5px solid var(--sep)}
@@ -638,7 +638,7 @@ background:#161616;overflow-x:auto;scrollbar-width:none}
 .wc i{display:block;font-style:normal;font-size:10.7px;font-weight:500;color:#fff}
 .wc b{display:block;font-size:11.8px;font-weight:700}
 .wc b.up{color:var(--grn)} .wc b.dn{color:var(--red)}
-#mtl button[aria-pressed="true"],.wc[aria-pressed="true"],.tbc button[aria-pressed="true"]{background:none}
+#mtl button[aria-pressed="true"],#pml button[aria-pressed="true"],.wc[aria-pressed="true"],.tbc button[aria-pressed="true"]{background:none}
 .wc:disabled{opacity:.35}
 .qrow{display:flex;margin:9.6px 15.3px 0}
 .qcap{height:35px;padding:0 3px;border-radius:17.5px}
@@ -772,7 +772,7 @@ svg.pjh text{fill:#8e8e8e;font-size:10px}
 .bkr2.alt .bl,.bkr2 .na{color:#5f5f5f}
 /* capsule pills that slide to the pressed button */
 .pill2{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#313131;pointer-events:none;opacity:0;
-transition:transform .36s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
+transition:transform .36s cubic-bezier(.32,.72,0,1),width .36s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
 .tbc{position:relative}
 .tbc .pill2{background:rgba(255,255,255,.13)}
 .tbc button{z-index:1}
@@ -780,7 +780,14 @@ transition:transform .36s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:tran
 .shade{position:fixed;inset:0;z-index:29;background:#000;opacity:0;pointer-events:none;transition:opacity .44s cubic-bezier(.32,.72,0,1)}
 .shade.on{opacity:.5}
 .snap{transition:none!important}
-.cb,.fc,.wc,.gc,.gc0,.mt button,.tbc button,.tbf,.muc,.lnp,.chip,.seg button,.btn,.opt,.cells button{transition:transform .16s ease,background-color .22s,color .22s}
+/* a press goes down at once and comes back softly */
+.cb,.fc,.wc,.gc,.gc0,.mt button,.tbc button,.tbf,.muc,.lnp,.chip,.seg button,.btn,.opt,.cells button,.lstp,.lnr #lnb,.lus,.rcp,.rc,.vsm,.ca,.lk,.usr,.cbp,.cbl .x,.sx .clr,.bkr2 button,.lr,.ijb,.ijt{transition:transform .32s cubic-bezier(.32,.72,0,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+:is(.cb,.fc,.wc,.gc,.gc0,.mt button,.tbc button,.tbf,.muc,.lnp,.chip,.seg button,.btn,.cells button,.lstp,.lnr #lnb,.lus,.rcp,.rc,.vsm,.ca,.lk,.cbp,.cbl .x,.bkr2 button,.ijb):active{transition-duration:.09s}
+.lus:active,.rcp:active,.rc:active,.vsm:active,.ca:active,.cbp:active,.cbl .x:active,.bkr2 button:active,button.ijb:active{transform:scale(.95)}
+.lnr #lnb:active,.lk:active,.usr:active{opacity:.6} .lr:active{background:#1c1c1c}
+/* the chart and the wheel move from what they showed to what they show */
+svg.c2 .bv{transition:y .36s cubic-bezier(.32,.72,0,1),height .36s cubic-bezier(.32,.72,0,1),fill .24s} svg.c2 .ln{transition:transform .36s cubic-bezier(.32,.72,0,1)}
+svg.c2 .bm{animation:fade .3s ease} .muc circle{transition:stroke-dasharray .5s cubic-bezier(.32,.72,0,1)}
 .cb:active,.fc:active,.gc:active,.gc0:active,.tbf:active,.muc:active,.lnp:active,.chip:active,.btn:active{transform:scale(.94)}
 .wc:active,.mt button:active,.tbc button:active,.seg button:active,.cells button:active{transform:scale(.92)}
 .opt:active{background:rgba(255,255,255,.06)}
@@ -818,7 +825,7 @@ svg.c2 g.br{transition:opacity .2s}
 .rp.in{animation:rpin .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes rpin{from{opacity:0;transform:translateY(-8px)}}
 .pr{content-visibility:auto;contain-intrinsic-size:auto 113px}
-@media (prefers-reduced-motion:reduce){.sheet,.pill2,.shade{transition:none!important}svg.c2.grow *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sheet,.pill2,.shade{transition:none!important}svg.c2 *,.muc circle,.lstp{animation:none!important;transition:none!important}}
 
 """
 
@@ -1615,6 +1622,88 @@ function slideAll() {
   if (snap.length) { void snap[0][0].offsetWidth; snap.forEach(x => { x[0].style.transition = ""; }); }
   AFTER.splice(0).forEach(f => f());
 }
+// a rail scrolled so its pressed button sits in the middle
+function railTo(rl, smooth) {
+  const b = rl && $('[aria-pressed="true"]', rl);
+  if (b) rl.scrollTo({left: b.offsetLeft - (rl.clientWidth - b.offsetWidth) / 2, behavior: smooth && !REDUCED ? "smooth" : "auto"});
+}
+// new markup written over the old in place: what stays keeps its element (its press, its scroll, its picture, and so its
+// transitions), only what differs is touched. An empty element with an id is a slot the caller fills: its content stays
+const MKEYS = ["mk", "win", "q", "r", "k", "v", "wo", "mw", "mo", "rk", "ps", "ll", "lst", "dg", "dm", "gid"];
+const mkey = n => n.nodeType !== 1 ? "#" + n.nodeType : n.nodeName + "|" + (n.id || MKEYS.map(k => n.dataset[k] || "").join("|"));
+function morph(el, html) { const t = document.createElement("template"); t.innerHTML = html; morphKids(el, t.content); }
+function morphKids(a, b) {
+  let o = a.firstChild;
+  Array.from(b.childNodes).forEach(n => {
+    const k = mkey(n);
+    let m = o;
+    if (n.nodeType === 1) while (m && mkey(m) !== k) m = m.nextSibling; else if (m && mkey(m) !== k) m = null;
+    if (!m) { a.insertBefore(n, o); return; }
+    while (o !== m) { const x = o.nextSibling; o.remove(); o = x; }
+    o = m.nextSibling;
+    if (n.nodeType !== 1) { if (m.data !== n.data) m.data = n.data; return; }
+    Array.from(n.attributes).forEach(x => { if (m.getAttribute(x.name) !== x.value) m.setAttribute(x.name, x.value); });
+    Array.from(m.attributes).forEach(x => { if (!n.hasAttribute(x.name) && !(x.name === "style" && (m.nodeName === "IMG" || m.classList.contains("pill2")))) m.removeAttribute(x.name); });
+    if (n.firstChild || !(n.id && m.firstChild)) morphKids(m, n);
+  });
+  while (o) { const x = o.nextSibling; o.remove(); o = x; }
+}
+// a box whose content changes size: its height glides, so what is under it slides instead of jumping (h0: its height
+// now, when the caller has read it already)
+function resize(el, f, h0) {
+  if (!el || REDUCED || document.hidden || !el.firstChild) { f(); return; }
+  const h = h0 === undefined ? el.offsetHeight : h0;
+  if (el._g) { el._g.cancel(); el._g = null; }
+  f();
+  afterWrites(() => {
+    const h1 = el.offsetHeight, clip = "inset(0px -30px 0px -30px)";
+    if (Math.abs(h1 - h) > 2) el._g = el.animate([{height: h + "px", clipPath: clip}, {height: h1 + "px", clipPath: clip}], {duration: 320, easing: EASE});
+  });
+}
+// a box that has just been put in unfolds; one on its way out folds up, then goes
+function fold(el, open) {
+  if (REDUCED || document.hidden) { if (!open) el.remove(); return; }
+  const c = getComputedStyle(el), full = {height: el.offsetHeight + "px", paddingTop: c.paddingTop, paddingBottom: c.paddingBottom, opacity: 1};
+  const none = {height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0};
+  el.style.overflow = "hidden";
+  const a = el.animate(open ? [none, full] : [full, none], {duration: open ? 320 : 260, easing: EASE, fill: open ? "none" : "forwards"});
+  if (open) a.onfinish = () => { el.style.overflow = ""; }; else { a.onfinish = () => el.remove(); setTimeout(() => el.remove(), 400); }
+}
+// a page or sheet moved from where it is now, also when a tap catches it mid-slide
+function glide(el, axis, to, ms) {
+  const run = el.getAnimations().filter(a => a.playState === "running"), off = `translate${axis}(100%)`;
+  const from = run.length ? getComputedStyle(el).transform : el.style.transform || (to === "none" ? off : "none");
+  run.forEach(a => a.cancel());
+  return el.animate([{transform: from}, {transform: to === "none" ? "none" : off}], {duration: ms, easing: EASE});
+}
+// a sheet whose content changes height while it is up: its top edge glides to the new height
+function sheetSize(s, f) {
+  if (REDUCED || document.hidden || s.hidden || !s.classList.contains("on")) { f(); return; }
+  const h = s.offsetHeight, run = s.getAnimations(), y = run.length ? new DOMMatrix(getComputedStyle(s).transform).m42 : 0;
+  f();
+  const d = s.offsetHeight - h;
+  if (Math.abs(d) < 2) return;
+  run.forEach(a => a.cancel());
+  s.animate([{transform: `translateY(${d + y}px)`}, {transform: "none"}], {duration: 360, easing: EASE});
+}
+// heavy work that nobody asked for (a refresh in the background) waits until no finger is down, nothing scrolls and
+// nothing moves (for still ms), up to max ms, so it does not land in the middle of a slide
+let STIR = 0;
+const stir = () => { STIR = Date.now(); };
+["pointerdown", "touchmove", "scroll", "click"].forEach(k => document.addEventListener(k, stir, {capture: true, passive: true}));
+const moving = () => document.getAnimations().some(a => a.playState === "running" && a.effect && isFinite(a.effect.getComputedTiming().endTime));
+const calm = (max, still = 600) => new Promise(ok => {
+  const t0 = Date.now(), look = () => { if (document.hidden || Date.now() - t0 > max || (Date.now() - STIR > still && !PDOWN && !moving())) ok(); else setTimeout(look, 120); };
+  look();
+});
+// a face fades in the first time it arrives
+const FACES = new Set();
+document.addEventListener("load", e => {
+  const i = e.target;
+  if (i.nodeName !== "IMG" || !i.matches(".hs,.hro-i") || FACES.has(i.src)) return;
+  FACES.add(i.src);
+  if (!REDUCED && !document.hidden) i.animate([{opacity: 0}, {opacity: 1}], {duration: 240, easing: "ease-out"});
+}, true);
 function press(sel, test, root) { $$(sel, root).forEach(b => b.setAttribute("aria-pressed", test(b))); }
 function render() {
   const app = $("#app");
@@ -1661,7 +1750,7 @@ function recentAdd(p) {
   try { const r = recents().filter(x => x[0] !== p.pid); r.unshift([p.pid, p.player, p.team || ""]); localStorage.setItem(LS("pickz_recent"), JSON.stringify(r.slice(0, 8))); } catch (e) {}
 }
 function recentShow(on) {
-  const old = $("#rcn"); if (old) old.remove();
+  const old = $("#rcn"); if (old) { old.id = ""; if (on) old.remove(); else fold(old, false); }
   const r = recents(), lst = $("#lst");
   if (!on || !r.length || !lst || ST.view !== "props" || ST.q.trim()) return;
   const box = document.createElement("div");
@@ -1669,7 +1758,7 @@ function recentShow(on) {
   box.innerHTML = '<div class="lhd"><span>Recent</span></div><div class="rcs">' + r.map(([pid, name, team]) =>
     `<button class="rcp" data-vp="${pid}" aria-label="${esc(name)}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${esc(team)}</i></button>`).join("") + "</div>";
   lst.prepend(box);
-  swapIn(box);
+  fold(box, true);
 }
 function searchPlayers(q) {
   const n = ++SRCH_N;
@@ -1826,11 +1915,11 @@ function injToggle(b) {
   if (open) INJ_OPEN.add(k); else INJ_OPEN.delete(k);
   b.setAttribute("aria-expanded", open);
   const nx = b.nextElementSibling;
-  if (nx && nx.classList.contains("ijp")) nx.remove();
+  if (nx && nx.classList.contains("ijp")) { if (open) nx.remove(); else fold(nx, false); }
   if (!open) return;
   const [team, pid] = k.split("|");
   const e = ((((D.inj_report || {})[ST.date + "|" + team]) || {}).players || []).find(x => String(x.pid) === pid);
-  if (e) b.insertAdjacentHTML("afterend", injPanel(Object.assign({team: team}, e)));
+  if (e) { b.insertAdjacentHTML("afterend", injPanel(Object.assign({team: team}, e))); fold(b.nextElementSibling, true); }
 }
 function injView() {
   if (!D.games.some(g => g.date === ST.date)) return '<div class="empty"><b>No games</b></div>';
@@ -1929,7 +2018,7 @@ function luMins(e, key) {
 // opening and closing glide: the list's height and the table ease together on the sheets' curve, from wherever a
 // second tap catches them; reduced motion: instant
 document.addEventListener("click", ev => {
-  const s = ev.target.closest(".lmn > summary");
+  const s = ev.target.closest(".lmn > summary,.log > summary");
   if (!s) return;
   ev.preventDefault();
   const d = s.parentNode, w = d.querySelector(".lmw"), t = w.firstElementChild, shut = d.open && !d.classList.contains("shut");
@@ -2134,7 +2223,7 @@ function bindTop() {
   $("#dvpb").onclick = () => dvpSheet();
 }
 function bindHead() {
-  $$("[data-market]").forEach(b => b.onclick = () => { if (ST.market === b.dataset.market) return; ST.market = b.dataset.market; save(); press("[data-market]", x => x === b); slide($("#mtl")); renderList(); swapIn($("#lst")); });
+  $$("[data-market]").forEach(b => b.onclick = () => { if (ST.market === b.dataset.market) return; ST.market = b.dataset.market; save(); press("[data-market]", x => x === b); slide($("#mtl")); renderList(); swapIn($("#lst")); afterWrites(() => railTo($("#mtl"), true)); });
   const gcs = $("#gcs");
   const toDay = (d, gid) => { AUTO_DAY = false; ST.date = d; ST.gid = gid; save(); render(); swapIn($("#lst"));
     const on = $('.gc[aria-pressed="true"]', gcs); afterWrites(() => { gcs.scrollLeft = on ? on.offsetLeft - 60 : 0; }); };
@@ -2162,7 +2251,7 @@ function openSheet(html, bind) {
   const go = () => {
     if (s.hidden || s.classList.contains("on")) return;
     s.classList.add("on"); sc.classList.add("on");
-    if (!REDUCED && !document.hidden) s.animate([{transform: "translateY(100%)"}, {transform: "none"}], {duration: 420, easing: EASE});
+    if (!REDUCED && !document.hidden) glide(s, "Y", "none", 420);
   };
   requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 150);
   const f = TOUCH ? s : s.querySelector("button, select, input, [tabindex]"); if (f) f.focus({preventScroll: true});
@@ -2170,13 +2259,13 @@ function openSheet(html, bind) {
 function closeSheet() {
   const s = $("#sheet"), sc = $("#scrim");
   if (s.hidden || s.dataset.closing) return;
-  const from = s.style.transform || "none";
   s.dataset.closing = 1;
+  const out = REDUCED || document.hidden ? null : glide(s, "Y", "off", 340);      // from where it is: at rest, dragged, or still rising
   s.classList.remove("on"); sc.classList.remove("on"); s.style.transform = "";
   const n = SHEET_N, done = () => { if (n !== SHEET_N || !s.dataset.closing) return; delete s.dataset.closing; s.hidden = sc.hidden = true; s.innerHTML = ""; };
   // the timer also ends it where animations are held (a background tab), so a clear scrim can never be left blocking taps
-  if (REDUCED || document.hidden) done();
-  else { s.animate([{transform: from}, {transform: "translateY(100%)"}], {duration: 340, easing: EASE}).finished.then(done, done); SHEET_T = setTimeout(done, 400); }
+  if (!out) done();
+  else { out.finished.then(done, done); SHEET_T = setTimeout(done, 400); }
   if (!TOUCH && SHEET_FOCUS && document.body.contains(SHEET_FOCUS)) SHEET_FOCUS.focus({preventScroll: true});
 }
 // drag a sheet down from its top (or anywhere once it is scrolled to the top) to dismiss it
@@ -2190,14 +2279,14 @@ function sheetDrag() {
   s.addEventListener("touchmove", e => {
     if (y0 === null) return;
     dy = e.touches[0].clientY - y0;
-    if (!live && dy > 6 && s.scrollTop <= 0) { live = true; s.classList.add("drag"); }
+    if (!live && dy > 6 && s.scrollTop <= 0) { live = true; s.classList.add("drag"); $("#scrim").style.transition = "none"; }
     if (live) { e.preventDefault(); s.style.transform = `translateY(${Math.max(0, dy)}px)`; $("#scrim").style.opacity = Math.max(0, 1 - dy / 400); }
   }, {passive: false});
   const end = e => {
     if (y0 === null) return;
     y0 = null;
     if (!live) return;
-    s.classList.remove("drag"); $("#scrim").style.opacity = "";
+    s.classList.remove("drag"); $("#scrim").style.transition = $("#scrim").style.opacity = "";
     const v = dy / Math.max(1, e.timeStamp - t0);
     if (dy > 110 || v > .45) closeSheet();
     else { const from = s.style.transform; s.style.transform = ""; if (!REDUCED) s.animate([{transform: from}, {transform: "none"}], {duration: 300, easing: EASE}); }
@@ -2254,7 +2343,7 @@ function scoreSheet() {
   openSheet('<h2 id="sht">Scorecard <span class="tg tf">NOT A BET</span></h2><div class="note" style="font-size:14px">Loading…</div>', () => {});
   const s = $("#sheet"), n = SHEET_N;
   s.dataset.kind = "score";
-  const fill = html => { if (SHEET_N === n && !s.hidden) { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Scorecard <span class="tg tf">NOT A BET</span></h2>' + html; const d = $("#sc-ok", s); if (d) d.onclick = closeSheet; } };
+  const fill = html => { if (SHEET_N === n && !s.hidden) { sheetSize(s, () => { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Scorecard <span class="tg tf">NOT A BET</span></h2>' + html; }); const d = $("#sc-ok", s); if (d) d.onclick = closeSheet; } };
   const pc = x => (x * 100).toFixed(1) + "%";
   fetch(SPORT + "_research_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
     if (!j.props) { fill('<div class="empty"><b>No graded games yet</b></div><div class="acts stk"><button class="btn pri" id="sc-ok">Done</button></div>'); return; }
@@ -2300,7 +2389,7 @@ function dvpSheet(grp, mkt) {
     $("#dv-ok", s).onclick = closeSheet;
   };
   const redraw = (g2, m2) => { const s = $("#sheet"), y = s.scrollTop; dvpSheet(g2, m2); s.scrollTop = y; };
-  if (!$("#sheet").hidden && $("#sheet").dataset.kind === "dvp") { $("#sheet").innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; bind($("#sheet")); }
+  if (!$("#sheet").hidden && $("#sheet").dataset.kind === "dvp") { sheetSize($("#sheet"), () => morph($("#sheet"), '<div class="grab" aria-hidden="true"></div>' + html)); bind($("#sheet")); }
   else { openSheet(html, bind); $("#sheet").dataset.kind = "dvp"; }
 }
 // ── player page ──
@@ -2388,7 +2477,7 @@ function openProp(id, push) {
   const go = () => {
     if (!CUR || pg.classList.contains("on")) return;
     pg.classList.add("on"); $(".shade").classList.add("on");
-    if (!REDUCED && !document.hidden) pg.animate([{transform: "translateX(100%)"}, {transform: "none"}], {duration: 440, easing: EASE});
+    if (!REDUCED && !document.hidden) glide(pg, "X", "none", 440);
   };
   requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 150);
   if (!TOUCH) setTimeout(() => { const b = $("#pg .bk"); if (b) b.focus({preventScroll: true}); }, 50);
@@ -2406,7 +2495,7 @@ function closeProp(instant) {
   const done = () => { if (!CUR && !pg.hidden) { pg.hidden = true; PX = null; idle(() => { if (!CUR && pg.hidden) pg.innerHTML = ""; }); } };
   pg.classList.remove("on");
   if (instant || REDUCED) { sh.classList.add("snap"); sh.classList.remove("on"); void sh.offsetWidth; sh.classList.remove("snap"); done(); }
-  else { sh.classList.remove("on"); pg.animate([{transform: "none"}, {transform: "translateX(100%)"}], {duration: 380, easing: EASE}).finished.then(done, done); setTimeout(done, 440); }
+  else { sh.classList.remove("on"); glide(pg, "X", "off", 380).finished.then(done, done); setTimeout(done, 440); }
   const id = CUR; CUR = null;
   const b = !TOUCH && id && document.querySelector(`.pr[data-id="${CSS.escape(id)}"]`); if (b) b.focus({preventScroll: true});
 }
@@ -2540,12 +2629,13 @@ function chart2(logs, market, line, ov, grow) {
     g += `<text class="xl" x="${cx}" y="${B + 17.4}" text-anchor="middle">${d}</text><text class="xl" x="${cx}" y="${B + 30.5}" text-anchor="middle">${l.home ? "" : "@"}${esc(l.opp)}</text></g>`;
     o.push(g);
   });
-  o.push(`<line x1="0" x2="${W}" y1="${y(line)}" y2="${y(line)}" stroke="#fff" stroke-width=".9"/>`);
-  const lab = `<text class="lx" x="0" y="${y(line) - 5.2}">${line}</text>`;
-  if (!pin) { o.push(lab + "</svg>"); return o.join(""); }
-  o.push("</svg>");
+  const ln = `<g class="ln" style="transform:translateY(${y(line).toFixed(2)}px)">`;
+  o.push(`${ln}<line x1="0" x2="${W}" y1="0" y2="0" stroke="#fff" stroke-width=".9"/>`);
+  const lab = `<text class="lx" x="0" y="-5.2">${line}</text>`;
+  if (!pin) { o.push(lab + "</g></svg>"); return o.join(""); }
+  o.push("</g></svg>");
   // the strip covers the scroller's side margin too (15.3), so nothing scrolls past on its left
-  return `<div class="c2s"><svg class="c2 c2y" width="${AX + 15.3}" height="${H}" aria-hidden="true"><g transform="translate(15.3 0)">${axis}<line x1="0" x2="${AX}" y1="${y(line)}" y2="${y(line)}" stroke="#fff" stroke-width=".9"/>${lab}</g></svg>${o.join("")}</div>`;
+  return `<div class="c2s"><svg class="c2 c2y" width="${AX + 15.3}" height="${H}" aria-hidden="true"><g transform="translate(15.3 0)">${axis}${ln}<line x1="0" x2="${AX}" y1="0" y2="0" stroke="#fff" stroke-width=".9"/>${lab}</g></g></svg>${o.join("")}</div>`;
 }
 // every rung either book posts: the hit rate there (this window and filters), the fair price, each book's price on
 // the side. Tap a rung to use it. Green = better than fair; the HIT colors follow the list's rule (hbox).
@@ -2607,7 +2697,7 @@ function projScoreSheet() {
   }).join("");
   const vds = (B.verdicts || []).map(v => { const m = /^(.*):\s*(YES|NO)\b\s*(.*?)\.?$/.exec(v);
     return m ? `<div class="kv"><span>${esc(m[1])}${m[3] ? ` <small>${esc(m[3])}</small>` : ""}</span><b class="${m[2] === "YES" ? "up" : "dn"}">${m[2]}</b></div>` : `<div class="kv"><span>${esc(v)}</span></div>`; }).join("");
-  const fill = html => { if (SHEET_N === n && !s.hidden) { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Model scorecard <span class="tg tf">NOT A BET</span></h2>' + html; const d = $("#ps-ok", s); if (d) d.onclick = closeSheet; } };
+  const fill = html => { if (SHEET_N === n && !s.hidden) { sheetSize(s, () => { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Model scorecard <span class="tg tf">NOT A BET</span></h2>' + html; }); const d = $("#ps-ok", s); if (d) d.onclick = closeSheet; } };
   fetch("nba_proj_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     const fwd = j && j.graded ? `<div class="kv"><span>graded since ${esc(j.from || "")}</span><b>${j.graded} props</b></div>
       <div class="kv"><span>log loss</span><b>model ${f4(j.model_logloss)} · blend ${f4(j.blend_logloss)}${j.close_logloss != null ? " · close " + f4(j.close_logloss) : ""}</b></div>
@@ -2761,10 +2851,10 @@ function renderProp(mode) {
     return `<button class="rc" data-rel="${esc(o.id)}"><div class="nm">${esc(o.player.split(" ").slice(-1)[0])} ${esc(short(o.market))}</div><div class="sub">${o.main === null ? "alt lines" : "O/U " + o.main}</div></button>`;
   }).join("");
   const live = p.live && g.state !== "pregame" ? `<div class="box0" style="margin:12px 15.3px 0" role="status"><div class="live"><span class="tg ${g.state === "live" ? "tl" : "tn"}">${g.state === "live" ? "LIVE" : "FINAL"}</span>${p.live.value} ${esc(short(p.market))}${SPORT === "nfl" ? "" : ` in ${p.live.min} min`}</div><div class="note">${esc(g.label || "")}${g.score ? " · " + esc(g.away) + " " + g.score[0] + " – " + esc(g.home) + " " + g.score[1] : ""} · box score ${ago(g.updated)}</div></div>` : "";
-  pg.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
+  const body = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
       <div class="ph-t"><b>${esc(p.player)}</b><span>${esc(team[0])}</span></div><span class="sp2"></span>
       ${p.v ? "" : `<button class="cb" id="cmb" aria-label="Add to combo" aria-pressed="${inCombo(p.id)}">${ICON.combo}</button>`}<button class="cb" id="shr" aria-label="Share">${ICON.share}</button><button class="cb${fav ? " fav" : ""}" id="fav" aria-label="Favorite" aria-pressed="${fav}">${ICON.star}</button></div>
-    <nav class="mt" aria-label="Markets"><div class="mt-in">${mkts.map(m => `<button data-mk="${m}" aria-pressed="${m === p.market}">${TAB[m]}</button>`).join("")}</div></nav>
+    <nav class="mt" aria-label="Markets"><div class="mt-in" id="pml"><span class="pill2"></span>${mkts.map(m => `<button data-mk="${m}" aria-pressed="${m === p.market}">${TAB[m]}</button>`).join("")}</div></nav>
     <div class="hro"><div class="hro-l"><h2>${esc(p.player)}</h2><div class="hro-s">${esc(team[0])}</div><div class="hro-s">${esc((SPORT === "nba" && VS_GRP.some(x => x[0] === c.group) ? POSN[c.group] : POSN[c.pos]) || c.pos || "")}</div>
       <div class="tlg" style="background:${team[1]}">${logo(p.team, "")}</div></div>
       <img class="hro-i" alt="" decoding="async" src="${heroSrc(p.pid)}" onerror="this.style.visibility='hidden'"></div>
@@ -2783,6 +2873,10 @@ function renderProp(mode) {
     <div id="pstat"></div>
     <div class="sec2" id="plog"></div>
     <div class="end"></div>`;
+  // another stat of the same player, or a refresh: the page stays and only what differs changes
+  const kept = mode !== "open" && !!PX && PX.p.pid === p.pid && !!$("#pml", pg);
+  if (kept) morph(pg, body); else pg.innerHTML = body;
+  slide($("#pml"), !kept); afterWrites(() => railTo($("#pml"), kept));
   const stat = `<div class="sec2"><h3>Availability</h3><div class="box0">${arows.join("")}</div></div>
     ${rel ? `<div class="sec2"><h3>Related Props</h3><div class="rel" style="margin:0;padding:0">${rel}</div></div>` : ""}
     ${p.flag ? `<div class="sec2"><h3>Engine</h3><div class="box0"><span class="tg tf" style="margin:0 6px 0 0">SHADOW · NOT A BET</span>${esc(p.flag.tier)} at ${p.flag.line} · ${p.flag.card === 1 ? "on the card" : "logged only" + (p.flag.why ? " (" + esc(p.flag.why.toLowerCase()) + ")" : "")}</div></div>` : ""}
@@ -2792,7 +2886,7 @@ function renderProp(mode) {
   if (DT.q && !QD.get(p.pid)) { DT.line = DT.qFrom === null ? DT.line : DT.qFrom; Object.assign(DT, {q: null, qFrom: null}); }
   PX = {p: p, g: g, full: logs, logs: DT.q ? quarterLogs(logs, QD.get(p.pid), DT.q) : logs, c: c, without: without, wins: wins, stat: stat, statDone: false};
   $("#pg .bk").onclick = () => history.back();
-  const ph = $(".ph", pg); pg.onscroll = () => ph.classList.toggle("tt", pg.scrollTop > 150);
+  const ph = $(".ph", pg); pg.onscroll = () => ph.classList.toggle("tt", pg.scrollTop > 150); if (kept) pg.onscroll();
   ph.onclick = e => { if (!e.target.closest("button")) pg.scrollTo({top: 0, behavior: REDUCED ? "auto" : "smooth"}); };
   $("#fav", pg).onclick = () => { toggleFav(p.pid); const f = $("#fav", pg), on = favs().indexOf(p.pid) >= 0; f.classList.toggle("fav", on); f.setAttribute("aria-pressed", on); f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop"); if (ST.watch && ST.view !== "injuries") renderList(); };
   const cmb = $("#cmb", pg);
@@ -2891,7 +2985,7 @@ function updateProp(mode) {
   const first = !!mode && mode !== "rest", opening = mode === "open", rest = mode === "rest";
   const {p, g, logs, c, without, wins} = PX, pg = $("#pg"), line = DT.line, side = ST.side;
   const cw = $("#chw"), sl = first ? 0 : cw.scrollLeft, atEnd = first || sl + cw.clientWidth >= cw.scrollWidth - 4;   // reads, before any write
-  const fl = $$("#pcf .fcs").map(x => x.scrollLeft);
+  const fl = $$("#pcf .fcs").map(x => x.scrollLeft), fh = first ? 0 : $("#pcf").offsetHeight;
   const f = chartF(p, g, c, without);
   const base = filterLogs(logs, f);
   const win = windowed(base, DT.win, D.season, p.opp);
@@ -2905,7 +2999,7 @@ function updateProp(mode) {
   const ovOn = k => forMarket(k, p.market) && !!(DT.open[k] || DT.ranges[k]);
   const ov = DT.ovs.slice().reverse().find(ovOn) || Object.keys(OVL).find(ovOn) || null;
   // cells
-  if (!rest) $("#pcells").innerHTML = `<div class="lnr"><button class="lstp" data-lst="-1" aria-label="Lower the line">−</button>
+  if (!rest) morph($("#pcells"), `<div class="lnr"><button class="lstp" data-lst="-1" aria-label="Lower the line">−</button>
       <button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${side === "under" ? "Under" : "Over"} <b>${line}</b> ${esc(NAME[p.market])}${ICON.down}</button>
       <button class="lstp" data-lst="1" aria-label="Raise the line">+</button></div>
     <div class="stm"><div class="cells">
@@ -2913,10 +3007,13 @@ function updateProp(mode) {
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
       <div><i>OPPONENT</i><b>${opp}</b></div></div>
-    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muWheel(gr)}<span>MATCHUP<span class="cv">›</span></span></button></div>`;
+    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muWheel(gr)}<span>MATCHUP<span class="cv">›</span></span></button></div>`);
   // chart
   if (!rest) {
-  cw.innerHTML = chart2(win, p.market, line, ov, !first);
+  // the same games again (a line, a stat, an overlay): the bars and the line move to their new places; other games grow in
+  const games = win.map(l => l.gid).join(), again = !!win.length && cw.dataset.g === games && !!$("svg", cw);
+  if (again) morph(cw, chart2(win, p.market, line, ov, false)); else cw.innerHTML = chart2(win, p.market, line, ov, !first);
+  cw.dataset.g = games;
   afterWrites(() => { cw.scrollLeft = atEnd ? cw.scrollWidth : sl; });
   boxWarm(win);
   // window capsule
@@ -2969,8 +3066,9 @@ function updateProp(mode) {
     Object.keys(DT.ranges).some(k => forMarket(k, p.market)) || Object.keys(DT.without).some(k => DT.without[k]) ||
     Object.keys(DT.with).some(k => DT.with[k]) || Object.keys(DT.open).some(k => DT.open[k] && forMarket(k, p.market));
   if (!rest) {
-    $("#pcf").innerHTML = `<div class="cf-h"><h3>Chart Filters</h3><button class="ca" id="clr"${anyF ? "" : " hidden"}>Clear All</button></div>
+    const cf = `<div class="cf-h"><h3>Chart Filters</h3><button class="ca" id="clr"${anyF ? "" : " hidden"}>Clear All</button></div>
       <div class="fcs">${chips.join("")}</div>${mchips.length ? `<div class="fcs fcw">${mchips.join("")}</div>` : ""}${panels}`;
+    if (first) morph($("#pcf"), cf); else resize($("#pcf"), () => morph($("#pcf"), cf), fh);
     const fx = $$("#pcf .fcs"); afterWrites(() => fx.forEach((x, i) => { x.scrollLeft = fl[i] || 0; })); }   // each row keeps its place when a chip re-renders it
   // below the fold: drawn once the page has slid in (opening), so the tap's frame holds only what shows
   if (!opening) { $("#pgs").innerHTML = gameScript(p, g, logs, line, side); $("#psc").innerHTML = schedCard(p, g, logs, line, side); if (SPORT === "nba") refsRow(p, g); }
@@ -2991,9 +3089,9 @@ function updateProp(mode) {
   }).join("");
   const fr = fair.p === null ? "" : `<div class="bkr2 fr"><span>Fair</span><span class="bl">${line}</span><span>${american(1 / fair.p)}</span><span>${american(1 / (1 - fair.p))}</span></div>`;
   $("#pproj").innerHTML = SPORT === "nfl" ? nflUsageCard(p, win) : SPORT === "nhl" ? nhlUsageCard(p, win) : projCard(p, line, side);
-  $("#pbk").innerHTML = `<div class="bkh"><span>BOOKS</span><button class="lnp" id="lnp" aria-haspopup="dialog" aria-label="Line ${line}">LINE${ICON.down}</button><span>OVER</span><span>UNDER</span></div>${bk}${fr}
+  morph($("#pbk"), `<div class="bkh"><span>BOOKS</span><button class="lnp" id="lnp" aria-haspopup="dialog" aria-label="Line ${line}">LINE${ICON.down}</button><span>OVER</span><span>UNDER</span></div>${bk}${fr}
     <div class="sec2"><h3>Alt Lines · ${side === "under" ? "Under" : "Over"}</h3>${ladder(p, win, side, line, (wins.find(w => w[0] === DT.win) || ["", "L10"])[1])}</div>
-    <div class="sec2"><h3>Line Movement</h3>${histChart(p)}</div>`;
+    <div class="sec2"><h3>Line Movement</h3>${histChart(p)}</div>`);
   }
   // game log
   const logRows = win.slice().reverse().map(l => {
@@ -3002,7 +3100,7 @@ function updateProp(mode) {
     return `<tr><td>${esc(l.date.slice(5).replace("-", "/"))}</td><td>${l.home ? "" : "@"}${esc(l.opp)}${l.team !== p.team ? " <span style='color:var(--l3)'>(" + esc(l.team) + ")</span>" : ""}</td><td class="r">${lc[0][1](l) ?? "–"}</td><td class="r">${lc[1][1](l) ?? "–"}</td><td class="r"><b>${v === null ? "–" : v}</b></td><td class="r">${r}</td></tr>`;
   }).join("");
   const lg = $("#plog"), wasOpen = !!$("details", lg) && $("details", lg).open;
-  lg.innerHTML = `<details class="log"${wasOpen ? " open" : ""}><summary>Game Log${DT.q ? " · " + DT.q + "Q" : ""} · ${win.length}</summary><table><thead><tr><th>Date</th><th>Opp</th><th class="r">${logCols(p)[0][0]}</th><th class="r">${logCols(p)[1][0]}</th><th class="r">${esc(short(p.market))}</th><th class="r">${line}</th></tr></thead><tbody>${logRows || '<tr><td colspan="6">No games.</td></tr>'}</tbody></table></details>`;
+  lg.innerHTML = `<details class="log"${wasOpen ? " open" : ""}><summary>Game Log${DT.q ? " · " + DT.q + "Q" : ""} · ${win.length}</summary><div class="lmw"><table><thead><tr><th>Date</th><th>Opp</th><th class="r">${logCols(p)[0][0]}</th><th class="r">${logCols(p)[1][0]}</th><th class="r">${esc(short(p.market))}</th><th class="r">${line}</th></tr></thead><tbody>${logRows || '<tr><td colspan="6">No games.</td></tr>'}</tbody></table></div></details>`;
   bindLive(p, logs, without);
 }
 // game script: tonight's spread (FanDuel) and how he does in lopsided games: a final margin of 15+ against 10 or less
@@ -3226,6 +3324,11 @@ function comboPill() {
   const n = D ? comboLegs().length : 0;
   if (!b) { b = document.createElement("button"); b.id = "cbp"; b.className = "cbp glass"; b.setAttribute("aria-haspopup", "dialog"); b.onclick = comboSheet; document.body.appendChild(b); }
   const was = b.hidden ? 0 : +(b.dataset.n || 0);
+  if (!n && was && !REDUCED && !document.hidden) {                    // emptied: it drops away as it came
+    document.body.classList.remove("cbon"); b.dataset.n = 0;
+    b.animate([{opacity: 1, transform: "none"}, {opacity: 0, transform: "translateY(16px) scale(.9)"}], {duration: 240, easing: EASE}).onfinish = () => { b.hidden = !comboLegs().length; };
+    return;
+  }
   b.hidden = !n; document.body.classList.toggle("cbon", n > 0);       // room under the last row for the button
   b.innerHTML = `${ICON.combo}<span>Combo</span><b>${n}</b>`; b.dataset.n = n;
   if (REDUCED || document.hidden || !n || n === was) return;
@@ -3244,11 +3347,12 @@ function comboSheet() {
     const tbl = C.n ? `<table class="gst cbt"><thead><tr><th>Game</th>${legs.map(({p}) => `<th>${esc(lastName(p.player))} <small>${esc(short(p.market))}</small></th>`).join("")}<th></th></tr></thead><tbody>
       ${C.games.slice().reverse().map(x => { const lg = logsOf(legs[0].p).find(y => y.gid === x.gid) || {};
         return `<tr><td>${esc(x.date.slice(5).replace("-", "/"))} <small>${lg.home ? "" : "@"}${esc(lg.opp || "")}</small></td>${x.vals.map((v, i) => `<td class="${x.hits[i] ? "up" : "dn"}">${v}</td>`).join("")}<td>${x.all ? "✓" : ""}</td></tr>`; }).join("")}</tbody></table>` : "";
-    s.innerHTML = `<div class="grab" aria-hidden="true"></div><h2 id="sht">Combo</h2>${legs.map(legRow).join("")}
+    const body = `<div class="grab" aria-hidden="true"></div><h2 id="sht">Combo</h2>${legs.map(legRow).join("")}
       <div class="seg cbw" role="group" aria-label="Games"><span class="pill2"></span>${wins.map(([k, lab]) => `<button data-cw="${k}" aria-pressed="${k === CMB_W}">${lab}</button>`).join("")}</div>
       <div class="cbres">${legs.length < 2 ? '<div class="empty"><b>Add another prop</b></div>' : !C.n ? `<div class="cbr"><div><b class="num">–</b><span>No games together</span></div><div><b class="num">${C.indep === null ? "–" : Math.round(C.indep * 100) + "%"}</b><span>If unrelated</span></div></div>` : `
       <div class="cbr"><div><b class="num">${C.k}/${C.n}</b><span>All hit</span></div><div><b class="num">${Math.round(C.rate * 100)}%</b><span>Together</span></div><div><b class="num">${Math.round(C.indep * 100)}%</b><span>If unrelated</span></div></div>${tbl}`}</div>
       <div class="acts stk"><button class="btn" id="cb-clr">Clear</button><button class="btn pri" id="cb-ok">Done</button></div>`;
+    sheetSize(s, () => { s.innerHTML = body; });
     $$("[data-rm]", s).forEach(b => b.onclick = () => { comboSave(comboLegs().filter(l => l.id !== b.dataset.rm)); syncCmb(); draw(s); });
     const seg = $(".cbw", s);
     if (from && from !== CMB_W) {                              // the pill slides from the window it left; the numbers rise in
@@ -3405,9 +3509,16 @@ function muRailOn(mp) {
   slide(rail, true);
   $$("[data-gr]", rail).forEach(b => b.onclick = () => {
     if (b.dataset.gr === MUP.grp) return;
+    const from = MUP.grp;
     MUP.grp = b.dataset.gr; MUP.more = false;
-    if (SPORT !== "nba") { renderMatchup(); return; }          // its stats differ by position
-    press("[data-gr]", x => x === b, rail); slide(rail); $("#mpk", mp).innerHTML = muCard(); vsTable();
+    if (SPORT !== "nba") {                                     // its stats differ by position: a new page, the pill sliding from the old one
+      renderMatchup();
+      const rl = $("#mpr", mp);
+      press("[data-gr]", x => x.dataset.gr === from, rl); slide(rl, true);
+      press("[data-gr]", x => x.dataset.gr === MUP.grp, rl); requestAnimationFrame(() => slide(rl)); swapIn($("#vst"));
+      return;
+    }
+    press("[data-gr]", x => x === b, rail); slide(rail); $("#mpk", mp).innerHTML = muCard(); vsTable(); swapIn($("#vst"));
   });
 }
 function openMatchup(p, push) {
@@ -3420,20 +3531,20 @@ function openMatchup(p, push) {
   renderMatchup();
   mp.scrollTop = 0;
   (SPORT !== "nba" ? Promise.resolve({rows: (D.vs || {})[p.opp] || []}) : fetch(`vs/${encodeURIComponent(p.opp || "")}.json`).then(r => r.ok ? r.json() : null).catch(() => null))
-    .then(j => { if (MUP && MUP.p === p) { MUP.rows = j && j.rows || []; vsTable(); } });
+    .then(j => { if (MUP && MUP.p === p) { MUP.rows = j && j.rows || []; vsTable(); swapIn($("#vst")); } });
   const go = () => {
     if (!MUP || mp.classList.contains("on")) return;
     mp.classList.add("on");
-    if (!REDUCED && !document.hidden) mp.animate([{transform: "translateX(100%)"}, {transform: "none"}], {duration: 440, easing: EASE});
+    if (!REDUCED && !document.hidden) glide(mp, "X", "none", 440);
   };
   requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 150);
 }
 function closeMatchup(instant) {
-  const mp = $("#mp"), done = () => { if (!MUP && !mp.hidden) { mp.hidden = true; mp.innerHTML = ""; } };
+  const mp = $("#mp"), done = () => { if (!MUP && !mp.hidden) { mp.hidden = true; idle(() => { if (!MUP && mp.hidden) mp.innerHTML = ""; }); } };
   MUP = null;
   mp.classList.remove("on");
   if (instant || REDUCED) done();
-  else { mp.animate([{transform: "none"}, {transform: "translateX(100%)"}], {duration: 380, easing: EASE}).finished.then(done, done); setTimeout(done, 440); }
+  else { glide(mp, "X", "off", 380).finished.then(done, done); setTimeout(done, 440); }
 }
 // the card's scale and boxes, for the position on the rail
 function muCard() {
@@ -3518,7 +3629,7 @@ function vsTable() {
   el.innerHTML = `${sum}<table class="vs"><colgroup><col style="width:35.5%"><col style="width:16%"><col style="width:15.5%"><col style="width:16%"><col></colgroup>
     <thead><tr><th>PLAYER</th><th>RESULT</th><th>LINE</th><th>ODDS</th><th>DATE</th></tr></thead><tbody>${rows.map(tr).join("")}</tbody></table>
     ${all.length > 5 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
-  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
+  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };
   $$("tr[data-g]", el).forEach(t => { t.onclick = () => boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid});
     t.onpointerdown = () => boxGet(t.dataset.g).catch(() => {}); });
 }
@@ -3968,6 +4079,7 @@ function prefetchOther() {
   if (DATA[other] || (navigator.connection && navigator.connection.saveData)) return;
   OTHER_T = setTimeout(() => fetch(dataUrl(other) + "?t=" + Date.now(), {cache: "no-store"})
     .then(r => { if (!r.ok) return null; const m = r.headers.get("Last-Modified"); return r.text().then(t => [t, m]); })
+    .then(x => calm(600000, 2500).then(() => x))
     .then(x => x && idle(() => { if (DATA[other] || other === SPORT) return; DATA[other] = JSON.parse(x[0]); LASTMOD[other] = x[1] || LASTMOD[other]; }))
     .catch(() => {}), 4000);
 }
@@ -4432,7 +4544,7 @@ function nflVsTable() {
       return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb">${r[6][mk]}</span></td><td>${+wk}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
 
     ${all.length > 8 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
-  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
+  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };
   $$("tr[data-g]", el).forEach(t => { t.onclick = () => boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid});
     t.onpointerdown = () => boxGet(t.dataset.g).catch(() => {}); });
 }
@@ -4594,7 +4706,7 @@ function nhlVsTable() {
       const d = r[0].slice(5).split("-").map(Number).join("/");
       return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb">${r[6][mk]}</span></td><td>${r[6].min === null || r[6].min === undefined ? "–" : (+r[6].min).toFixed(1)}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
     ${all.length > 10 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
-  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
+  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };
   $$("tr[data-g]", el).forEach(t => { t.onclick = () => boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid});
     t.onpointerdown = () => boxGet(t.dataset.g).catch(() => {}); });
 }
@@ -4645,7 +4757,8 @@ function redrawPage() {
   REDRAW = false;
   if (!CUR) return;
   const pg = $("#pg"), py = pg.scrollTop, logOpen = !!$("#plog details[open]");
-  renderProp(); pg.scrollTop = py;
+  const cx = $("#chw"), sx = cx ? cx.scrollLeft : 0;
+  renderProp(); pg.scrollTop = py; afterWrites(() => { const c2 = $("#chw"); if (c2 && cx === c2) c2.scrollLeft = sx; });
   const d = $("#plog details"); if (d && logOpen) d.open = true;
 }
 document.addEventListener("pointerdown", () => { PDOWN = true; }, true);
@@ -4657,6 +4770,7 @@ function load() {
   const sp = SPORT;
   return fetch(dataUrl() + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status);
       if (sp === SPORT) LAST_MOD = r.headers.get("Last-Modified") || LAST_MOD; return r.text(); })
+    .then(text => D ? calm(4000).then(() => text) : text)            // a refresh lands between movements, never in one
     .then(text => {
       const j = JSON.parse(text);
       if (sp !== SPORT) { DATA[sp] = j; return true; }              // switched sports while it downloaded: keep it for later

@@ -1082,6 +1082,11 @@ def test_page_boots_from_its_last_copy_and_animates_swaps():
     assert 'if (FRESH && (Date.now() - iso(D.generated_at).getTime()) / 60000 > 10) out.push("Feed delayed");' in html
     assert "function prefetch() { if (SPORT === \"nba\") { refsLoad(); rolesLoad(); playerIndex(); } prefetchOther(); }" in html and "setTimeout(prefetch, 1500)" in html
     # swaps rise in; Over / Under, the combo window and the Injuries switch slide their pills; Live's bars grow on entry
+    # smooth: a tap writes over what is there (the pressed button, the photo and the chart stay), pages and sheets move
+    # from where they are, boxes that open push what is under them, and a background refresh waits for a still screen
+    assert "if (kept) morph(pg, body); else pg.innerHTML = body;" in html and "if (again) morph(cw, chart2(" in html
+    assert 'glide(pg, "X", "off", 380)' in html and 'glide(s, "Y", "off", 340)' in html and "m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };" in html
+    assert ".then(text => D ? calm(4000).then(() => text) : text)" in html
     assert html.count("swapIn(") >= 9 and '<span class="ou" role="group" aria-label="Side"><span class="pill2">' in html
     assert '<div class="seg cbw" role="group" aria-label="Games"><span class="pill2">' in html and ".lvin .lvbar i{" in html
 
@@ -1410,7 +1415,7 @@ console.log(JSON.stringify([ids(luMins({starters: five, min}, "k")), ids(luMins(
 
 def test_minutes_list_glides_open_and_shut():
     html = UI.page()
-    assert 'const s = ev.target.closest(".lmn > summary");' in html and "ev.preventDefault();" in html
+    assert 'const s = ev.target.closest(".lmn > summary,.log > summary");' in html and "ev.preventDefault();" in html
     assert "if (REDUCED) { d.open = !d.open; return; }" in html
     # from wherever a second tap catches it: the height now and the table's opacity now (shut: 0, though a browser
     # that keeps a closed list's layout still measures it full)
