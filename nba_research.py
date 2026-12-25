@@ -322,14 +322,16 @@ TRK_MAX_PER_MIN = (1.0, 1.4)
 
 def tracking(trk, pids):
     """{(date, pid): (potential assists, rebound chances)} from nba_tracking.sqlite. The Rebounding feed omits
-    players with no rebound chances, so a tracked game without a rebounding value is 0 chances."""
+    players with no rebound chances, so a tracked game without a rebounding value is 0 chances. A night NBA.com has
+    posted part way: the games it has (table posted), until the whole night is stored in tracking."""
     out = {}
     if trk is None or not pids:
         return out
     pids = list(pids)
-    for i in range(0, len(pids), 400):
+    have = {t for (t,) in trk.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    for table, i in [(t, i) for t in ("posted", "tracking") if t in have for i in range(0, len(pids), 400)]:
         chunk = pids[i:i + 400]
-        for d, pid, pa, rc in trk.execute(f"SELECT date, player_id, potential_ast, reb_chances FROM tracking "
+        for d, pid, pa, rc in trk.execute(f"SELECT date, player_id, potential_ast, reb_chances FROM {table} "
                                           f"WHERE player_id IN ({','.join('?' * len(chunk))})", chunk):
             out[(d, pid)] = (pa, rc if rc is not None else (0 if pa is not None else None))
     return out

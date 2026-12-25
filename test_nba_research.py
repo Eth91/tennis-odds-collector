@@ -1202,6 +1202,17 @@ def test_a_slate_leaves_when_its_last_game_ends():
     assert built(NOW)["dates"][0] == GD                                            # still being played: the night stays
 
 
+def test_tracking_reads_a_night_posted_part_way():
+    c = sqlite3.connect(":memory:")
+    for t in ("tracking", "posted"):
+        c.execute(f"CREATE TABLE {t} (date TEXT, player_id INTEGER, potential_ast REAL, reb_chances REAL)")
+    c.execute("INSERT INTO tracking VALUES ('2026-12-22', 1, 9, 6)")
+    c.executemany("INSERT INTO posted VALUES (?, ?, ?, ?)", [("2026-12-23", 1, 14, 5), ("2026-12-23", 2, 3, None), ("2026-12-22", 1, 1, 1)])
+    assert RS.tracking(c, [1, 2]) == {("2026-12-22", 1): (9, 6), ("2026-12-23", 1): (14, 5), ("2026-12-23", 2): (3, 0)}
+    c.execute("DROP TABLE posted")                                  # a store from before the table
+    assert RS.tracking(c, [1, 2]) == {("2026-12-22", 1): (9, 6)}
+
+
 def test_projected_lineups_fill_in_for_who_is_out():
     # MIN, 10 games: A B C D E start; when E sat (3 games) F started; G and H come off the bench (G more minutes)
     box = lambda i, five, bench: (f"m{i}", f"2026-10-{10 + i}", "2026-27",

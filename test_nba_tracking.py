@@ -115,9 +115,12 @@ def check_complete(mod):
     done = lambda: {d for (d,) in con.execute("SELECT date FROM fetched GROUP BY date HAVING COUNT(*) = 2")}
     rows = lambda d: con.execute("SELECT COUNT(*) FROM tracking WHERE date = ?", (d,)).fetchone()[0]
     want(done() == {"2026-10-27"} and rows("2026-10-26") == 0, "AAA only: nothing stored for 10-26, it stays pending")
+    posted = lambda: con.execute("SELECT * FROM posted ORDER BY player_id").fetchall()
+    want(posted() == [("2026-10-26", 1, 8, 9), ("2026-10-26", 2, 3, 4)], "...but AAA's game is kept apart for the page")
     feed = full
     mod.fetch([], dates=sorted(part))
     want(done() == {"2026-10-26", "2026-10-27"} and rows("2026-10-26") == 3, "both teams posted: stored on the next run")
+    want(posted() == [], "...and the page's copy goes")
     con.close()
     return ok
 
@@ -128,6 +131,8 @@ def test_complete():
 
 def test_complete_mutants():
     for name, a, b in (("guard off", "        if short:", "        if False:"),
+                       ("the page's copy not kept", "        post_part(con, d, got,", "        (lambda *a: None)(con, d, got,"),
+                       ("the page's copy never cleared", 'con.execute("DELETE FROM posted WHERE date=?", (d,)) if all(', 'None if all('),
                        ("any rows count as complete", "return sorted(t for t, pids in teams.items() if not pids & ids)",
                         "return sorted(teams) if not ids else []")):
         src = pathlib.Path(T.__file__).read_text()
