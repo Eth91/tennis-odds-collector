@@ -236,8 +236,7 @@ def test_page_big_games():
     assert ".sort(" not in view and ".reverse(" not in view
     # a player with no line opens his page by "v|pid|market"; his status comes from the full report
     assert "`v|${e.pid}|${e.market}`" in html and "return t || (r ? stTag(r.status) : \"\");" in html
-    # a kept row can't miss the chip: the cache key has it
-    assert '(bigOf(p.id) ? "|big" + bigOf(p.id).x : "")' in html
+    assert "bigChip" not in html          # no N LAST badge on the props list (the user, 2026-12-24)
 
 
 def test_sheet_states_the_result():

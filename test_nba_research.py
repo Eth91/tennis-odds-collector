@@ -555,14 +555,20 @@ def test_page_controls_work_on_iphone():
     # in its zone), made green over missed red rings, Shots by default for the player, Zones as before; defense: zones
     assert "const SH_R3 = 237.5, SH_CX = 220," in html and "fetch(`shots/p/${pid}.json`)" in html
     assert 'shView: "m", shSeason: null, shMode: "shots"' in html and 'const dotsOn = view === "player" && MUP.shMode !== "zones";' in html
-    # Movers (a line moved since open, or the books disagree: the move first), Lineups beside Injuries (NEW starters, the usual
+    # Trending and Line moved are filters (the old Trends / Movers tabs land on them), with a Trend card on the player page; Lineups beside Injuries (NEW starters, the usual
     # five not starting), who guards him on the Matchup page (docs/matchups/{pid}.json, nba_defmatch)
-    assert 'if (ST.market === "movers") return list.map(p => [p, mover(p)])' in html and "k: Math.abs(mv) * 100 + gap" in html
+    assert 'trends: "Trends"' not in html and 'movers: "Movers"' not in html and "list = onlyShow(list, ST);" in html
+    assert 'if (ST.market === "trends") Object.assign(ST, {market: ORDER[0], trend: "1"});' in html and 'if (ST.market === "movers") Object.assign(ST, {market: ORDER[0], moved: "1"});' in html
+    assert "data-only=" in html and "function trendCard(p)" in html and "${trendCard(p)}" in html
+    # no badges and no VALUE on a prop's row (the user, 2026-12-24)
+    row = html[html.index("function row(p) {"):html.index("function banners()")]
+    assert 'class="tg' not in row and "injTag" not in row and "VALUE" not in row and "<i>ODDS</i>" in row
+    assert '["value", "Value"]' not in html and "<i>VALUE</i>" not in html
     assert '(ST.iv === "lu" ? (SPORT === "nfl" ? depthView() : SPORT === "nhl" ? nhlLinesView() : lineupsView()) : ST.iv === "ro" ?' in html and "function luTeam(t, e, key)" in html and 'isNew(pid) ? " · NEW" : ""' in html
     # role changes (docs/player/roles.json), the Live tab (props under way from their closing boards: only there), game script
     assert 'fetch("player/roles.json")' in html and "function rolesView(" in html and 'data-iv="ro"' in html
-    assert 'const ALL_TABS = ["live", "trends", "movers", "stale"];' in html and "list = list.filter(p => !p.closed);" in html
-    # the flags (D.flags: the under plays that ping) are a chip on the prop's row and a line on its page, SHADOW · NOT A
+    assert 'const ALL_TABS = ["live", "stale"];' in html and "list = list.filter(p => !p.closed);" in html
+    # the flags (D.flags: the under plays that ping) are a line on the prop's page, SHADOW · NOT A
     # BET; their list gave its place in the bottom bar to Big Games (a saved Flags view opens it, a saved Markets view
     # opens Props). WOWY (nba_onoff's on/off splits) sits between Big Games and Injuries, the bar four wide
     assert 'let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html and "mrow" not in html
@@ -580,7 +586,7 @@ def test_page_controls_work_on_iphone():
     assert '${r.p === WOWY_ME ? " wme" : ""}' in html and 'setTimeout(() => { ST.view = "wowy"; save(); render(); window.scrollTo(0, 0); }, 480);' in html
     assert '  if (ST.view === "flags") ST.view = "big";' in html and "flagsView" not in html and 'flags: "Flags"' not in html
     assert 'if (ml) ml.style.display = ST.view === "props" ? "" : "none";' in html and 'if (ST.view === "props" && q.length >= 2)' in html
-    assert "${flagChips(p)}</div>" in html and "const flagChips = p => flagsOf(p.id).length ?" in html
+    assert "flagChips" not in html and "${flagsOf(p.id).length ? `<div" in html
     assert html.count("SHADOW · NOT A BET") == 2 and '<h3>Flags</h3><div class="box0"><span class="tg tf" style="margin:0 0 4px">SHADOW · NOT A BET</span>' in html
     assert "function liveRow(p)" in html and 'st = liveStatus(x.v, x.line, over, live)' in html
     assert 'if (f.blow === "b" && !(Math.abs(l.margin) >= 15)) return false;' in html and 'tchip("blow", "b", "Blowouts")' in html
@@ -601,8 +607,8 @@ def test_page_controls_work_on_iphone():
     assert "background:#0c0c0c" in html and ".btn.pri{border-color:#fff;background:#fff;color:#000}" in html
     assert re.search(r"\.seg\{[^}]*border:1px solid #2a2a2a;border-radius:21\.2px", html) and ".seg button[aria-pressed=\"true\"]{background:#313131}" in html
     assert 'class="dual"' not in html and "background:var(--blue)" not in html and "background:#1c1c1e" not in html
-    # the reference layout: Trends tab, game cards, a floating Props / Markets / Injuries bar, a books table
-    assert all(k in html for k in ('trends: "Trends"', 'class="gc"', 'data-view="', '["injuries", "Injuries"]', 'id="pbk"'))
+    # the reference layout: game cards, a floating Props / Markets / Injuries bar, a books table
+    assert all(k in html for k in ('class="gc"', 'data-view="', '["injuries", "Injuries"]', 'id="pbk"'))
     # the Watchlist is a filter now (an old #view=watch link lands on it); a teammate named in an injury read opens his prop
     assert '["watch", "Watchlist"]' not in html and 'Object.assign(ST, {view: "props", watch: "1"})' in html and "data-wl=" in html
     assert ".ijb[data-id]" in html and "function injView(" in html and 'ST.view === "injuries"' in html
@@ -641,8 +647,8 @@ def test_page_controls_work_on_iphone():
     notes = re.findall(r'class="note"[^>]*>([^<$]*)', html)
     assert all(n.strip() in ("Loading…", "") or n.startswith("Couldn") for n in notes), notes
     assert not re.search(r'<div class="empty"><b>[^<]+</b>[A-Za-z]', html)
-    # research+: fair price / VALUE, honest hit-rate boxes, Trends + Injuries tabs, line history, books that disagree
-    assert all(k in html for k in ("fairAt(", "<i>VALUE</i>", "hbox(", "histChart("))
+    # research+: fair price, honest hit-rate boxes, Trends + Injuries tabs, line history, books that disagree
+    assert all(k in html for k in ("fairAt(", "hbox(", "histChart("))
     # 6-7: the alt-line ladder (one-sided rungs colored against their own implied chance) and the scorecard sheet
     assert all(k in html for k in ("function ladder(", "chanceSide(", "data-ll=", "_research_score.json", "scoreSheet"))
     # 6: the alt-line ladder (tap a rung to use it); 7: the scorecard sheet reads the nightly replay's JSON
@@ -1568,7 +1574,7 @@ def test_nba_cup_sort_on_the_page():
     # a sort chip while the payload names Cup games; a Cup sort carried to a league without them sorts by L10
     assert '["cup", "NBA Cup hit rate"]' in html
     assert "const cupSort = () => !!D && !!D.cup && Object.keys(D.cup).length > 0;" in html
-    assert 'const sortKey = k => k === "cup" && !cupSort() ? "hit10" : k;' in html
+    assert 'const sortKey = k => k === "value" || (k === "cup" && !cupSort()) ? "hit10" : k;' in html
     assert 'SORTS.filter(([k]) => k !== "cup" || cupSort()).map(' in html
     assert "sortProps(list, sortKey(ST.sort), ST.dir, logsOf, ST.side, D.season, ST.book, D.cup);" in html
     assert "const dr = Object.assign({}, ST, {sort: sortKey(ST.sort)}), teams = {};" in html

@@ -450,8 +450,6 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 /* role changes */
 .pr.ror{height:82px;contain-intrinsic-size:auto 82px;width:100%;text-align:left}
 /* the Flags view: a row per under play */
-.tfl{background:rgba(255,255,255,.1);color:var(--l1)}
-.tbg{background:rgba(10,132,255,.2);color:#74b9ff}
 .pr.bgr{height:132px;contain-intrinsic-size:auto 132px;text-align:left} .bgr .lin b{font-weight:600}
 .bgr .oc.o{left:auto;right:74px} .bgr .oc.e{left:auto;right:8px} .bgr .who{right:142px} .bgr .oc .mv{margin-left:3px} .bgr .oc .mv.up{color:var(--grn)} .bgr .oc .mv.dn{color:var(--red)}
 .bgf{position:absolute;left:69.5px;right:15.3px;top:53px;margin:0;line-height:17px} .bgr .bx6{top:79px}
@@ -477,10 +475,11 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .seg.ivs button{font-size:12.5px}
 /* the Stale tab: the other book's line under the move */
 .pr.stl{height:88px;contain-intrinsic-size:auto 88px} .pr.stl .who{right:78px}
-.pr.stl .oc.o{left:auto;right:15.3px}
+.pr.stl .oc.o,.pr.pp .oc.o{left:auto;right:15.3px}
+.pr.pp .who{right:84px}
 .pr.stl .sts{position:absolute;left:69.5px;right:15.3px;top:62px;font-size:12.6px;line-height:16px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr.stl .sts b{color:#fff;font-weight:600}
-/* the Movers tab: the line from its open */
+/* the Line moved filter: the line from its open */
 .lin .mvo{color:#9a9a9a} .lin .mv.up{color:var(--grn)} .lin .mv.dn{color:var(--red)}
 /* the box score sheet: one height whatever is in it, so it never resizes while it rises; a skeleton of the box's shape */
 .sheet[data-kind="box"]{height:86vh}
@@ -1199,18 +1198,18 @@ const TEAM_ID = __TEAM_ID__;
 let ORDER = ["points", "rebounds", "assists", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
 let NAME = {points: "Points", rebounds: "Rebounds", assists: "Assists", threes: "3-Pointers", pra: "Pts+Reb+Ast",
               pts_reb: "Pts+Reb", pts_ast: "Pts+Ast", reb_ast: "Reb+Ast", double_double: "Double-Double"};
-const SORTS = [["value", "Value"], ["dvp", "DvP matchup"], ["hit10", "L10 hit rate"], ["hit5", "L5 hit rate"], ["hit20", "L20 hit rate"], ["h2h", "Head-to-head hit rate"],
+const SORTS = [["dvp", "DvP matchup"], ["hit10", "L10 hit rate"], ["hit5", "L5 hit rate"], ["hit20", "L20 hit rate"], ["h2h", "Head-to-head hit rate"],
                ["szn", "Season hit rate"], ["cup", "NBA Cup hit rate"], ["avgdiff", "L10 avg vs line"], ["line", "Line"], ["odds", "Best price"],
                ["player", "Player name"]];
 let D = null, ERR = null, LOADING = true, CUR = null;
 // the NBA Cup sort, offered while the payload names Cup games (NBA only); a Cup sort carried to a league without
 // them sorts by L10
 const cupSort = () => !!D && !!D.cup && Object.keys(D.cup).length > 0;
-const sortKey = k => k === "cup" && !cupSort() ? "hit10" : k;
+const sortKey = k => k === "value" || (k === "cup" && !cupSort()) ? "hit10" : k;   // "value": a sort the page no longer has
 // on a touchscreen, moving focus by script only draws a ring (and focusing a <select> can pop its picker)
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 const ST = {date: null, gid: "all", market: "points", side: "over", q: "", sort: "hit10", dir: "desc", team: "all",
-            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: "", inew: ""};
+            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", trend: "", moved: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: "", inew: ""};
 const DT = {line: null, win: "l10", home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, cupWin: null, ranges: {},
             without: {}, with: {}, dvp: false, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
 let RANGES = [["min", "Minutes", "Minutes"], ["fga", "Field goal attempts", "FGA"], ["fg3a", "3-point attempts", "3PTA"],
@@ -1269,6 +1268,8 @@ function readHash() {
   if (ST.sp !== "nfl" && ST.sp !== "nhl") ST.sp = "";
   useSport(ST.sp || "nba");
   if (!VIEWS.some(v => v[0] === ST.view)) ST.view = "props";
+  if (ST.market === "trends") Object.assign(ST, {market: ORDER[0], trend: "1"});   // the old Trends and Movers tabs, now filters
+  if (ST.market === "movers") Object.assign(ST, {market: ORDER[0], moved: "1"});
   if (MKT_TABS.indexOf(ST.market) < 0) ST.market = ORDER[0];
   return h.get("p");
 }
@@ -1295,8 +1296,8 @@ function when(g) {
 }
 const vs = p => p.team ? (p.home ? "vs " : "@ ") + p.opp : "";
 // ── list ──
-let MKT_TABS = ["live", "trends", "movers", "stale", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
-const ALL_TABS = ["live", "trends", "movers", "stale"];  // tabs that span every market
+let MKT_TABS = ["live", "stale", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
+const ALL_TABS = ["live", "stale"];  // tabs that span every market
 // Trends (nba_research_score.trend_side): the L10 and L20 hit rates both 1+ SD from what the price implies, the same
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
 let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
@@ -1375,12 +1376,16 @@ function moveOf(p) {                              // the main line's move since 
   if (!h || !h.length || !p.books[bk] || p.books[bk].main === null) return 0;
   return Math.round((p.books[bk].main - h[0][1]) * 2) / 2;
 }
-// a line on the move: its main line's move since the book opened it (moveOf), or FanDuel and DraftKings posting different
-// main lines; k ranks them (a half-point move outranks any gap)
-function mover(p) {
-  const mv = moveOf(p), fd = p.books.fd, dk = p.books.dk;
-  const gap = fd && dk && fd.main !== null && dk.main !== null ? Math.abs(fd.main - dk.main) : 0;
-  return mv || gap ? {mv: mv, gap: gap, k: Math.abs(mv) * 100 + gap} : null;
+// the Trending and Line moved filters (o: ST or the sheet's draft): his L10 and L20 both trend to the side shown; his main
+// line is off its open
+const onlyShow = (list, o) => list.filter(p => { const t = o.trend ? trend(p) : null; return (!o.trend || (t && t.side === o.side)) && (!o.moved || (p.main !== null && moveOf(p))); });
+// the player page's Trend card: the side his L10 and L20 both lean to (trend) with its hits, and the main line from its open
+function trendCard(p) {
+  if (p.v || p.main === null) return "";
+  const t = trend(p), mv = moveOf(p), r = t ? rates(p, t.side) : null, w = k => `${hitsOf(r[k])} of ${r[k].n}`;
+  return `<div class="sec2" id="ptr"><h3>Trend</h3><div class="box0">
+    <div class="kv"><span>${lineTxt(p.market, p.main)}</span><b>${t ? `${t.side === "under" ? "Under" : "Over"} in ${w("l10")}, ${w("l20")}` : "No trend"}</b></div>
+    <div class="kv"><span>Line since open</span><b class="num">${mv ? `${r1(p.main - mv)} → ${p.main} <span class="${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : "No move"}</b></div></div></div>`;
 }
 // a prop under way: his stat so far against the line, his minutes, and his pace (per minute so far, over his usual
 // minutes: the average of his last 10); fin = 1 once the game is final; k ranks the live ones, nearest to cashing first
@@ -1409,7 +1414,7 @@ function availMarkets() {
   D.props.forEach(p => { const g = gameOf(p.gid); if (g && g.date === ST.date) m[p.market] = 1; });
   return ORDER.filter(k => m[k]);
 }
-function filtersOn() { return ["team", "book"].filter(k => ST[k] !== "all").length + ["lmin", "lmax", "omin", "omax", "watch"].filter(k => ST[k] !== "").length + (ST.side === "under" ? 1 : 0); }
+function filtersOn() { return ["team", "book"].filter(k => ST[k] !== "all").length + ["lmin", "lmax", "omin", "omax", "watch", "trend", "moved"].filter(k => ST[k] !== "").length + (ST.side === "under" ? 1 : 0); }
 function listProps() {
   const st = Object.assign({}, ST, {market: ALL_TABS.indexOf(ST.market) >= 0 ? "all" : ST.market});
   let list = filterProps(D.props, st, gameOf, logsOf);
@@ -1418,18 +1423,14 @@ function listProps() {
     .map(p => [p, liveOf(p)]).sort((a, b) => (a[1].fin - b[1].fin) || (b[1].k - a[1].k)).map(x => x[0]);
   list = list.filter(p => !p.closed);
   if (ST.watch) { const f = favs(); list = list.filter(p => f.indexOf(p.pid) >= 0); }
-  // Movers: the biggest line move since open first, then the widest FanDuel / DraftKings gap
+  list = onlyShow(list, ST);
   // Stale: one book moved its line and the other, checked since, still has the old one (stale_lines.py); newest first
   if (ST.market === "stale") { const by = {}; list.forEach(p => by[p.id] = p);
     return (D.stale || []).filter(f => by[f.id]).map(f => (STALE[f.id] = f, by[f.id])); }
-  if (ST.market === "movers") return list.map(p => [p, mover(p)]).filter(x => x[1]).sort((a, b) => b[1].k - a[1].k).map(x => x[0]);
-  // Trends: strongest first
-  if (ST.market === "trends") return list.map(p => [p, trend(p)]).filter(x => x[1] && x[1].side === ST.side).sort((a, b) => b[1].z - a[1].z).map(x => x[0]);
   return sortProps(list, sortKey(ST.sort), ST.dir, logsOf, ST.side, D.season, ST.book, D.cup);
 }
 // ── flags: the under plays that ping (D.flags, nba_research.under_flags from nba_role.sqlite): an under at −150 or
-// better, not threes, our projection 30–50% below the line. SHADOW, never a bet. A chip on the prop's row and a line on
-// its page ──
+// better, not threes, our projection 30–50% below the line. SHADOW, never a bet. A line on the prop's page ──
 let FLAGS_D = null, FLAGS_BY = new Map(), PROP_BY = new Map();
 function flagsOf(id) {                                  // a prop's flags (and the props by id), rebuilt with each payload
   if (FLAGS_D !== D) {
@@ -1438,7 +1439,6 @@ function flagsOf(id) {                                  // a prop's flags (and t
   }
   return FLAGS_BY.get(id) || [];
 }
-const flagChips = p => flagsOf(p.id).length ? '<span class="tg tfl">🔵 UNDER</span>' : "";
 const flagWhen = s => s ? iso(s).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"}) : "";
 const flagInfo = f => [`proj ${(+f.proj).toFixed(1)}`, `${Math.round((1 - f.proj / f.line) * 100)}% below`].concat(f.mins !== null && f.mins !== undefined ? [`min ${(+f.mins).toFixed(1)}`] : []).join(" · ");
 // ── Big Games (the bottom bar; D.big, nba_research.big_games): everyone on the slate whose last game was unusually big in points,
@@ -1455,7 +1455,6 @@ const bigInj = e => {                                   // D.injuries has the pl
   const t = injTag({gid: e.gid, pid: e.pid}), r = t ? null : (((D.inj_report || {})[e.date + "|" + e.team] || {}).players || []).find(x => x.pid === e.pid);
   return t || (r ? stTag(r.status) : "");
 };
-const bigChip = p => { const e = bigOf(p.id); return e ? `<span class="tg tbg">${e.x} LAST</span>` : ""; };
 function bigRow(e, p) {
   const main = p ? p.main : null, was = e.was ? e.was[0] : null, mv = main !== null && was !== null ? main - was : 0;
   const facts = [e.back ? `<span>${ord(e.back[0])} game back</span>` : "", e.start ? "<span>New starter</span>" : "",
@@ -1507,28 +1506,24 @@ function staleRow(p) {
   const f = STALE[p.id], side = ST.side, d = f.to[0] - f.from[0], pr = x => x ? american(x) : "–";
   const lagPx = side === "under" ? f.lag_now[2] : f.lag_now[1];
   return `<button class="pr stl" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}</div>
+    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span></div>
     <div class="lin num">${BK[f.lead]} <span class="mvo">${f.from[0]} →</span> ${f.to[0]}<span class="mv ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${r1(Math.abs(d))}</span> <span class="mvo"> · ${ago(f.t).replace(" ago", "")}</span></div></div>
     <div class="oc o"><i>${BK[f.lag]} ${f.lag_now[0]} ${side === "under" ? "U" : "O"}</i><b class="num">${pr(lagPx)}</b></div>
     <div class="sts">${esc(TAB[p.market] || p.market)} · ${BK[f.lag]} still <b class="num">${f.lag_now[0]}</b> <span class="num">${pr(f.lag_now[1])}/${pr(f.lag_now[2])}</span> · seen ${ago(f.lag_ok).replace(" ago", "")}</div></button>`;
 }
 function row(p) {
   if (ST.market === "stale" && STALE[p.id]) return staleRow(p);
-  const g = gameOf(p.gid), r = rates(p), c = p.ctx || {}, side = ST.side;
-  const best = p.main === null ? null : bestPrice(p, p.main, ST.book, side), fs = fairSide(p, p.main, side), cs = chanceSide(p, p.main, side);
+  const r = rates(p), c = p.ctx || {}, side = ST.side;
+  const best = p.main === null ? null : bestPrice(p, p.main, ST.book, side), cs = chanceSide(p, p.main, side);
   const cell = (lab, k) => { const h = hbox(r[k], cs); return `<div><i>${lab}</i><b class="${h.c}">${h.t}</b></div>`; };
   const dv = c.dvp_rank ? `<b class="${{good: "up", bad: "dn", mid: "md"}[rankCls(c.dvp_rank, c.teams, side)]}">${ord(c.dvp_rank)}</b>` : "<b>–</b>";
   // sorted by the NBA Cup: his Cup hit rate where the DvP rank sits
   const cup = sortKey(ST.sort) === "cup" ? hbox(cupRate(p, logsOf(p), side, D.cup), cs) : null;
-  // VALUE: the price shown against the books' fair price for that side (positive only when one book beats the other)
-  const ev = best && fs !== null ? best.odds * fs - 1 : null;
-  const live = p.live && g.state !== "pregame" ? `<span class="tg ${g.state === "live" ? "tl" : "tn"}">${g.state === "live" ? "LIVE" : "FINAL"} ${p.live.value}</span>` : "";
   const mv = moveOf(p);
-  return `<button class="pr" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}${live}${p.flag ? '<span class="tg tf">ENGINE</span>' : ""}${bigChip(p)}${flagChips(p)}</div>
-    <div class="lin num">${ST.market === "movers" && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : lineTxt(p.market, p.main)) + (ST.market === "movers" ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
+  return `<button class="pr pp" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
+    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span></div>
+    <div class="lin num">${ST.moved && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : lineTxt(p.market, p.main)) + (ST.moved ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
     <div class="oc o"><i>ODDS</i><b class="num">${best ? american(best.odds) : "–"}</b></div>
-    <div class="oc e"><i>VALUE</i><b class="num ${ev === null ? "" : ev > 0 ? "up" : "mu"}">${ev === null ? "–" : (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%"}</b></div>
     <div class="bx6 num" aria-label="Hit rates">${cell(D.season.slice(0, 4), "season")}${cell("H2H", "h2h")}${cup ? `<div><i>CUP</i><b class="${cup.c}">${cup.t}</b></div>` : `<div><i>DvP</i>${dv}</div>`}${cell("L5", "l5")}${cell("L10", "l10")}${cell("L20", "l20")}</div></button>`;
 }
 function banners() {
@@ -1701,8 +1696,6 @@ function renderRows(ivFrom) {
       : '<div class="empty"><b>Games under way</b><button class="btn" id="golive">Live</button></div>';
   }
   else if (!list.length) body = ST.watch ? '<div class="empty"><b>Watchlist empty</b><button class="btn" id="reset2">Reset filters</button></div>'
-    : ST.market === "trends" ? '<div class="empty"><b>No trends</b></div>'
-    : ST.market === "movers" ? '<div class="empty"><b>No movers</b></div>'
     : ST.market === "stale" ? '<div class="empty"><b>No stale lines</b></div>'
     : ST.market === "live" ? '<div class="empty"><b>No games under way</b></div>'
     : '<div class="empty"><b>No matches</b><button class="btn" id="reset2">Reset filters</button></div>';
@@ -1719,7 +1712,7 @@ function renderRows(ivFrom) {
   frag.appendChild(h);
   list.forEach(p => {
     if (ST.market === "live") { const t = document.createElement("template"); t.innerHTML = liveRow(p).trim(); frag.appendChild(t.content.firstChild); return; }
-    const k = p.id + "|" + ST.side + "|" + ST.book + (bigOf(p.id) ? "|big" + bigOf(p.id).x : "") + (ST.market === "movers" ? "|mv" : "") + (ST.market === "stale" && STALE[p.id] ? "|st" + STALE[p.id].t + STALE[p.id].lag_ok + STALE[p.id].lag_now : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
+    const k = p.id + "|" + ST.side + "|" + ST.book + (ST.moved ? "|mv" : "") + (ST.market === "stale" && STALE[p.id] ? "|st" + STALE[p.id].t + STALE[p.id].lag_ok + STALE[p.id].lag_now : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
     let e = ROWS.get(k);
     if (!e) { const t = document.createElement("template"); t.innerHTML = row(p).trim(); e = t.content.firstChild; ROWS.set(k, e); }
     frag.appendChild(e);
@@ -2126,7 +2119,7 @@ function bindHead() {
   $$("[data-date]", gcs).forEach(b => b.onclick = () => toDay(b.dataset.date, "all"));
   $("#dayb").onclick = daySheet;
 }
-function resetFilters() { Object.assign(ST, {team: "all", book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", q: "", gid: "all"}); const q = $("#q"); if (q) { q.value = ""; q.closest(".sx").classList.remove("has"); $("#qx").hidden = true; } save(); render(); }
+function resetFilters() { Object.assign(ST, {team: "all", book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", trend: "", moved: "", q: "", gid: "all"}); const q = $("#q"); if (q) { q.value = ""; q.closest(".sx").classList.remove("has"); $("#qx").hidden = true; } save(); render(); }
 // ── sheets ──
 let SHEET_FOCUS = null, SHEET_T = null, SHEET_N = 0;
 function openSheet(html, bind) {
@@ -2193,6 +2186,7 @@ function filterSheet() {
   openSheet(`<h2 id="sht">Sort &amp; filter</h2>
     <div class="sg"><span>Side</span><div class="seg" role="group" aria-label="Side"><button data-sd="over" aria-pressed="${dr.side === "over"}">Over</button><button data-sd="under" aria-pressed="${dr.side === "under"}">Under</button></div></div>
     <div class="sg"><span>Show</span><div class="seg" role="group" aria-label="Show"><button data-wl="" aria-pressed="${!dr.watch}">All</button><button data-wl="1" aria-pressed="${!!dr.watch}">${ICON.star}Watchlist</button></div></div>
+    <div class="sg"><span>Only</span><div class="chips">${[["trend", "Trending"], ["moved", "Line moved"]].map(([k, lab]) => `<button class="chip" data-only="${k}" aria-pressed="${!!dr[k]}">${lab}</button>`).join("")}</div></div>
     <div class="sg"><span>Sort by</span><div class="chips">${SORTS.filter(([k]) => k !== "cup" || cupSort()).map(([k, lab]) => `<button class="chip" data-sort="${k}" aria-pressed="${k === dr.sort}">${lab.replace(" hit rate", "").replace("Head-to-head", "H2H")}<span class="ar">${k === dr.sort ? (dr.dir === "desc" ? " ↓" : " ↑") : ""}</span></button>`).join("")}</div></div>
     <label class="fl"><span>Team</span><select id="f-team">${opt("all", "All teams", dr.team)}${Object.keys(teams).sort().map(t => opt(t, t, dr.team)).join("")}</select></label>
     <label class="fl"><span>Sportsbook</span><select id="f-book">${opt("all", "Both", dr.book)}${opt("fd", "FanDuel", dr.book)}${opt("dk", "DraftKings", dr.book)}</select></label>
@@ -2202,16 +2196,17 @@ function filterSheet() {
     <label class="fl"><span>Odds to</span><input id="f-omax" type="number" inputmode="numeric" placeholder="+150" value="${esc(dr.omax)}"></label></div>
     <div class="acts stk"><button class="btn" id="f-reset">Reset</button><button class="btn pri" id="f-ok"></button></div>`, s => {
     const read = () => { dr.team = $("#f-team", s).value; dr.book = $("#f-book", s).value; ["lmin", "lmax", "omin", "omax"].forEach(k => dr[k] = $("#f-" + k, s).value); };
-    const upd = () => { read(); const f = favs(), n = sortProps(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ST.view === "big" || ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
+    const upd = () => { read(); const f = favs(), n = sortProps(onlyShow(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ST.view === "big" || ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
     $$("[data-sd]", s).forEach(b => b.onclick = () => { dr.side = b.dataset.sd; press("[data-sd]", x => x === b, s); upd(); });
     $$("[data-wl]", s).forEach(b => b.onclick = () => { dr.watch = b.dataset.wl; press("[data-wl]", x => x === b, s); upd(); });
+    $$("[data-only]", s).forEach(b => b.onclick = () => { const k = b.dataset.only; dr[k] = dr[k] ? "" : "1"; b.setAttribute("aria-pressed", !!dr[k]); upd(); });
     $$("[data-sort]", s).forEach(b => b.onclick = () => {
       const k = b.dataset.sort;
       if (k === dr.sort) dr.dir = dr.dir === "desc" ? "asc" : "desc"; else { dr.sort = k; dr.dir = k === "player" || k === "line" ? "asc" : "desc"; }
       press("[data-sort]", x => x.dataset.sort === dr.sort, s); $$("[data-sort] .ar", s).forEach(a => a.textContent = a.parentNode.dataset.sort === dr.sort ? (dr.dir === "desc" ? " ↓" : " ↑") : "");
     });
     $$("select,input", s).forEach(e => e.onchange = e.oninput = upd);
-    $("#f-ok", s).onclick = () => { read(); Object.assign(ST, {side: dr.side, sort: dr.sort, dir: dr.dir, team: dr.team, book: dr.book, lmin: dr.lmin, lmax: dr.lmax, omin: dr.omin, omax: dr.omax, watch: dr.watch}); save(); closeSheet(); renderList(); tabbar(); };
+    $("#f-ok", s).onclick = () => { read(); Object.assign(ST, {side: dr.side, sort: dr.sort, dir: dr.dir, team: dr.team, book: dr.book, lmin: dr.lmin, lmax: dr.lmax, omin: dr.omin, omax: dr.omax, watch: dr.watch, trend: dr.trend, moved: dr.moved}); save(); closeSheet(); renderList(); tabbar(); };
     $("#f-reset", s).onclick = () => { Object.assign(ST, {side: "over", sort: "hit10", dir: "desc"}); closeSheet(); resetFilters(); };
     upd();
   });
@@ -2241,7 +2236,7 @@ function scoreSheet() {
   fetch(SPORT + "_research_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
     if (!j.props) { fill('<div class="empty"><b>No graded games yet</b></div><div class="acts stk"><button class="btn pri" id="sc-ok">Done</button></div>'); return; }
     const b = j.brier || {};
-    const rows = j.signals.map(x => `<div class="scr"><div><b>${esc(x.signal)}</b><i class="vd ${x.verdict === "helps" ? "g" : x.verdict === "hurts" ? "r" : ""}">${esc(x.verdict)}${x.followed !== undefined ? ` · followed ${pc(x.followed)}` : ""}</i></div><div class="num">${x.n || "–"}</div><div class="num">${x.n ? `${pc(x.rate)}<span>vs ${pc(x.implied)}</span>` : "–"}</div><div class="num ${x.roi > 0 ? "up" : x.roi < 0 ? "mu" : ""}">${x.n ? (x.roi > 0 ? "+" : "") + pc(x.roi) : "–"}</div></div>`).join("");
+    const rows = j.signals.filter(x => x.signal !== "Value > 0").map(x => `<div class="scr"><div><b>${esc(x.signal)}</b><i class="vd ${x.verdict === "helps" ? "g" : x.verdict === "hurts" ? "r" : ""}">${esc(x.verdict)}${x.followed !== undefined ? ` · followed ${pc(x.followed)}` : ""}</i></div><div class="num">${x.n || "–"}</div><div class="num">${x.n ? `${pc(x.rate)}<span>vs ${pc(x.implied)}</span>` : "–"}</div><div class="num ${x.roi > 0 ? "up" : x.roi < 0 ? "mu" : ""}">${x.n ? (x.roi > 0 ? "+" : "") + pc(x.roi) : "–"}</div></div>`).join("");
     fill(`<div class="ssl">${j.props.toLocaleString()} props · ${j.nights} ${esc(j.nights_label || "nights")} · ${esc(j.from.slice(5).replace("-", "/"))}–${esc(j.to.slice(5).replace("-", "/"))}</div>
       <div class="scr hd"><div>Signal</div><div class="num">Picks</div><div class="num">Won</div><div class="num">Return</div></div>${rows}
       <div class="sg"><span>Accuracy · lower is better</span></div><div class="kv"><span>Price</span><b class="num">${b["price (no-vig)"]}</b></div><div class="kv"><span>L10 hit rate</span><b class="num">${b["L10 hit rate"]}</b></div><div class="kv"><span>Coin flip</span><b class="num">${b["coin flip"]}</b></div>
@@ -2402,7 +2397,7 @@ let TEAMS = {ATL: ["Atlanta Hawks", "#C8102E"], BOS: ["Boston Celtics", "#007A33
 let POSN = {PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "Power Forward", C: "Center", G: "Guard",
   F: "Forward", "G-F": "Guard-Forward", "F-G": "Forward-Guard", "F-C": "Forward-Center", "C-F": "Center-Forward"};
 let TAB_ORDER = ["points", "assists", "rebounds", "threes", "pts_ast", "pts_reb", "reb_ast", "pra", "double_double"];
-let TAB = {live: "Live", trends: "Trends", movers: "Movers", stale: "Stale", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A", double_double: "Dbl-Dbl"};
+let TAB = {live: "Live", stale: "Stale", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A", double_double: "Dbl-Dbl"};
 let GRPN = {G: "guards", F: "forwards", C: "centers"};
 const ICON = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
@@ -2746,6 +2741,7 @@ function renderProp(mode) {
     ${SPORT === "nba" ? `<div class="qrow"><div class="wcap qcap" id="qcap" role="group" aria-label="Quarter"><span class="pill2"></span>${QTRS.map(([q, lab]) => `<button class="wc" data-q="${q}" aria-label="${q ? ord(q) + " quarter" : "Full game"}" aria-pressed="${(DT.q || 0) === q}"><i>${lab}</i></button>`).join("")}</div></div>` : ""}
     <div class="sr" id="psr" role="status"></div>
     <div class="cf" id="pcf"></div>
+    ${trendCard(p)}
     <div class="sec2" id="pgs"></div>
     <div class="sec2" id="psc"></div>
     <div class="sec2" id="pproj"></div>
@@ -3726,12 +3722,12 @@ function nflHead(pid, big) {                                  // ESPN's photo by
   return id ? espnHead(id, big) : (pl && pl.headshot) || "";
 }
 const NFL_CFG = {
-  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live", "trends", "movers", "stale"].concat(NFL_ORDER),
+  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live", "stale"].concat(NFL_ORDER),
   NAME: {pass_yds: "Passing Yards", pass_tds: "Passing TDs", pass_att: "Pass Attempts", pass_comp: "Completions", pass_int: "Interceptions",
          long_comp: "Longest Completion", rush_yds: "Rushing Yards", rush_att: "Rush Attempts", long_rush: "Longest Rush", rec: "Receptions",
          rec_yds: "Receiving Yards", long_rec: "Longest Reception", rush_rec_yds: "Rush + Rec Yards", pass_rush_yds: "Pass + Rush Yards",
          anytime_td: "Anytime TD", kick_pts: "Kicking Points", fg_made: "Field Goals Made", sacks: "Sacks"},
-  TAB: {live: "Live", trends: "Trends", movers: "Movers", stale: "Stale", pass_yds: "Pass Yds", pass_tds: "Pass TD", pass_att: "Pass Att", pass_comp: "Comp",
+  TAB: {live: "Live", stale: "Stale", pass_yds: "Pass Yds", pass_tds: "Pass TD", pass_att: "Pass Att", pass_comp: "Comp",
         pass_int: "INT", long_comp: "Long Comp", rush_yds: "Rush Yds", rush_att: "Carries", long_rush: "Long Rush", rec: "Rec", rec_yds: "Rec Yds",
         long_rec: "Long Rec", rush_rec_yds: "Rush+Rec", pass_rush_yds: "Pass+Rush", anytime_td: "TD", kick_pts: "Kick Pts", fg_made: "FG", sacks: "Sacks"},
   MARKET_PARTS: {pass_yds: ["pass_yds"], pass_tds: ["pass_tds"], pass_att: ["pass_att"], pass_comp: ["pass_comp"], pass_int: ["pass_int"],
@@ -3781,9 +3777,9 @@ const NHL_ORDER = ["points", "shots", "goals", "assists", "saves", "blocks", "pp
 const NHL_SK = ["points", "shots", "goals", "assists", "blocks", "ppp"];
 const nhlHead = pid => { const pl = D && D.players[String(pid)]; return (pl && pl.headshot) || (D && D.heads && D.heads[String(pid)]) || ""; };
 const NHL_CFG = {
-  ORDER: NHL_ORDER, TAB_ORDER: NHL_ORDER, MKT_TABS: ["live", "trends", "movers"].concat(NHL_ORDER),
+  ORDER: NHL_ORDER, TAB_ORDER: NHL_ORDER, MKT_TABS: ["live"].concat(NHL_ORDER),
   NAME: {points: "Points", shots: "Shots on Goal", goals: "Goals", assists: "Assists", saves: "Saves", blocks: "Blocked Shots", ppp: "Power Play Points"},
-  TAB: {live: "Live", trends: "Trends", movers: "Movers", points: "Points", shots: "SOG", goals: "Goals", assists: "Assists", saves: "Saves",
+  TAB: {live: "Live", points: "Points", shots: "SOG", goals: "Goals", assists: "Assists", saves: "Saves",
         blocks: "Blocks", ppp: "PPP"},
   MARKET_PARTS: {points: ["points"], shots: ["shots"], goals: ["goals"], assists: ["assists"], saves: ["saves"], blocks: ["blocks"], ppp: ["ppp"]},
   RANGES: [["min", "Time on ice", "TOI"], ["pp_min", "Power-play time on ice", "PP TOI"], ["shots", "Shots on goal", "SOG"],
