@@ -916,18 +916,24 @@ def lineups(lcon, dates, boxes, official):
     return out
 
 
+def natural_five(five, slots, listed):
+    """slot_five, unless it leaves a man well away from what he plays (a second center at SG because the other four have
+    their usual slots): then the five in order of position, guards to bigs, the more settled starter keeping his."""
+    out = slot_five(five, slots, listed)
+    num = {p: spot_num(p, slots, listed(p)) for p in five}
+    if len(five) < 5 or all(abs(num[p] - SPOT_NUM[s]) <= 1.5 for p, s in out):
+        return out
+    n = lambda p: sum(c[0] for c in ((slots or {}).get(p) or {}).values())
+    return list(zip(sorted(five, key=lambda p: (num[p], n(p) if num[p] >= 3 else -n(p))), SLOTS))
+
+
 LINEUP_OUT = ("Out", "Doubtful")                 # a projected lineup leaves these out; Questionable / Probable are in
 
 
-def _usual_team(d, team, boxes, official, roster):
-    """The first projection (kept as the fill-in): (five, subs, usual) or None. Its usual five (the most starts over its
-    last USUAL_GAMES games this season, players on its roster now; USUAL_MIN games first) less anyone Out or Doubtful
-    on the official report (Questionable and Probable players stay). Each missing starter is replaced by whoever
-    started most often in the team's games he did not start (this season and last, the seasons he was on the team), a
-    player of his position first among equals, then the most starts and minutes lately; the surest replacement first."""
-    season = season_of(d)
-    seasonb = [b for b in boxes.get(team, []) if b[1] < d and b[2] == season]
-    recent = seasonb[-USUAL_GAMES:]
+def _usual_five(d, team, boxes, roster):
+    """The five who started most of the team's last USUAL_GAMES games this season, players on its roster now; None
+    before USUAL_MIN games."""
+    recent = [b for b in boxes.get(team, []) if b[1] < d and b[2] == season_of(d)][-USUAL_GAMES:]
     if len(recent) < USUAL_MIN:
         return None
     mine = {int(k) for k, v in roster.items() if v[0] == team}
@@ -937,50 +943,108 @@ def _usual_team(d, team, boxes, official, roster):
             if pid in mine:
                 starts[pid] += st_
                 mins[pid] += mn
-    status = lambda pid: (official.get((d, pid)) or {}).get("status")
-    ok = lambda pid: status(pid) not in LINEUP_OUT
-    pos = lambda pid: (roster.get(str(pid)) or ["", "", ""])[2] or ""
-    usual = [pid for pid, n in sorted(starts.items(), key=lambda kv: (-kv[1], -mins[kv[0]]))[:5] if n]
-    five, subs, gone = [pid for pid in usual if ok(pid)], [], [u for u in usual if not ok(u)]
-    when = {}                                        # for each missing starter: who started in the games he did not
+    return [pid for pid, n in sorted(starts.items(), key=lambda kv: (-kv[1], -mins[kv[0]]))[:5] if n]
+
+
+# WHO STARTS FOR A MISSING STARTER (fitted on 2025-26's 639 one-starter-out games, tested on 2026-27 with the injury
+# report as of 6 PM ET). Each man's score: his starts while the missing man sat, whether he started the last time that
+# happened, how far his position is from the missing man's, how far the finished five is from a PG-SG-SF-PF-C (so a
+# second center for a guard costs, and a wing sliding down does not), his minutes lately, and his starts.
+FILL_W = {"when": 0.87, "last": 0.53, "dist": -0.2, "fit": -0.61, "min5": 0.78, "starts": 0.6, "recent": 0.63}
+SPOT_NUM = {"PG": 1.0, "SG": 2.0, "SF": 3.0, "PF": 4.0, "C": 5.0}
+LISTED_NUM = {"G": 1.5, "G-F": 2.5, "F-G": 2.5, "F": 3.5, "F-C": 4.5, "C-F": 4.5, "C": 5.0}
+BIG_NUM, WING_NUM = 4.3, 3.0      # a big does not start for a guard or wing, unless he already has this season
+FILL_POOL = 12           # two or more spots open: the combinations of this many of the best candidates are weighed
+
+
+def spot_num(pid, slots, listed):
+    """A player's position as a number, PG 1 to C 5: the spots he has started at (this season; last season's at a
+    fifth), with his listed position counted as two starts."""
+    s, w = 2.0 * LISTED_NUM.get(listed or "F", 3.5), 2.0
+    for slot, (now, before) in ((slots or {}).get(pid) or {}).items():
+        if slot in SPOT_NUM:
+            n = now + 0.2 * before
+            s, w = s + n * SPOT_NUM[slot], w + n
+    return s / w
+
+
+def five_fit(nums):
+    """How far a five is from one at each spot (0: a clean PG, SG, SF, PF, C)."""
+    return sum(abs(a - b) for a, b in zip(sorted(nums), (1, 2, 3, 4, 5)))
+
+
+def fill_parts(q, gone, before, season, num):
+    """A candidate's parts of FILL_W but the fit. before: the team's games before tonight, oldest first."""
+    seasonb = [b for b in before if b[2] == season]
+    st = sat = last = 0
     for u in gone:
-        when[u] = defaultdict(int)
-        his = {b[2] for b in boxes.get(team, []) if u in b[3]}           # the seasons he played for this team
-        for b in boxes.get(team, []):
-            if b[1] < d and b[2] in his and not b[3].get(u, (0, 0))[0]:
-                for pid, (st_, _) in b[3].items():
-                    when[u][pid] += st_
-    grp = lambda pid: set(pos(pid).replace("-", "")) or {"F"}
-    key = lambda u, pid: (when[u][pid], bool(grp(u) & grp(pid)), starts[pid], mins[pid])
-    while gone:                                      # the surest replacement first, then the next
-        cands = [pid for pid in mine if pid not in five and ok(pid)]
-        if not cands:
-            break
-        u, pick = max(((u, max(cands, key=lambda pid: key(u, pid))) for u in gone), key=lambda up: key(*up))
-        gone.remove(u)
-        five.append(pick)
-        subs.append([pick, u, (roster.get(str(u)) or ["", ""])[1]])
-    while len(five) < 5:                             # fewer than five usual starters yet: the most-used others
-        cands = [pid for pid in mine if pid not in five and ok(pid)]
-        if not cands:
-            break
-        five.append(max(cands, key=lambda pid: (starts[pid], mins[pid])))
-    return five, subs, usual
+        out = [b for b in seasonb if not b[3].get(u, (0, 0))[0]] if any(u in b[3] for b in seasonb) else []
+        st += sum(b[3][q][0] for b in out if q in b[3])
+        sat += sum(q in b[3] for b in out)
+        last += out[-1][3].get(q, (0, 0))[0] if out else 0
+    his = [b[3][q] for b in seasonb if q in b[3]]
+    ten = seasonb[-10:]
+    return {"when": st / (sat + 2), "last": last / max(1, len(gone)),
+            "dist": min((abs(num(q) - num(u)) for u in gone), default=0.0),
+            "min5": sum(m for _s, m in his[-5:]) / 10 / max(1, len(his[-5:])),
+            "starts": sum(s for s, _m in his) / (len(his) + 3),
+            "recent": sum(b[3].get(q, (0, 0))[0] for b in ten) / max(1, len(ten))}
+
+
+def fill_in(d, team, boxes, official, roster, core, gone, slots=None):
+    """[[pid, the missing man he starts for (None: nobody), his name]] to make core five (FILL_W): from the team's
+    available players, those who played in its last 10 games before anyone else."""
+    import itertools
+    n = 5 - len(core)
+    if n <= 0:
+        return []
+    season = season_of(d)
+    before = [b for b in boxes.get(team, []) if b[1] < d]
+    listed = lambda p: (roster.get(str(p)) or ["", "", ""])[2] or ""
+    num = lambda p: spot_num(p, slots, listed(p))
+    lately = {p for b in [b for b in before if b[2] == season][-10:] for p in b[3]}
+    free = [int(k) for k, v in roster.items() if v[0] == team and int(k) not in core and int(k) not in gone
+            and (official.get((d, int(k))) or {}).get("status") not in LINEUP_OUT]
+    cands = [p for p in free if p in lately]
+    if gone and max(num(u) for u in gone) <= WING_NUM:   # only guards and wings out
+        bigs = [p for p in core if num(p) >= BIG_NUM - 0.5]      # with tonight's bigs starting too: else he was in for one of them
+        did = {q for b in before if b[2] == season and not any(b[3].get(u, (0, 0))[0] for u in gone)
+               and all(b[3].get(p, (0, 0))[0] for p in bigs) for q, (s, _m) in b[3].items() if s}
+        small = [q for q in cands if num(q) < BIG_NUM or q in did]
+        cands = small if len(small) >= n else cands
+    if len(cands) < n:
+        cands = free
+    n = min(n, len(cands))
+    score = {}
+    for q in cands:
+        parts = fill_parts(q, gone, before, season, num)
+        score[q] = sum(FILL_W[k] * v for k, v in parts.items())
+    if n > 1:
+        cands = sorted(cands, key=lambda q: -score[q])[:FILL_POOL]
+    base = [num(p) for p in core]
+    pick = max(itertools.combinations(cands, n),
+               key=lambda qs: sum(score[q] for q in qs) + n * FILL_W["fit"] * five_fit(base + [num(q) for q in qs]))
+    out, left = [], list(gone)
+    for q in sorted(pick, key=lambda q: -score[q]):
+        u = min(left, key=lambda u: abs(num(q) - num(u)), default=None)
+        if u is not None:
+            left.remove(u)
+        out.append([q, u, (roster.get(str(u)) or ["", ""])[1] if u is not None else ""])
+    return out
 
 
 BACK_SHARE = 0.8         # a regular starter back from a missed game: started 80%+ of his last 5 games for the team (3+)
 
 
-def _project_team(d, team, boxes, official, roster):
+def _project_team(d, team, boxes, official, roster, slots=None):
     """(five, subs, usual, why, back) or None. LAST GAME'S FIVE (audit/lineups in the rolex branch: all five right 61%
     against 46% for the usual five, as of 6 PM ET this season): the five who started the team's last game and are on its
     roster, less anyone Out or Doubtful; a regular starter who missed that game and is available comes back in, for the
-    five's newest starter (fewest starts this season); open spots go to the usual-five projection's picks (who started
-    when the missing man sat). why: {pid: ["streak", n] | ["back", games missed] | ["in"]}."""
-    base = _usual_team(d, team, boxes, official, roster)
-    if base is None:
+    five's newest starter (fewest starts this season); open spots go to fill_in's picks (who the team starts when the
+    missing man sits, at a position that fits). why: {pid: ["streak", n] | ["back", games missed] | ["in"]}."""
+    usual = _usual_five(d, team, boxes, roster)
+    if usual is None:
         return None
-    old, old_subs, usual = base
     season = season_of(d)
     seasonb = [b for b in boxes.get(team, []) if b[1] < d and b[2] == season]
     mine = {int(k) for k, v in roster.items() if v[0] == team}
@@ -1019,14 +1083,23 @@ def _project_team(d, team, boxes, official, roster):
             five.append(q)
             why[q] = ["back", missed(q)]
             back.append([q, missed(q)])
-    for q in old:
-        if len(five) >= 5:
-            break
-        if q not in five:
-            five.append(q)
-            why[q] = ["in"]
     five = five[:5]
-    subs = [x for x in old_subs if x[0] in five]
+    gone = [q for q, (st_, _m) in last.items() if st_ and q not in five and not (q in mine and ok(q))]
+    subs = []
+    for q, u, nm in fill_in(d, team, boxes, official, roster, five, gone, slots):
+        five.append(q)
+        why[q] = ["in"]
+        if u is not None:
+            subs.append([q, u, nm])
+    # a usual starter still out whose spot was filled before tonight: the newer starter who has had it
+    for u in usual:
+        new = [q for q in five if q not in usual and q not in {s[0] for s in subs}]
+        if ok(u) or u in {s[1] for s in subs} or not new:
+            continue
+        sat = [b[3] for b in seasonb if not b[3].get(u, (0, 0))[0]]
+        q = max(new, key=lambda q: sum(b.get(q, (0, 0))[0] for b in sat))
+        if any(b.get(q, (0, 0))[0] for b in sat):
+            subs.append([q, u, (roster.get(str(u)) or ["", ""])[1]])
     return five, subs, usual, why, [x for x in back if x[0] in five]
 
 
@@ -1042,7 +1115,7 @@ def projected_lineups(games, boxes, official, roster, posted, slots=None):
         for team in (g["away"], g["home"]):
             if f"{d}|{team}" in posted:
                 continue
-            r = _project_team(d, team, boxes, official, roster)
+            r = _project_team(d, team, boxes, official, roster, slots)
             if r is None:
                 continue
             five, subs, usual, why, back = r
@@ -1053,13 +1126,13 @@ def projected_lineups(games, boxes, official, roster, posted, slots=None):
             for q in five:                                   # a Questionable starter: who starts if he sits
                 if status(q) != "Questionable":
                     continue
-                alt = _project_team(d, team, boxes, {**official, (d, q): {"status": "Out"}}, roster)
+                alt = _project_team(d, team, boxes, {**official, (d, q): {"status": "Out"}}, roster, slots)
                 pick = [x for x in (alt[0] if alt else []) if x not in five]
                 if pick:
                     ifout.append([q, pick[0], (roster.get(str(pick[0])) or ["", ""])[1]])
             out[f"{d}|{team}"] = {"status": "Projected", "at": None,
                                   "starters": [[pid, (roster.get(str(pid)) or ["", ""])[1], slot, status(pid)]
-                                               for pid, slot in slot_five(five, slots, pos)],
+                                               for pid, slot in natural_five(five, slots, pos)],
                                   "subs": subs, "usual": usual,
                                   "missing": [[u, (roster.get(str(u)) or ["", ""])[1], status(u)] for u in usual if not ok(u)],
                                   "inactive": [], "why": {str(k): v for k, v in why.items() if k in five},
@@ -1067,21 +1140,32 @@ def projected_lineups(games, boxes, official, roster, posted, slots=None):
     return out
 
 
-def swap_out_expected(lu, proj, official):
+def swap_out_expected(lu, boxes, official, roster, slots=None):
     """NBA.com's Expected five (not yet Confirmed) with a starter the official report has Out or Doubtful: he gives way
-    to the projection's pick for the team (proj: projected_lineups for every team, posted or not), noted in subs."""
+    to fill_in's pick, noted in subs. The new man takes his slot when he plays about there; else the five is put in
+    its natural order (a big never shows at a guard's slot because a guard is out)."""
     for k, e in lu.items():
-        if e.get("status") != "Expected" or k not in proj:
+        if e.get("status") != "Expected":
             continue
-        d = k.split("|")[0]
+        d, team = k.split("|")
         gone = [s for s in e["starters"] if (official.get((d, s[0])) or {}).get("status") in LINEUP_OUT]
-        if not gone:
+        if not gone or len([b for b in boxes.get(team, []) if b[1] < d and b[2] == season_of(d)]) < USUAL_MIN:
             continue
         keep = [s for s in e["starters"] if s not in gone]
-        ins = [s for s in proj[k]["starters"] if s[0] not in {x[0] for x in keep}][:len(gone)]
-        e["starters"] = keep + [[s[0], s[1], g[2], s[3]] for s, g in zip(ins, gone)]
-        e["subs"] = [[s[0], g[0], g[1]] for s, g in zip(ins, gone)]
-        e["starters"].sort(key=lambda s: SLOTS.index(s[2]) if s[2] in SLOTS else len(SLOTS))
+        was = {s[0]: s for s in gone}
+        listed = lambda p: (roster.get(str(p)) or ["", "", ""])[2] or ""
+        five, subs, off = list(keep), [], False
+        for q, u, nm in fill_in(d, team, boxes, official, roster, [s[0] for s in keep], list(was), slots):
+            if u is None:
+                continue
+            five.append([q, (roster.get(str(q)) or ["", ""])[1], was[u][2], (official.get((d, q)) or {}).get("status")])
+            subs.append([q, u, was[u][1] or nm])
+            off = off or abs(spot_num(q, slots, listed(q)) - SPOT_NUM.get(was[u][2], 3.0)) > 1.5
+        if off:
+            at = dict(natural_five([s[0] for s in five], slots, listed))
+            five = [[s[0], s[1], at[s[0]], s[3]] for s in five]
+        e["starters"] = sorted(five, key=lambda s: SLOTS.index(s[2]) if s[2] in SLOTS else len(SLOTS))
+        e["subs"] = subs
 
 
 MIN_OUT = ("Out", "Doubtful")                    # not in tonight's minutes, as not in a projected five
@@ -1741,7 +1825,7 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
             off_lu.setdefault((d_, pid), s_)
     lu = lineups(lcon, dates, boxes, off_lu)
     slots_ = start_slots(mcon, both)
-    swap_out_expected(lu, projected_lineups(games, boxes, off_lu, idx, {}, slots_), off_lu)
+    swap_out_expected(lu, boxes, off_lu, idx, slots_)
     lu.update(projected_lineups(games, boxes, off_lu, idx, lu, slots_))
     tonight_spots(props, gmap, lu, ranks, S, S_prev)
     # each slate team's minutes tonight (the Lineups tab's Projected minutes); on any failure the lineups carry none

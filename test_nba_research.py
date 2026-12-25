@@ -1221,17 +1221,17 @@ def test_projected_lineups_fill_in_for_who_is_out():
     m = out[f"{D}|MIN"]
     five = [s[0] for s in m["starters"]]
     # E (Out) -> F, who started when E sat; C (Doubtful, never missed a start) -> H, the other center (over G's minutes)
-    assert sorted(five) == [1, 2, 4, 6, 8] and m["subs"] == [[6, 5, "Eee F"], [8, 3, "Cee C"]]
+    assert sorted(five) == [1, 2, 4, 6, 8] and sorted(m["subs"]) == [[6, 5, "Eee F"], [8, 3, "Cee C"]]
     # no starts by slot: their listed positions put the five PG to C (G: PG or SG, F: SF or PF), ties in the order found
     assert [s[:3] for s in m["starters"]] == [[1, "Ay G", "PG"], [4, "Dee G", "SG"], [2, "Bee F", "SF"], [6, "Eff F", "PF"], [8, "Aitch C", "C"]]
     assert dict((s[0], s[3]) for s in m["starters"])[4] == "Questionable" and m["status"] == "Projected"
     assert sorted(x[0] for x in m["missing"]) == [3, 5]
-    # last season C sat twice for MIN and G started both: that evidence beats position (and E's 3 makes his the surer pick)
+    # last season G started twice for C: this season's bench and positions decide, so the other center still starts
     full = {p: (1, 30.0) for p in (1, 2, 3, 4, 5)}
     ls = [("p0", "2026-03-01", "2025-26", full)] + [(f"p{i}", f"2026-03-0{i + 1}", "2025-26", {**{p: (1, 30.0) for p in (1, 2, 4, 5)}, 7: (1, 30.0)})
                                                     for i in (1, 2)]
     m2 = RS.projected_lineups(games, dict(boxes, MIN=ls + mins), official, roster, {})[f"{D}|MIN"]
-    assert m2["subs"] == [[6, 5, "Eee F"], [7, 3, "Cee C"]]
+    assert sorted(m2["subs"]) == [[6, 5, "Eee F"], [8, 3, "Cee C"]]
     # the slots they start in: this season's starts (D at PG, though A started there last season), then last season's
     # (F at SF over B), then the listed position; a guard who starts at SF this season goes there
     slots = {4: {"PG": [6, 0]}, 1: {"PG": [0, 20], "SG": [0, 3]}, 6: {"SF": [0, 9]}}
@@ -1845,8 +1845,72 @@ def test_projected_lineups_last_game_back_and_if_out():
     # an Expected NBA.com five with an Out starter: he gives way to the projection's pick
     lu = {f"{D}|SAC": {"status": "Expected", "starters": [[1, "P1 X", "PG", None], [4, "P4 X", "SG", None], [2, "P2 X", "SF", None],
                                                           [6, "P6 X", "PF", None], [3, "P3 X", "C", None]]}}
-    RS.swap_out_expected(lu, RS.projected_lineups(games, {"SAC": rows}, off, roster, {}), off)
-    assert [s[0] for s in lu[f"{D}|SAC"]["starters"]] == [fill[0], 4, 2, 6, 3] and lu[f"{D}|SAC"]["subs"] == [[fill[0], 1, "P1 X"]]
+    RS.swap_out_expected(lu, {"SAC": rows}, off, roster)
+    assert {s[0] for s in lu[f"{D}|SAC"]["starters"]} == {fill[0], 4, 2, 6, 3} and lu[f"{D}|SAC"]["subs"] == [[fill[0], 1, "P1 X"]]
+
+
+def _guard_out(started=()):
+    """BOS, 10 games: 1 PG, 2 SG, 3 SF, 4 PF, 5 C start; 6 a backup big (26 min), 7 a backup guard (18), 8 a wing (12).
+    started: {game: who started for 2, who sat it}. Tonight 2 (the SG) is Out."""
+    rows = []
+    for i in range(10):
+        box = {p: (1, 32.0) for p in (1, 2, 3, 4, 5)}
+        box.update({6: (0, 26.0), 7: (0, 18.0), 8: (0, 12.0)})
+        if i in dict(started):
+            del box[2]
+            box[dict(started)[i]] = (1, 28.0)
+        rows.append((f"g{i}", f"2026-11-{10 + i}", "2026-27", box))
+    roster = {str(p): ["BOS", f"P{p} X", x] for p, x in zip(range(1, 9), ("G", "G", "F", "F", "C", "C", "G", "F"))}
+    slots = {p: {s: [10, 0]} for p, s in zip((1, 2, 3, 4, 5), RS.SLOTS)}
+    D = "2026-11-30"
+    return D, [{"date_et": D, "home": "BOS", "away": "UTA"}], {"BOS": rows}, {(D, 2): {"status": "Out"}}, roster, slots
+
+
+def test_a_guard_out_is_not_replaced_by_the_backup_center():
+    D, games, boxes, off, roster, slots = _guard_out()
+    e = RS.projected_lineups(games, boxes, off, roster, {}, slots)[f"{D}|BOS"]
+    # the backup center plays the most of the bench, but the backup guard starts, at guard
+    assert e["subs"] == [[7, 2, "P2 X"]] and {s[0]: s[2] for s in e["starters"]}[7] in ("PG", "SG")
+    # who the coach started the last times he sat decides between players who fit: here the wing, over the guard
+    D, games, boxes, off, roster, slots = _guard_out({4: 8, 5: 8, 7: 8})
+    assert RS.projected_lineups(games, boxes, off, roster, {}, slots)[f"{D}|BOS"]["subs"] == [[8, 2, "P2 X"]]
+    # a big who has already started without him this season may again (some coaches do go big)
+    D, games, boxes, off, roster, slots = _guard_out({4: 6, 5: 6, 6: 6, 7: 6, 8: 6})
+    assert RS.projected_lineups(games, boxes, off, roster, {}, slots)[f"{D}|BOS"]["subs"] == [[6, 2, "P2 X"]]
+    # ...but not when tonight's center sat those nights too: he was in for the center
+    for b in boxes["BOS"][4:9]:
+        b[3][5] = (0, 0.0)
+    assert RS.projected_lineups(games, boxes, off, roster, {}, slots)[f"{D}|BOS"]["subs"] != [[6, 2, "P2 X"]]
+    # a big out: the backup center, not the guard
+    D, games, boxes, off, roster, slots = _guard_out()
+    assert RS.projected_lineups(games, boxes, {(D, 5): {"status": "Out"}}, roster, {}, slots)[f"{D}|BOS"]["subs"] == [[6, 5, "P5 X"]]
+
+
+def test_expected_five_never_shows_a_big_at_the_missing_guards_slot():
+    D, games, boxes, off, roster, slots = _guard_out({4: 6, 5: 6, 6: 6, 7: 6, 8: 6})
+    posted = lambda: {f"{D}|BOS": {"status": "Expected", "starters": [[p, f"P{p} X", s, None] for p, s in zip((1, 2, 3, 4, 5), RS.SLOTS)]}}
+    lu = posted()
+    RS.swap_out_expected(lu, boxes, off, roster, slots)
+    at = {s[0]: s[2] for s in lu[f"{D}|BOS"]["starters"]}
+    assert len(at) == 5 and at[6] in ("PF", "C") and sorted(at.values()) == sorted(RS.SLOTS)   # the wings slide down
+    # a guard for a guard takes his slot and nobody moves; a Confirmed five is left alone
+    D, games, boxes, off, roster, slots = _guard_out()
+    lu = posted()
+    RS.swap_out_expected(lu, boxes, off, roster, slots)
+    assert [s[:3:2] for s in lu[f"{D}|BOS"]["starters"]] == [[1, "PG"], [7, "SG"], [3, "SF"], [4, "PF"], [5, "C"]]
+    lu = posted()
+    lu[f"{D}|BOS"]["status"] = "Confirmed"
+    RS.swap_out_expected(lu, boxes, off, roster, slots)
+    assert [s[0] for s in lu[f"{D}|BOS"]["starters"]] == [1, 2, 3, 4, 5]
+
+
+def test_fill_in_makes_five_when_short():
+    D, games, boxes, off, roster, slots = _guard_out()
+    out = {(D, p): {"status": "Out"} for p in (1, 2, 5)}
+    e = RS.projected_lineups(games, boxes, out, roster, {}, slots)[f"{D}|BOS"]
+    assert sorted(s[0] for s in e["starters"]) == [3, 4, 6, 7, 8]           # exactly the three left
+    out.update({(D, p): {"status": "Out"} for p in (7, 8)})
+    assert len(RS.projected_lineups(games, boxes, out, roster, {}, slots)[f"{D}|BOS"]["starters"]) == 3   # nobody made up
 
 
 def test_two_regulars_back_the_same_night_both_start():
