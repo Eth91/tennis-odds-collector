@@ -625,21 +625,25 @@ def test_page_controls_work_on_iphone():
     # the prop page's With / Without: any teammate, several at once, from the chip's sheet or the full filter sheet
     assert "function mateSheet(" in html and "data-mk2=" in html and "with: ms.filter(m => x.with[m.key]), without: ms.filter(m => x.without[m.key])" in html
     assert html.count("bindMates(s, dr, upd);") == 2
-    # chart filters on one scrolling row, nothing behind a More toggle; the row keeps its place when a chip re-renders it
+    # chart filters in scrolling rows, nothing behind a More toggle; the row keeps its place when a chip re-renders it
     assert ".fcs{display:flex;flex-wrap:nowrap" in html and 'id="more"' not in html and 'afterWrites(() => fx.forEach((x, i) => { x.scrollLeft = fl[i] || 0; }));' in html
-    # the With / Without button heads a row of its own just below the stat chips, before any open range slider
-    assert """<div class="fcs">${chips.join("")}</div>${mchips.length ? `<div class="fcs fcw">${mchips.join("")}</div>` : ""}${panels}""" in html
+    # three rows: the adjustable filters, the on / off ones, then With / Without and the W/O chips, before any open slider
+    assert """${rchips.length ? `<div class="fcs">${rchips.join("")}</div>` : ""}<div class="fcs${rchips.length ? " fcw" : ""}">${chips.join("")}</div>${mchips.length ? `<div class="fcs fcw">${mchips.join("")}</div>` : ""}${panels}""" in html
     assert """if (ms.length) mchips.push(chip('id="mts\"""" in html and html.count("""chip('id="mts\"""") == 1
-    assert html.index("if (ms.length) mchips.push(") < html.index("without.filter(w => w.fresh).forEach(w => mchips.push(")
+    assert html.index("if (ms.length) mchips.push(") < html.index("outs.forEach(m => mchips.push(")
+    # a W/O chip by itself for every starter or 20+ minute player out tonight (NFL: 40%+ of the snaps)
+    assert "function keyOut(p, g, ms, without, logs)" in html and 'big = SPORT === "nfl" ? 40 : SPORT === "nhl" ? 14 : 20;' in html and "(e.starter || e.mpg >= big)" in html
+    # DvP and pace are ranges of the opponent's rank, this season's and last season's each by its own table
+    assert 'data-t="dvp"' not in html and "t[o] >= r[0] && t[o] <= r[1]" in html and "s[D.season] = within(R.cur); s[prevS] = within(R.prev);" in html
     # another stat of the same player keeps his filters and window (only the line resets); a range his new stat has no
     # use for (potential assists on points) stays set but neither filters nor draws until he is back on assists
     assert "const same = was && who(CUR) === who(id);" in html and "fresh: null}, same ? {} : {" in html
-    assert "if (forMarket(k, p.market)) ranges[k] = x.ranges[k];" in html and "ranges: ranges, oppSets: oppSets" in html
+    assert "if (!isRk(k) && forMarket(k, p.market)) ranges[k] = x.ranges[k];" in html and "ranges: ranges, oppSets: oppSets" in html
     assert "const ovOn = k => forMarket(k, p.market) && !!(DT.open[k] || DT.ranges[k]);" in html
     # the Injuries view is one list, most relevant first (minutes x the chance he sits); no Injuries tab among the Props tabs
     assert "injList().sort" not in html and "return out.sort((a, b) => injImpact(b) - injImpact(a));" in html
     # a Starter chip after the adjustable filters; a prop opens on this season's window; hit-rate boxes show a percentage
-    assert html.index('.forEach(rchip);') < html.index('tchip("starter", true, "Starter")') < html.index("if (c.dvp_rank) chips.push(")
+    assert html.index('.forEach(rchip);') < html.index('tchip("starter", true, "Starter")') < html.index("if (c.def_rank) chips.push(")
     assert 'win: windowed(logsOf(p), "season", D.season).length ? "season" : "l10"' in html
     assert 'if (x.n < 5) return {t: pct(x.rate), c: "sm"};' in html and 'h + "/" + x.n' not in html
     assert "ALL_TABS = [" in html and 'injury: "Injuries"' not in html and '"injury"' not in html
@@ -650,7 +654,7 @@ def test_page_controls_work_on_iphone():
             'reb_ch: "rebound chances"}') in html and "l[ov]" in html
     # the adjustable filters come first; potential assists / rebound chances only on the props they bear on
     assert '(SPORT === "nfl" ? NFL_RCHIPS : SPORT === "nhl" ? NHL_RCHIPS : ["min", "fga", "fg3a", "fta", "usg", "pot_ast", "reb_ch"]).forEach(rchip)' in html
-    assert html.index('.forEach(rchip);') < html.index("if (c.dvp_rank) chips.push(") < html.index('rchip("margin");')
+    assert html.index("RK_RANGES.forEach(([k, , abbr])") < html.index('.forEach(rchip);') < html.index('rchip("margin");') < html.index("if (c.def_rank) chips.push(")
     assert 'pot_ast: ["assists", "pra", "pts_ast", "reb_ast"], reb_ch: ["rebounds", "pra", "pts_reb", "reb_ast"]' in html
     # no explanatory prose: notes are status only, empty states are titles only
     import re
@@ -1771,6 +1775,10 @@ def test_dvp_is_by_the_spot_he_plays_tonight():
     assert S.group(7, "2026-12-25") == "F" and S.spot(7, "2026-12-25") == "PG" and S.spot(7, "2026-11-06") == "SF"
     assert S.spot(8, "2026-12-25") is None and S.spot(7, "2026-11-01") is None
     rt = RS.rank_tables(S, m, "2026-12-25")
+    pr = RS.pace_ranks(S, "2026-12-25")
+    assert set(pr) == {"BOS", "SAS", "NYK"} and min(pr.values()) == 1 and RS.pace_ranks(None, "2026-12-25") == {}
+    import nba_pace
+    assert nba_pace.tables(m)["2026-27"] == pr and nba_pace.tables(m)["2025-26"] == {}          # the Beta page's file
     assert rt["dvp"]["PG"]["assists"] == {"BOS": 1, "SAS": 2, "NYK": 3} and rt["dvp"]["SG"]["assists"] == {"NYK": 1, "SAS": 2, "BOS": 3}
     assert set(rt["dvp"]) == {"G", "F", "C", "PG", "SG", "SF", "PF"}
     gmap, prop = {"g": {"date_et": "2026-12-25"}}, lambda pid, mk="assists": {"gid": "g", "pid": pid, "team": "SAS", "opp": "NYK", "market": mk, "ctx": {"group": "F", "dvp_rank": 99}}

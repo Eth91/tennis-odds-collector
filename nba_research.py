@@ -1540,6 +1540,12 @@ def _ranks(vals):
     return {t: i + 1 for i, t in enumerate(order)}
 
 
+def pace_ranks(S, date):
+    """{team: rank} by possessions a game before `date` (1 = the fastest, ties share a rank): the page's Pace filter."""
+    v = {t: S.factors(t, date, 0)[0] for t in S.by_team if S._team_before(t, date)[0]} if S is not None else {}
+    return {t: 1 + sum(1 for y in v.values() if y > x) for t, x in v.items()}
+
+
 def tonight_spots(props, gmap, lu, ranks, S, S_prev):
     """Sets each prop's ctx group to the spot he plays tonight (PG..C) and its dvp_rank to match, in place: his spot in
     the game's lineup (posted, else projected); else the spot of his last starts this season, else of last season's;
@@ -1725,8 +1731,8 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
     ranks = {}
     if S is not None:
         for d in dates:
-            ranks[d] = rank_tables_blend(S, S_prev, mcon, d)
-        ranks[prev_season(season)] = rank_tables(S_prev, mcon, "9999-12-31")
+            ranks[d] = dict(rank_tables_blend(S, S_prev, mcon, d), pace=pace_ranks(S, d))
+        ranks[prev_season(season)] = dict(rank_tables(S_prev, mcon, "9999-12-31"), pace=pace_ranks(S_prev, "9999-12-31"))
     pcodes = positions(mcon, list(pids), (prev_season(season), season), pos)
     pr_cur = pos_ranks(mcon, season, pos) if mcon is not None else {}
     pr_prev = pos_ranks(mcon, prev_season(season), pos) if mcon is not None else {}

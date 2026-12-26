@@ -148,7 +148,7 @@ def test_quarter_filter_on_the_player_page():
     assert 'PX = {p: p, g: g, full: logs, logs: DT.q ? quarterLogs(logs, QD.get(p.pid), DT.q) : logs,' in html
     assert "if (!was && q) { DT.qFrom = DT.line; DT.line = quarterLine(DT.line); }" in html
     assert "if (was && !q) { if (DT.qFrom !== null) DT.line = DT.qFrom; DT.qFrom = null; }" in html
-    assert "if (!was !== !q) Object.assign(DT, {ranges: {}, open: {}, ovs: []});" in html
+    assert "Object.assign(DT, {ranges: keep(DT.ranges), open: keep(DT.open), ovs: []});" in html
     assert "PX.logs = q ? quarterLogs(PX.full, QD.get(p.pid), q) : PX.full;" in html
     assert "if (fresh && same && DT.q) { DT.qFrom = DT.line; DT.line = quarterLine(DT.line); }" in html
     assert "open: {}, ovs: [], q: null, qFrom: null});" in html                  # a new player starts on the full game

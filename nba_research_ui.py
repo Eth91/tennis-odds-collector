@@ -655,7 +655,7 @@ background:#161616;overflow-x:auto;scrollbar-width:none}
 .fcs{display:flex;flex-wrap:nowrap;gap:8.3px;margin:17.2px -15.3px 0;padding:0 15.3px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fcs::-webkit-scrollbar{display:none}
 .fcs .fc{flex:none}
-.fcs.fcw{margin-top:8.3px}
+.fcs.fcw{margin-top:8.3px} .rp-b small{font-size:12px;color:#9a9a9a}
 .fc{display:inline-flex;align-items:center;gap:0;height:26.2px;padding:0 12px;border:1px solid rgba(255,255,255,.15);border-radius:13.1px;
 background:#141414;font-size:12.8px;letter-spacing:-.25px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
 transition:background-color .22s,border-color .22s,transform .16s}
@@ -1247,7 +1247,11 @@ const TOUCH = matchMedia("(pointer: coarse)").matches;
 const ST = {date: null, gid: "all", market: "points", side: "over", q: "", sort: "hit10", dir: "desc", team: "all",
             book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", trend: "", moved: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: "", inew: ""};
 const DT = {line: null, win: "l10", home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, cupWin: null, ranges: {},
-            without: {}, with: {}, dvp: false, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
+            without: {}, with: {}, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
+// the opponent-rank ranges beside the stat ones: his DvP rank at the prop's stat (1 = the toughest) and his pace rank
+// (1 = the fastest). In DT.ranges like the rest, but they filter by each game's opponent (rankOf), not by a number in the log
+const RK_RANGES = [["dvp", "DvP rank", "DvP", "Toughest", "Softest"], ["pace", "Pace rank", "Pace", "Fastest", "Slowest"]], isRk = k => k === "dvp" || k === "pace";
+const allRanges = () => RK_RANGES.concat(RANGES);
 let RANGES = [["min", "Minutes", "Minutes"], ["fga", "Field goal attempts", "FGA"], ["fg3a", "3-point attempts", "3PTA"],
                 ["fta", "Free throw attempts", "FTA"], ["usg", "Usage %", "Usage%"], ["pot_ast", "Potential assists", "Potential Assists"],
                 ["reb_ch", "Rebound chances", "Rebound Chances"], ["margin", "Team margin", "Margin"]];
@@ -2490,7 +2494,7 @@ function openProp(id, push) {
   CUR = id;
   if (fresh) Object.assign(DT, {line: p.v ? vLine(p) : p.main !== null ? p.main : allLines(p)[0], fresh: null}, same ? {} : {
                                  win: windowed(logsOf(p), "season", D.season).length ? "season" : "l10", home: null, starter: null, blow: null, fav: null, wind: null,
-                                 result: null, rest: null, cup: null, cupWin: null, ranges: {}, without: {}, with: {}, dvp: false, def: false,
+                                 result: null, rest: null, cup: null, cupWin: null, ranges: {}, without: {}, with: {}, def: false,
                                  open: {}, ovs: [], q: null, qFrom: null});
   if (fresh && same && DT.q) { DT.qFrom = DT.line; DT.line = quarterLine(DT.line); }   // the quarter stays: its line too
   if (push !== false) history.pushState({p: id, d: navDepth() + 1}, "", hashState());
@@ -2930,6 +2934,7 @@ function renderProp(mode) {
   cw.onclick = e => { const gb = e.target.closest("g.br"); if (gb) boxSheet(gb.dataset.gid, gb.dataset.tm, p); };
   cw.onpointerdown = e => { const gb = e.target.closest("g.br"); if (gb) boxGet(gb.dataset.gid).catch(() => {}); };
   updateProp(mode || true);
+  paceLoad();
 }
 // ── the quarter filter (Full · 1Q · 2Q · 3Q · 4Q): the page's logs become that quarter's (quarterLogs, docs/quarters,
 // nba_quarters): the chart, the hit rates, the cards and the game log. The line starts at about a quarter of the game's
@@ -2960,7 +2965,8 @@ function quarterTo(q) {
   const was = DT.q;
   if (!was && q) { DT.qFrom = DT.line; DT.line = quarterLine(DT.line); }
   if (was && !q) { if (DT.qFrom !== null) DT.line = DT.qFrom; DT.qFrom = null; }
-  if (!was !== !q) Object.assign(DT, {ranges: {}, open: {}, ovs: []});
+  if (!was !== !q) { const keep = o => Object.fromEntries(Object.entries(o).filter(([k]) => isRk(k)));   // the opponent's ranks mean the same in a quarter
+    Object.assign(DT, {ranges: keep(DT.ranges), open: keep(DT.open), ovs: []}); }
   DT.q = q;
   PX.logs = q ? quarterLogs(PX.full, QD.get(p.pid), q) : PX.full;
   updateProp();
@@ -2974,19 +2980,47 @@ function matesAll(p, without) {
   const ms = (T ? T.list : []).filter(m => m.pid !== p.pid);
   return ms.concat(without.filter(a => !ms.some(m => m.key === a.key)));
 }
+// every team's DvP (k "dvp": at his position and the prop's stat) or pace rank, this season and last: {cur, prev: {team:
+// rank}, n, r: tonight's opponent's}; null where there is none. The NBA's pace ranks come in the payload (ranks[date].pace),
+// or from docs/nba_pace.json while the payload has none
+let PACE = null;
+const paceLoad = () => SPORT !== "nba" || PACE || Object.keys(D.ranks || {}).some(d => D.ranks[d].pace) ? null
+  : PACE = getf("nba_pace.json?t=" + Math.floor(Date.now() / 3600000)).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(j => { PACE = {then: 1, j: j}; if (j && PX && CUR && SPORT === "nba") updateProp(); });
+function rankOf(p, k) {
+  const c = p.ctx || {}, R = D.ranks || {}, prevS = (+D.season.slice(0, 4) - 1) + "-" + D.season.slice(2, 4);
+  const now = R[(gameOf(p.gid) || {}).date] || R[(D.dates || [])[0]] || {}, was = R[prevS] || {};
+  const at = (t, s) => k === "dvp" ? ((t.dvp || {})[c.group] || {})[p.market] : t.pace || (SPORT === "nba" && PACE && PACE.j && PACE.j[s]);
+  const cur = at(now, D.season), n = cur ? Object.keys(cur).length : 0;
+  return n < 2 ? null : {cur: cur, prev: at(was, prevS), n: n, r: k === "dvp" ? c.dvp_rank : c.pace_rank};
+}
+// a range slider's ends: the ranks 1 to the number of teams, else the least and most of the stat in his logs
+const rangeEnds = (p, logs, k) => { if (!isRk(k)) return bounds(logs, k); const R = rankOf(p, k); return R ? [1, R.n] : null; };
+const endLabs = (k, b) => { const x = RK_RANGES.find(r => r[0] === k); return `<span>${b[0]}${x ? ` <small>${x[3]}</small>` : ""}</span><span>${x ? `<small>${x[4]}</small> ` : ""}${b[1]}</span>`; };
+// the teammates out tonight who matter: starters, and bench players of 20+ minutes a game (NFL: 40%+ of the snaps), the most
+// minutes first (D.absences: the NBA's 20+ minute players over two seasons). Only ones with games for the team to compare
+function keyOut(p, g, ms, without, logs) {
+  const rep = ((D.inj_report || {})[g.date + "|" + p.team] || {}).players || [], big = SPORT === "nfl" ? 40 : SPORT === "nhl" ? 14 : 20;
+  const of = m => rep.find(e => e.pid === +m.key), 
+    old = m => logs.some(l => seasonOf(l.date) === D.season && m.played.indexOf(l.gid) >= 0) ? 0 : 1;   // no game beside him this season (his chip changes nothing there): last
+  return ms.filter(m => { const e = of(m), a = without.find(w => w.key === m.key);
+    return (e && (e.status === "Out" || e.status === "Doubtful") && (e.starter || e.mpg >= big)) || (a && SPORT === "nba"); })
+    .sort((a, b) => old(a) - old(b) || ((of(b) || b).mpg || 0) - ((of(a) || a).mpg || 0));
+}
 // the chart's filters from DT; dr overrides keys (a sheet's draft). with / without: {teammate key: true}
 function chartF(p, g, c, without, dr) {
   const x = Object.assign({}, DT, dr || {});
   const prevS = (+D.season.slice(0, 4) - 1) + "-" + D.season.slice(2, 4);
   const rkCur = (D.ranks || {})[g.date] || {}, rkPrev = (D.ranks || {})[prevS] || {};
-  const dvpT = c.group && rkCur.dvp ? tierOf(c.dvp_rank, c.teams) : null, defT = tierOf(c.def_rank, c.teams);
+  const defT = tierOf(c.def_rank, c.teams);
   const oppSets = [];
-  if (x.dvp && dvpT) { const s = {}; s[D.season] = oppSet(rkCur.dvp[c.group][p.market], dvpT, rkCur.teams);
-    if (rkPrev.dvp && rkPrev.teams) s[prevS] = oppSet(rkPrev.dvp[c.group][p.market], dvpT, rkPrev.teams); oppSets.push(s); }
+  RK_RANGES.forEach(([k]) => { const r = x.ranges[k], R = r && rankOf(p, k); if (!R) return;      // the opponent's rank that season is in the range
+    const s = {}, within = t => Object.keys(t || {}).filter(o => t[o] >= r[0] && t[o] <= r[1]);
+    s[D.season] = within(R.cur); s[prevS] = within(R.prev); oppSets.push(s); });
   if (x.def && defT) { const s = {}; s[D.season] = oppSet(rkCur.def, defT, rkCur.teams);
     if (rkPrev.def && rkPrev.teams) s[prevS] = oppSet(rkPrev.def, defT, rkPrev.teams); oppSets.push(s); }
   const ms = matesAll(p, without), ranges = {};
-  Object.keys(x.ranges).forEach(k => { if (forMarket(k, p.market)) ranges[k] = x.ranges[k]; });   // potential assists: kept, off on points
+  Object.keys(x.ranges).forEach(k => { if (!isRk(k) && forMarket(k, p.market)) ranges[k] = x.ranges[k]; });   // potential assists: kept, off on points
   return {home: x.home, starter: x.starter, blow: x.blow, fav: x.fav, wind: x.wind, wx: D.wx || null, result: x.result, rest: x.rest, ranges: ranges, oppSets: oppSets,
           cup: x.cup && D.cup ? D.cup : null, with: ms.filter(m => x.with[m.key]), without: ms.filter(m => x.without[m.key])};
 }
@@ -3053,46 +3087,47 @@ function updateProp(mode) {
   slide($("#qcap"), first);
   $("#psr").textContent = `${DT.q ? ord(DT.q) + " quarter · " : ""}${side === "under" ? "Under" : "Over"} ${line}: ${rate === null ? "no games" : Math.round(rate * 100) + "% of " + s.n + (s.n === 1 ? " game" : " games")}.${ov ? " White boxes = " + OVL[ov] + "." : ""}`;
   }
-  // chart filter chips, one scrolling row: NBA Cup, the adjustable ranges, Starter, Blowouts, DvP, Def Rank, then Home … B2B;
-  // the teammates on a row of their own just below: the With / Without button, then tonight's news and the ones set
+  // chart filters in three scrolling rows: the adjustable ones (a tap opens a slider), the on / off ones, then the teammates:
+  // the With / Without button, a W/O chip for every regular out tonight (keyOut), and the ones set in its sheet
   const on = (k, v) => DT[k] === v;
   const chip = (attrs, lab, active) => `<button class="fc${active ? " on" : ""}" ${attrs} aria-pressed="${!!active}">${lab}</button>`;
   const rangeOn = k => !!DT.ranges[k];
-  const chips = [], mchips = [];
-  const rchip = k => { if (!forMarket(k, p.market)) return; const b = bounds(logs, k), abbr = RANGES.find(r => r[0] === k)[2]; if (b && b[0] !== b[1]) chips.push(chip(`data-r="${k}"`, `${OVL[k] ? ICON.bars : ICON.pm}${abbr}`, rangeOn(k) || DT.open[k])); };
+  const rchips = [], chips = [], mchips = [];
+  const rchip = k => { if (!forMarket(k, p.market)) return; const b = bounds(logs, k), abbr = RANGES.find(r => r[0] === k)[2]; if (b && b[0] !== b[1]) rchips.push(chip(`data-r="${k}"`, `${OVL[k] ? ICON.bars : ICON.pm}${abbr}`, rangeOn(k) || DT.open[k])); };
   const tchip = (k, v, lab) => chips.push(chip(`data-k="${k}" data-v="${v}"`, lab, on(k, v)));
+  RK_RANGES.forEach(([k, , abbr]) => { const R = rankOf(p, k); if (R) rchips.push(chip(`data-r="${k}"`, `${ICON.pm}${abbr}${R.r ? ` <em class="${rankCls(k === "pace" ? R.n + 1 - R.r : R.r, R.n, side)}">${ord(R.r)}</em>` : ""}`, rangeOn(k) || DT.open[k])); });
+  (SPORT === "nfl" ? NFL_RCHIPS : SPORT === "nhl" ? NHL_RCHIPS : ["min", "fga", "fg3a", "fta", "usg", "pot_ast", "reb_ch"]).forEach(rchip);
+  rchip("margin"); if (SPORT === "nfl") { rchip("spr"); rchip("tot"); }
   if (hasCup(logs)) chips.push(chip('data-k="cup" data-v="true"', `${ICON.cup}NBA Cup`, on("cup", true)));   // his NBA Cup games only
-  (SPORT === "nfl" ? NFL_RCHIPS : SPORT === "nhl" ? NHL_RCHIPS : ["min", "fga", "fg3a", "fta", "usg", "pot_ast", "reb_ch"]).forEach(rchip);   // then the adjustable filters
   if (logs.some(l => l.starter === 1)) tchip("starter", true, "Starter");     // only the games he started
   if (logs.some(l => Math.abs(l.margin) >= 15)) tchip("blow", "b", "Blowouts"); // only games decided by 15+
-  if (c.dvp_rank) chips.push(chip('data-t="dvp"', `DvP <em class="${rankCls(c.dvp_rank, c.teams, side)}">${ord(c.dvp_rank)}</em>`, DT.dvp));
   if (c.def_rank) chips.push(chip('data-t="def"', `Def Rank <em class="${rankCls(c.def_rank, c.teams, side)}">${ord(c.def_rank)}</em>`, DT.def));
-  const ms = matesAll(p, without), fresh = k => without.some(w => w.fresh && w.key === k);
-  if (ms.length) mchips.push(chip('id="mts" aria-haspopup="dialog"', `${ICON.people}With / Without`, false));
-  without.filter(w => w.fresh).forEach(w => mchips.push(chip(`data-wo="${w.key}"`, "W/O " + esc(lastName(w.name)), DT.without[w.key])));   // tonight's news
-  // the With / Without filters set in the teammates sheet show as chips that are on (a tap clears one)
-  ms.filter(m => DT.with[m.key]).forEach(m => mchips.push(chip(`data-mw="${m.key}"`, "With " + esc(lastName(m.name)), true)));
-  ms.filter(m => DT.without[m.key] && !fresh(m.key)).forEach(m => mchips.push(chip(`data-mo="${m.key}"`, "W/O " + esc(lastName(m.name)), true)));
-  tchip("home", true, "Home"); tchip("home", false, "Away"); rchip("margin");
+  tchip("home", true, "Home"); tchip("home", false, "Away");
   tchip("result", "W", "Win"); tchip("result", "L", "Loss");
   if (SPORT === "nfl" && logs.some(l => l.spr !== null && l.spr !== undefined && l.spr !== 0)) { tchip("fav", "f", "Favored"); tchip("fav", "d", "Underdog"); }
   if (SPORT === "nfl" && D.wx && logs.some(l => D.wx[l.gid])) { tchip("wind", "w", "Windy"); tchip("wind", "c", "Not windy"); }
-  if (SPORT === "nfl") { rchip("spr"); rchip("tot"); if (logs.some(l => l.rest !== null && l.rest <= 4)) tchip("rest", "short", "Short wk"); if (logs.some(l => l.rest >= 10)) tchip("rest", "bye", "Off bye"); }
+  if (SPORT === "nfl") { if (logs.some(l => l.rest !== null && l.rest <= 4)) tchip("rest", "short", "Short wk"); if (logs.some(l => l.rest >= 10)) tchip("rest", "bye", "Off bye"); }
   else tchip("rest", "b2b", "B2B");
-  const panels = RANGES.filter(([k]) => (DT.open[k] || rangeOn(k)) && forMarket(k, p.market)).map(([k, lab]) => {
-    const b = bounds(logs, k); if (!b || b[0] === b[1]) return "";
+  const ms = matesAll(p, without), outs = keyOut(p, g, ms, without, logs), auto = k => outs.some(m => m.key === k);
+  if (ms.length) mchips.push(chip('id="mts" aria-haspopup="dialog"', `${ICON.people}With / Without`, false));
+  outs.forEach(m => mchips.push(chip(`data-wo="${m.key}"`, "W/O " + esc(lastName(m.name)), DT.without[m.key])));
+  // the With / Without filters set in the teammates sheet show as chips that are on (a tap clears one)
+  ms.filter(m => DT.with[m.key]).forEach(m => mchips.push(chip(`data-mw="${m.key}"`, "With " + esc(lastName(m.name)), true)));
+  ms.filter(m => DT.without[m.key] && !auto(m.key)).forEach(m => mchips.push(chip(`data-mo="${m.key}"`, "W/O " + esc(lastName(m.name)), true)));
+  const panels = allRanges().filter(([k]) => (DT.open[k] || rangeOn(k)) && forMarket(k, p.market)).map(([k, lab]) => {
+    const b = rangeEnds(p, logs, k); if (!b || b[0] === b[1]) return "";
     const cur = DT.ranges[k] || b;
-    return `<div class="rp${DT.fresh === k ? " in" : ""}" data-rk="${k}" data-lo="${b[0]}" data-hi="${b[1]}"><div class="rp-h"><span>${RANGES.find(r => r[0] === k)[2]}</span><b class="rv"${DT.ranges[k] ? "" : " hidden"}>${cur[0]} – ${cur[1]}</b></div>
+    return `<div class="rp${DT.fresh === k ? " in" : ""}" data-rk="${k}" data-lo="${b[0]}" data-hi="${b[1]}"><div class="rp-h"><span>${allRanges().find(r => r[0] === k)[2]}</span><b class="rv"${DT.ranges[k] ? "" : " hidden"}>${cur[0]} – ${cur[1]}</b></div>
       <div class="dual2"><div class="fil"></div>${thumbs(lab, b)}</div>
-      <div class="rp-b"><span>${b[0]}</span><span>${b[1]}</span></div></div>`;
+      <div class="rp-b">${endLabs(k, b)}</div></div>`;
   }).join("");
   DT.fresh = null;
-  const anyF = DT.dvp || DT.def || DT.home !== null || DT.starter !== null || DT.blow !== null || DT.fav !== null || DT.wind !== null || DT.result !== null || DT.rest !== null || !!DT.cup ||
+  const anyF = DT.def || DT.home !== null || DT.starter !== null || DT.blow !== null || DT.fav !== null || DT.wind !== null || DT.result !== null || DT.rest !== null || !!DT.cup ||
     Object.keys(DT.ranges).some(k => forMarket(k, p.market)) || Object.keys(DT.without).some(k => DT.without[k]) ||
     Object.keys(DT.with).some(k => DT.with[k]) || Object.keys(DT.open).some(k => DT.open[k] && forMarket(k, p.market));
   if (!rest) {
     const cf = `<div class="cf-h"><h3>Chart Filters</h3><button class="ca" id="clr"${anyF ? "" : " hidden"}>Clear All</button></div>
-      <div class="fcs">${chips.join("")}</div>${mchips.length ? `<div class="fcs fcw">${mchips.join("")}</div>` : ""}${panels}`;
+      ${rchips.length ? `<div class="fcs">${rchips.join("")}</div>` : ""}<div class="fcs${rchips.length ? " fcw" : ""}">${chips.join("")}</div>${mchips.length ? `<div class="fcs fcw">${mchips.join("")}</div>` : ""}${panels}`;
     if (first) morph($("#pcf"), cf); else resize($("#pcf"), () => morph($("#pcf"), cf), fh);
     const fx = $$("#pcf .fcs"); afterWrites(() => fx.forEach((x, i) => { x.scrollLeft = fl[i] || 0; })); }   // each row keeps its place when a chip re-renders it
   // below the fold: drawn once the page has slid in (opening), so the tap's frame holds only what shows
@@ -3416,7 +3451,7 @@ function bindLive(p, logs, without) {
   });
   $$("button.bl", pg).forEach(b => b.onclick = () => { const l = parseFloat(b.dataset.pl); if (isFinite(l) && DT.line !== l) { DT.line = l; updateProp(); } });
   $$("[data-ll]", pg).forEach(b => b.onclick = () => { const l = +b.dataset.ll; if (DT.line !== l) { DT.line = l; updateProp(); keep(`[data-ll="${l}"]`); } });
-  const clr = $("#clr", pg); if (clr) clr.onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); cupWindow(was); updateProp(); };
+  const clr = $("#clr", pg); if (clr) clr.onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, def: false, open: {}, ovs: []}); cupWindow(was); updateProp(); };
   $("#lnb", pg).onclick = () => lineSheet(p);
   // the LINE cell's − / +: half a point a tap (NFL yards from 20: 5), the hit rates, chart and books with it
   $$("[data-lst]", pg).forEach(b => b.onclick = () => { const l = lineStep(p, DT.line, +b.dataset.lst); if (l !== DT.line) { DT.line = l; updateProp(); keep(`[data-lst="${b.dataset.lst}"]`); } });
@@ -3818,7 +3853,7 @@ function guardCard() {
 function activeFilters(without) {
   const out = [];
   SEGS.forEach(([k, , opts]) => { if (DT[k] !== null) out.push({key: k, label: opts.find(o => o[0] === DT[k])[1] + (k === "rest" && SPORT !== "nfl" ? " rest" : "")}); });
-  RANGES.forEach(([k, , abbr]) => { const r = DT.ranges[k]; if (r) out.push({key: "r:" + k, label: `${abbr} ${r[0]}–${r[1]}`}); });
+  allRanges().forEach(([k, , abbr]) => { const r = DT.ranges[k]; if (r) out.push({key: "r:" + k, label: `${abbr} ${r[0]}–${r[1]}`}); });
   without.forEach(w => { if (DT.without[w.key]) out.push({key: "w:" + w.key, label: "Without " + w.name.split(" ").slice(-1)[0]}); });
   return out;
 }
@@ -3869,12 +3904,12 @@ function playerFilters(p, logs, without) {
   const dr = {home: DT.home, starter: DT.starter, result: DT.result, rest: DT.rest, cup: DT.cup, ranges: Object.assign({}, DT.ranges),
               without: Object.assign({}, DT.without), with: Object.assign({}, DT.with)};
   const count = () => windowed(filterLogs(logs, chartF(p, gameOf(p.gid), p.ctx || {}, without, dr)), cupWin(DT.cup, dr.cup).win, D.season, p.opp).length;
-  const rng = RANGES.filter(([k]) => forMarket(k, p.market)).map(([k, lab]) => {
-    const b = bounds(logs, k);
+  const rng = allRanges().filter(([k]) => forMarket(k, p.market)).map(([k, lab]) => {
+    const b = rangeEnds(p, logs, k);
     if (!b || b[0] === b[1]) return "";
     const cur = dr.ranges[k] || b;
     return `<div class="rg" data-rk="${k}" data-lo="${b[0]}" data-hi="${b[1]}"><div class="rg-h"><span>${lab}</span><b class="rv">${cur[0]} – ${cur[1]}</b></div>
-      <div class="dual2"><div class="fil"></div>${thumbs(lab, b)}</div><div class="rp-b"><span>${b[0]}</span><span>${b[1]}</span></div></div>`;
+      <div class="dual2"><div class="fil"></div>${thumbs(lab, b)}</div><div class="rp-b">${endLabs(k, b)}</div></div>`;
   }).join("");
   const segs = SEGS.filter(([k]) => k !== "cup" || hasCup(logs)).map(([k, lab, opts]) => `<div class="sg"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${opts.map(([v, t]) =>
     `<button data-sk="${k}" data-sv="${v === null ? "" : v}" aria-pressed="${dr[k] === v}">${t}</button>`).join("")}</div></div>`).join("");
@@ -3896,7 +3931,7 @@ function playerFilters(p, logs, without) {
       dr[k] = v; $$(`[data-sk="${k}"]`, s).forEach(x => x.setAttribute("aria-pressed", x === b)); upd();
     });
     bindMates(s, dr, upd);
-    $("#pf-reset", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); cupWindow(was); closeSheet(); updateProp(); };
+    $("#pf-reset", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, def: false, open: {}, ovs: []}); cupWindow(was); closeSheet(); updateProp(); };
     $("#pf-ok", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: dr.home, starter: dr.starter, result: dr.result, rest: dr.rest, cup: dr.cup, ranges: dr.ranges, without: dr.without, with: dr.with}); cupWindow(was); closeSheet(); updateProp(); };
     upd();
   });
