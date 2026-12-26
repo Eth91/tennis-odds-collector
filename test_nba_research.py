@@ -643,7 +643,7 @@ def test_page_controls_work_on_iphone():
     # the Injuries view is one list, most relevant first (minutes x the chance he sits); no Injuries tab among the Props tabs
     assert "injList().sort" not in html and "return out.sort((a, b) => injImpact(b) - injImpact(a));" in html
     # a Starter chip after the adjustable filters; a prop opens on this season's window; hit-rate boxes show a percentage
-    assert html.index('.forEach(rchip);') < html.index('tchip("starter", true, "Starter")') < html.index("if (c.def_rank) chips.push(")
+    assert html.index('rangeOrder().forEach(') < html.index('tchip("starter", true, "Starter")') < html.index("if (c.def_rank) chips.push(")
     assert 'win: windowed(logsOf(p), "season", D.season).length ? "season" : "l10"' in html
     assert 'if (x.n < 5) return {t: pct(x.rate), c: "sm"};' in html and 'h + "/" + x.n' not in html
     assert "ALL_TABS = [" in html and 'injury: "Injuries"' not in html and '"injury"' not in html
@@ -653,8 +653,8 @@ def test_page_controls_work_on_iphone():
     assert ('let OVL = {min: "min", fga: "FGA", fg3a: "3PTA", fta: "FTA", usg: "usage %", pot_ast: "potential assists", '
             'reb_ch: "rebound chances"}') in html and "l[ov]" in html
     # the adjustable filters come first; potential assists / rebound chances only on the props they bear on
-    assert '(SPORT === "nfl" ? NFL_RCHIPS : SPORT === "nhl" ? NHL_RCHIPS : ["min", "fga", "fg3a", "fta", "usg", "pot_ast", "reb_ch"]).forEach(rchip)' in html
-    assert html.index("RK_RANGES.forEach(([k, , abbr])") < html.index('.forEach(rchip);') < html.index('rchip("margin");') < html.index("if (c.def_rank) chips.push(")
+    assert '["min", "fga", "usg", "reb_ch", "pot_ast", "fg3a"])\n  .concat(["pace", "dvp"], SPORT === "nba" ? ["fta"] : [], ["margin"], SPORT === "nfl" ? ["spr", "tot"] : []);' in html
+    assert html.index("rangeOrder().forEach(k => isRk(k) ? kchip(k) : rchip(k));") < html.index("if (c.def_rank) chips.push(")
     assert 'pot_ast: ["assists", "pra", "pts_ast", "reb_ast"], reb_ch: ["rebounds", "pra", "pts_reb", "reb_ast"]' in html
     # no explanatory prose: notes are status only, empty states are titles only
     import re

@@ -42,7 +42,10 @@ LINES = Path(os.environ.get("NFL_LINES_DB", HERE / "nfl_lines.sqlite"))
 STATS = Path(os.environ.get("NFL_STATS_DB", HERE / "nfl_stats.sqlite"))
 CLOSE_BOARDS = Path(os.environ.get("NFL_CLOSE_BOARDS", HERE / "nfl_close_boards.json"))
 LINED = HERE / "nfl_lined.json"
-ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
+# ESPN's web host: site.api.espn.com has answered the VM "Access Denied" since 2026-12-02, and with it the scores, box scores,
+# injury list and depth charts stood still; this one serves the same documents
+ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl"
+STALE_WARN_H = 24
 # market -> (label, log columns summed). The books' NFL player props (nfl_lines' stat keys)
 MARKETS = {"pass_yds": ("PASS YDS", ("pass_yds",)), "pass_tds": ("PASS TD", ("pass_tds",)), "pass_att": ("ATT", ("pass_att",)),
            "pass_comp": ("COMP", ("pass_comp",)), "pass_int": ("INT", ("pass_int",)), "long_comp": ("LONG CMP", ("long_comp",)),
@@ -104,11 +107,14 @@ def espn_json(path, max_age, get=None):
     try:
         raw = (get or (lambda u: C.fetch(u, timeout=20)))(f"{ESPN}/{path}")
         j = json.loads(raw)
-    except Exception:
+    except Exception as e:                                                   # noqa: BLE001
         try:
-            return json.loads(f.read_text())
+            j, age = json.loads(f.read_text()), (time.time() - f.stat().st_mtime) / 3600
         except (OSError, ValueError):
             return None
+        if age > STALE_WARN_H:                                               # never a silent old copy: this one ran three weeks
+            print(f"nfl_research: ESPN refused {path} ({str(e)[:60]}); using a copy {age / 24:.0f} days old", file=sys.stderr)
+        return j
     tmp = f.with_name(f.name + ".part")
     tmp.write_text(json.dumps(j))
     os.replace(tmp, f)

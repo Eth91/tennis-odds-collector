@@ -659,3 +659,22 @@ def test_with_dnp_fills_missed_games():
     assert [r[C_["week"]] for r in out] == [1, 2, 3, 4, 5, 6]
     assert all(r[C_["rush_yds"]] is None for r in out if len(r) > len(NF.LOG_COLS))     # stats empty: out of hit rates
     assert NF.with_dnp(rows, tg, None, 2027)[-1][C_["week"]] == 5                        # last season: nothing after his last game
+
+
+def test_espn_old_copy_is_said(tmp_path, monkeypatch, capsys):
+    """ESPN refusing us falls back to the last copy, but one over a day old is said in the log; a fresh answer is kept."""
+    import os
+    import time
+
+    import nfl_research as R
+    monkeypatch.setattr(R.C, "CACHE", tmp_path)
+    assert R.ESPN.startswith("https://site.web.api.espn.com/")
+    assert R.espn_json("injuries", 600, lambda u: '{"injuries": []}') == {"injuries": []}
+    f = next(tmp_path.glob("espn__injuries"))
+
+    def no(u):
+        raise OSError("403")
+    os.utime(f, (time.time() - 3600,) * 2)
+    assert R.espn_json("injuries", 600, no) == {"injuries": []} and capsys.readouterr().err == ""
+    os.utime(f, (time.time() - 3 * 86400,) * 2)
+    assert R.espn_json("injuries", 600, no) == {"injuries": []} and "3 days old" in capsys.readouterr().err

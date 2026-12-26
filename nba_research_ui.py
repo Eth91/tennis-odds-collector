@@ -1250,8 +1250,12 @@ const DT = {line: null, win: "l10", home: null, starter: null, blow: null, fav: 
             without: {}, with: {}, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
 // the opponent-rank ranges beside the stat ones: his DvP rank at the prop's stat (1 = the toughest) and his pace rank
 // (1 = the fastest). In DT.ranges like the rest, but they filter by each game's opponent (rankOf), not by a number in the log
-const RK_RANGES = [["dvp", "DvP rank", "DvP", "Toughest", "Softest"], ["pace", "Pace rank", "Pace", "Fastest", "Slowest"]], isRk = k => k === "dvp" || k === "pace";
-const allRanges = () => RK_RANGES.concat(RANGES);
+const RK_RANGES = [["pace", "Pace rank", "Pace", "Fastest", "Slowest"], ["dvp", "DvP rank", "DvP", "Toughest", "Softest"]], isRk = k => k === "dvp" || k === "pace";
+// the adjustable filters left to right, on the page and in its full sheet (user, 2026-12-26): minutes, FGA, usage, rebound
+// chances / potential assists (whichever the prop bears on), 3PTA, pace, DvP, then the rest. NFL: his stats, pace, DvP, the game's
+const rangeOrder = () => (SPORT === "nfl" ? NFL_RCHIPS : SPORT === "nhl" ? NHL_RCHIPS : ["min", "fga", "usg", "reb_ch", "pot_ast", "fg3a"])
+  .concat(["pace", "dvp"], SPORT === "nba" ? ["fta"] : [], ["margin"], SPORT === "nfl" ? ["spr", "tot"] : []);
+const allRanges = () => { const o = rangeOrder(), at = r => (o.indexOf(r[0]) + 1) || 99; return RANGES.concat(RK_RANGES).sort((a, b) => at(a) - at(b)); };
 let RANGES = [["min", "Minutes", "Minutes"], ["fga", "Field goal attempts", "FGA"], ["fg3a", "3-point attempts", "3PTA"],
                 ["fta", "Free throw attempts", "FTA"], ["usg", "Usage %", "Usage%"], ["pot_ast", "Potential assists", "Potential Assists"],
                 ["reb_ch", "Rebound chances", "Rebound Chances"], ["margin", "Team margin", "Margin"]];
@@ -3095,9 +3099,8 @@ function updateProp(mode) {
   const rchips = [], chips = [], mchips = [];
   const rchip = k => { if (!forMarket(k, p.market)) return; const b = bounds(logs, k), abbr = RANGES.find(r => r[0] === k)[2]; if (b && b[0] !== b[1]) rchips.push(chip(`data-r="${k}"`, `${OVL[k] ? ICON.bars : ICON.pm}${abbr}`, rangeOn(k) || DT.open[k])); };
   const tchip = (k, v, lab) => chips.push(chip(`data-k="${k}" data-v="${v}"`, lab, on(k, v)));
-  RK_RANGES.forEach(([k, , abbr]) => { const R = rankOf(p, k); if (R) rchips.push(chip(`data-r="${k}"`, `${ICON.pm}${abbr}${R.r ? ` <em class="${rankCls(k === "pace" ? R.n + 1 - R.r : R.r, R.n, side)}">${ord(R.r)}</em>` : ""}`, rangeOn(k) || DT.open[k])); });
-  (SPORT === "nfl" ? NFL_RCHIPS : SPORT === "nhl" ? NHL_RCHIPS : ["min", "fga", "fg3a", "fta", "usg", "pot_ast", "reb_ch"]).forEach(rchip);
-  rchip("margin"); if (SPORT === "nfl") { rchip("spr"); rchip("tot"); }
+  const kchip = k => { const R = rankOf(p, k), abbr = RK_RANGES.find(r => r[0] === k)[2]; if (R) rchips.push(chip(`data-r="${k}"`, `${ICON.pm}${abbr}${R.r ? ` <em class="${rankCls(k === "pace" ? R.n + 1 - R.r : R.r, R.n, side)}">${ord(R.r)}</em>` : ""}`, rangeOn(k) || DT.open[k])); };
+  rangeOrder().forEach(k => isRk(k) ? kchip(k) : rchip(k));
   if (hasCup(logs)) chips.push(chip('data-k="cup" data-v="true"', `${ICON.cup}NBA Cup`, on("cup", true)));   // his NBA Cup games only
   if (logs.some(l => l.starter === 1)) tchip("starter", true, "Starter");     // only the games he started
   if (logs.some(l => Math.abs(l.margin) >= 15)) tchip("blow", "b", "Blowouts"); // only games decided by 15+
