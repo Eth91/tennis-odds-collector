@@ -799,7 +799,7 @@ class _FakeSeason:
     def _league_before(self, d):
         return 1, 100.0, {("G", "pts"): self.lg}
 
-    def group_factors(self, t, d, g, lg=None):
+    def group_factors(self, t, d, g, lg=None, stats=None):
         return {"pts": self.rates[t] / self.lg}
 
 
@@ -1775,6 +1775,13 @@ def test_dvp_is_by_the_spot_he_plays_tonight():
     assert S.group(7, "2026-12-25") == "F" and S.spot(7, "2026-12-25") == "PG" and S.spot(7, "2026-11-06") == "SF"
     assert S.spot(8, "2026-12-25") is None and S.spot(7, "2026-11-01") is None
     rt = RS.rank_tables(S, m, "2026-12-25")
+    # every market has a DvP rank: threes by the exact spot; double-doubles by the broad group (too few to a spot)
+    assert all(set(v) == set(RS.MARKETS) for v in rt["dvp"].values())
+    assert rt["dvp"]["PG"]["double_double"] == rt["dvp"]["G"]["double_double"] == rt["dvp"]["SG"]["double_double"]
+    assert set(MU.STATS) == {"pts", "reb", "ast", "pra", "pts_reb", "pts_ast", "reb_ast"}              # the projection's own
+    m.execute("UPDATE player_games SET fg3m = 5 WHERE pos = 'PG' AND team = 'BOS'"), m.commit()
+    r3 = RS.rank_tables(MU.Season(m, "2026-27", index_pos={8: "G"}), m, "2026-12-25")["dvp"]
+    assert r3["PG"]["threes"]["BOS"] < max(r3["PG"]["threes"].values()) and r3["PG"]["assists"] == rt["dvp"]["PG"]["assists"]
     pr = RS.pace_ranks(S, "2026-12-25")
     assert set(pr) == {"BOS", "SAS", "NYK"} and min(pr.values()) == 1 and RS.pace_ranks(None, "2026-12-25") == {}
     import nba_pace
@@ -1787,7 +1794,7 @@ def test_dvp_is_by_the_spot_he_plays_tonight():
         p, dd_, bench = prop(7), prop(7, "double_double"), prop(8)
         RS.tonight_spots([p, dd_, bench], gmap, five, {"2026-12-25": rt}, S, None)
         assert (p["ctx"]["group"], p["ctx"]["dvp_rank"]) == (spot, rank)
-        assert dd_["ctx"] == {"group": spot, "dvp_rank": 99} and bench["ctx"] == {"group": "F", "dvp_rank": 99}   # never started: as he was
+        assert dd_["ctx"] == {"group": spot, "dvp_rank": rt["dvp"]["G"]["double_double"]["NYK"]} and bench["ctx"] == {"group": "F", "dvp_rank": 99}   # never started: as he was
     html = UI.page()
     # a tap on the rail redraws the card for that position, not the table alone
     assert '$("#mpk", mp).innerHTML = muCard(); vsTable();' in html and "const p = muAs(MUP.p)" in html and '<div id="mpk">${muCard()}</div>' in html

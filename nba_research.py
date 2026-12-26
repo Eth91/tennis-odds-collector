@@ -66,6 +66,7 @@ MARKETS = {"points": ("PTS", ("pts",)), "rebounds": ("REB", ("reb",)), "assists"
 ONE_SIDED = {"double_double"}                     # books post a Yes price only: the main rung is the one over
 MATCHUP_KEY = {"points": "pts", "rebounds": "reb", "assists": "ast", "pra": "pra", "pts_reb": "pts_reb",
                "pts_ast": "pts_ast", "reb_ast": "reb_ast"}           # threes: no matchup factor is computed
+DVP_KEY = {**MATCHUP_KEY, "threes": "fg3m", "double_double": "dd"}                 # the DvP ranks: every market
 LOG_COLS = ("date", "gid", "team", "opp", "home", "starter", "min", "pts", "reb", "ast", "fg3m", "fga", "fg3a", "fta",
             "margin", "rest", "usg", "pot_ast", "reb_ch", "dd")   # margin = his team's final margin; rest = days off before the game (0 = back-to-back);
                                        # usg = usage % (the share of his team's possessions he used while on the floor)
@@ -1446,6 +1447,14 @@ def injury_news(ncon, inj_report, now):
 DVP_GROUPS = ("G", "F", "C", "PG", "SG", "SF", "PF")
 
 
+def _broad_dd(dvp):
+    """A spot's double-double ranks are its broad group's (PG and SG: the guards'), in place: a defense allows a spot a
+    handful in half a season, some none, too few to rank (measured 2026-12-26)."""
+    import nba_matchup as MU
+    for spot in MU.SPOTS:
+        dvp[spot]["double_double"] = dvp[MU.GROUP[spot]]["double_double"]
+
+
 def rank_tables(S, mcon, date):
     """Point-in-time ranks before `date` among the teams that have played: {"dvp": {group: {market: {team: rank}}},
     "def": {team: rank}, "teams": n}. rank 1 = the TOUGHEST defense (fewest allowed); the last = the softest. dvp = the
@@ -1456,8 +1465,9 @@ def rank_tables(S, mcon, date):
         return out
     lg = S._league_before(date)
     for g in DVP_GROUPS:
-        fac = {t: S.group_factors(t, date, g, lg) for t in teams}
-        out["dvp"][g] = {m: _ranks({t: fac[t].get(k, 1.0) for t in teams}) for m, k in MATCHUP_KEY.items()}
+        fac = {t: S.group_factors(t, date, g, lg, MU_STATS()) for t in teams}
+        out["dvp"][g] = {m: _ranks({t: fac[t].get(k, 1.0) for t in teams}) for m, k in DVP_KEY.items()}
+    _broad_dd(out["dvp"])
     allowed, poss = defaultdict(float), defaultdict(float)
     for gid, d, home, away, hp, ap in mcon.execute("SELECT gid, date, home, away, home_pts, away_pts FROM games"):
         if d >= date or hp is None or gid not in S.games:
@@ -1494,7 +1504,7 @@ def rank_tables_blend(S, S_prev, mcon, date, k=BLEND_K):
     n_of = {t: (S._team_before(t, date)[0] if t in S.by_team else 0) for t in teams}
     out["n"] = n_of
     for g in DVP_GROUPS:
-        prev = {t: S_prev.group_factors(t, "9999-12-31", g, lg_p) for t in teams}
+        prev = {t: S_prev.group_factors(t, "9999-12-31", g, lg_p, MU_STATS()) for t in teams}
         cur = {}
         for t in teams:
             n, poss, tot = S._team_before(t, date) if t in S.by_team else (0, 0, {})
@@ -1508,7 +1518,8 @@ def rank_tables_blend(S, S_prev, mcon, date, k=BLEND_K):
                 else:
                     f[st_] = pf
             cur[t] = f
-        out["dvp"][g] = {m: _ranks({t: cur[t].get(key, 1.0) for t in teams}) for m, key in MATCHUP_KEY.items()}
+        out["dvp"][g] = {m: _ranks({t: cur[t].get(key, 1.0) for t in teams}) for m, key in DVP_KEY.items()}
+    _broad_dd(out["dvp"])
     scores = {gid: (hp, ap) for gid, hp, ap in mcon.execute("SELECT gid, home_pts, away_pts FROM games")}
 
     def ppp(Sx, d):                                    # points allowed per possession / the league's, before d
@@ -1531,7 +1542,7 @@ def rank_tables_blend(S, S_prev, mcon, date, k=BLEND_K):
 
 def MU_STATS():
     import nba_matchup as MU
-    return MU.STATS
+    return MU.PAGE_STATS
 
 
 def _ranks(vals):
@@ -1560,7 +1571,7 @@ def tonight_spots(props, gmap, lu, ranks, S, S_prev):
             continue
         c["group"] = spot
         rt = ranks.get(d) or {}
-        if rt.get("teams") and p["opp"] and p["market"] in MATCHUP_KEY:
+        if rt.get("teams") and p["opp"] and p["market"] in DVP_KEY:
             c["dvp_rank"] = rt["dvp"][spot][p["market"]].get(p["opp"])
 
 
@@ -1756,7 +1767,7 @@ def build(now=None, sched=None, lines=None, news=None, shadow=None, matchup=None
                     paces[g["date_et"]] = {t: S.factors(t, g["date_et"], p["pid"])[0] for t in rt["def"] if t in S.by_team}
                 ctx["pace_rank"] = 1 + sum(1 for t, v in paces[g["date_et"]].items() if v > pace) if n_opp else None
                 ctx["def_rank"] = rt["def"].get(p["opp"])                                 # 1 = the toughest
-                if grp and p["market"] in MATCHUP_KEY:
+                if grp and p["market"] in DVP_KEY:
                     ctx["dvp_rank"] = rt["dvp"][grp][p["market"]].get(p["opp"])
         grp_b = MU.GROUP.get(ctx["pos"]) or MU.GROUP.get((ctx["pos"] or "")[:1])
         for label, table in ((season, pr_cur), (prev_season(season), pr_prev)):        # his rank among his position
