@@ -3555,7 +3555,9 @@ function openMatchup(p, push) {
   mp.hidden = false;
   renderMatchup();
   mp.scrollTop = 0;
-  (SPORT !== "nba" ? Promise.resolve({rows: (D.vs || {})[p.opp] || []}) : getf(`vs/${encodeURIComponent(p.opp || "")}.json`).then(r => r.ok ? r.json() : null).catch(() => null))
+  // NFL: every game this season with the lines (docs/nflvs, nfl_vs); the payload's last 8 games stand in when it can't load
+  (SPORT === "nhl" ? Promise.resolve(null) : getf(`${SPORT === "nfl" ? "nflvs" : "vs"}/${encodeURIComponent(p.opp || "")}.json`).then(r => r.ok ? r.json() : null).catch(() => null))
+    .then(j => j || (SPORT === "nba" ? null : {rows: (D.vs || {})[p.opp] || []}))
     .then(j => { if (MUP && MUP.p === p) { MUP.rows = j && j.rows || []; vsTable(); swapIn($("#vst")); } });
   const go = () => {
     if (!MUP || mp.classList.contains("on")) return;
@@ -4265,7 +4267,7 @@ function nflMatchup() {
     </div>
     <h2 class="mpt">${esc(p.opp || "")} Team Defense</h2>
     ${muRail()}
-    <div class="mpf"><span>Recent Games</span>${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
+    <div class="mpf"><span>All Games</span>${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
     <div id="vst"></div>
     <div class="shc" id="nfc"></div><div class="shc wg" id="nbg"></div><div class="shc wg" id="npr"></div>
     <div class="shc wg" id="ncv"></div><div class="shc wg" id="nmz"></div><div class="shc wg" id="nrd"></div><div class="shc wg" id="ncl"></div>`;
@@ -4560,14 +4562,16 @@ function nflAdvCards(p, mp) {
 function nflVsTable() {
   const el = $("#vst");
   if (!el || !MUP) return;
-  const rows0 = MUP.rows || [], mk = MUP.mkt, all = rows0.filter(r => r[5] === MUP.grp && r[6][mk] !== null && r[6][mk] !== undefined);
-  const rows = all.slice(0, MUP.more ? 24 : 8);
+  if (!MUP.rows) { el.innerHTML = '<div class="vsk">' + '<div class="sk"></div>'.repeat(8) + "</div>"; return; }
+  const mk = MUP.mkt, all = MUP.rows.filter(r => r[5] === MUP.grp && r[6][mk] !== null && r[6][mk] !== undefined);
+  const rows = MUP.more ? all : all.slice(0, 8);
   if (!rows.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
   const lgv = (((D.ranks || {})[gameOf(MUP.p.gid).date] || {}).lg || {})[MUP.grp] || {};
-  el.innerHTML = `<table class="vs"><colgroup><col style="width:44%"><col style="width:18%"><col style="width:16%"><col></colgroup>
-    <thead><tr><th>PLAYER</th><th>${esc((TAB[mk] || mk).toUpperCase())}</th><th>WEEK</th><th>DATE</th></tr></thead><tbody>${lgv[mk] !== undefined ? `<tr class="lga"><td>League avg</td><td>${r1(lgv[mk])}</td><td></td><td class="cd">a game</td></tr>` : ""}${rows.map(r => {
-      const d = r[0].slice(5).split("-").map(Number).join("/"), wk = r[1].split("_")[1];
-      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb">${r[6][mk]}</span></td><td>${+wk}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
+  el.innerHTML = `<table class="vs"><colgroup><col style="width:35.5%"><col style="width:18.5%"><col style="width:15.5%"><col style="width:12%"><col></colgroup>
+    <thead><tr><th>PLAYER</th><th>${esc((TAB[mk] || mk).toUpperCase())}</th><th>LINE</th><th>WEEK</th><th>DATE</th></tr></thead><tbody>${lgv[mk] !== undefined ? `<tr class="lga"><td>League avg</td><td>${r1(lgv[mk])}</td><td></td><td></td><td class="cd">a game</td></tr>` : ""}${rows.map(r => {
+      const d = r[0].slice(5).split("-").map(Number).join("/"), wk = r[1].split("_")[1], v = r[6][mk], ln = (r[7] || {})[mk];
+      const c = ln === undefined ? "" : v > ln ? "up" : v < ln ? "dn" : "";
+      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb ${c}">${c ? `<i class="${c}">${c === "up" ? "▲" : "▼"}</i>` : ""}${v}</span></td><td${ln === undefined ? ' class="nil"' : ""}>${ln === undefined ? "–" : ln}</td><td>${+wk}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
 
     ${all.length > 8 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
   const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };

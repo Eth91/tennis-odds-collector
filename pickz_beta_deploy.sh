@@ -21,4 +21,6 @@ ssh -i "$KEY" -o ConnectTimeout=20 "$VM" 'mkdir -p nba-engine-beta'
 rsync -a --delete --itemize-changes -e "ssh -i $KEY -o ConnectTimeout=20" \
   --include='*.py' --exclude='*' "$SRC" "$VM:nba-engine-beta/" | grep -v '^\.' || true
 ssh -i "$KEY" -o ConnectTimeout=20 "$VM" "cd nba-engine-beta && python3 pickz_beta.py --out $DOCS && echo $HEAD_C > .deployed_commit"
+# the NFL team defense tables (docs/nflvs): built from the live stores, read-only, until the live build writes them itself
+ssh -i "$KEY" -o ConnectTimeout=20 "$VM" "[ -f nba-engine/nfl_vs.py ] || (cd nba-engine-beta && NFL_STATS_DB=\$HOME/nba-engine/nfl_stats.sqlite NFL_CLOSE_BOARDS=\$HOME/nba-engine/nfl_close_boards.json nice python3 nfl_vs.py --out $DOCS)"
 echo "beta deployed ${HEAD_C:0:10} -> https://pickz.fadesports.app/pickz-beta.html"

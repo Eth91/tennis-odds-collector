@@ -40,7 +40,7 @@ import nba_research as NR
 HERE = Path(__file__).resolve().parent
 LINES = Path(os.environ.get("NFL_LINES_DB", HERE / "nfl_lines.sqlite"))
 STATS = Path(os.environ.get("NFL_STATS_DB", HERE / "nfl_stats.sqlite"))
-CLOSE_BOARDS = HERE / "nfl_close_boards.json"
+CLOSE_BOARDS = Path(os.environ.get("NFL_CLOSE_BOARDS", HERE / "nfl_close_boards.json"))
 LINED = HERE / "nfl_lined.json"
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
 # market -> (label, log columns summed). The books' NFL player props (nfl_lines' stat keys)
@@ -939,6 +939,11 @@ def build(now=None, sched=None, lines=None, stats=None, get=None, official=None)
     out["heads"] = {str(pid): (players.get(pid) or {}).get("espn") for pid in shown if (players.get(pid) or {}).get("espn")}
     # box scores are built in write(), for the files missing or recent only (a past game's box never changes)
     out["_boxes"] = lambda want: box_files(logs, pos, all_names, sched, seasons, want)
+    # every team's games this season with the players' closing lines (docs/nflvs, nfl_vs), written with the page's data
+    import nfl_vs
+    out["_vs"] = lambda out_dir: nfl_vs.build(out_dir, logs, pos, all_names, players, sched, season,
+                                              CLOSE_BOARDS if lines is None else Path(lines).with_name("nfl_close.json"),
+                                              nfl_vs.CACHE if lines is None else Path(lines).with_name("nfl_vs_close.json"), get)
     out["_box_dates"] = {r[COL["gid"]]: r[COL["date"]] for v in logs.values() for r in v}
     for c in (q, scon):
         if c is not None:
@@ -1109,9 +1114,10 @@ def field_payload(scon, season, slate_teams, pids, logs):
 VS_GAMES = 8                 # the opponent's last 8 games in the Matchup page's table
 
 
-def vs_rows(logs, pos, teams, names):
-    """{defense: [[date, gid, offense, pid, name, group, {market: value}], ...]} — each slate defense's last VS_GAMES
-    games, the players of each group it faced (who touched the ball), newest first."""
+def vs_rows(logs, pos, teams, names, games=VS_GAMES, season=None):
+    """{defense: [[date, gid, offense, pid, name, group, {market: value}], ...]} — each defense's last `games` games
+    (None: all of them; season: that season's only), the players of each group it faced (who touched the ball), newest
+    first."""
     out = defaultdict(list)
     want = set(teams)
     for pid, rows in logs.items():
@@ -1121,12 +1127,14 @@ def vs_rows(logs, pos, teams, names):
         for r in rows:
             if r[COL["opp"]] not in want or not (r[COL["pass_att"]] if grp == "QB" else touches(r)):
                 continue                        # a quarterback who threw, a back or receiver who touched it
+            if season is not None and not r[COL["gid"]].startswith(f"{season}_"):
+                continue
             lg = dict(zip(LOG_COLS, r))
             out[r[COL["opp"]]].append([r[COL["date"]], r[COL["gid"]], r[COL["team"]], pid, names.get(pid) or str(pid), grp,
                                        {m: stat_value(lg, m) for m in DVP_MARKETS[grp]}])
     res = {}
     for t, rs in out.items():
-        gids = sorted({(r[0], r[1]) for r in rs}, reverse=True)[:VS_GAMES]
+        gids = sorted({(r[0], r[1]) for r in rs}, reverse=True)[:games]
         keep = {g for _, g in gids}
         res[t] = sorted([r for r in rs if r[1] in keep], key=lambda r: (r[0], -(r[6].get("rec_yds") or r[6].get("rush_yds") or r[6].get("pass_yds") or 0)), reverse=True)
     return res
@@ -1206,7 +1214,7 @@ def write(out_dir, payload, today=None):
     again). The page itself is written by nba_research."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    make, dates = payload.pop("_boxes", None), payload.pop("_box_dates", {}) or {}
+    make, dates, vs = payload.pop("_boxes", None), payload.pop("_box_dates", {}) or {}, payload.pop("_vs", None)
     bd = out_dir / "nflbox"
     bd.mkdir(exist_ok=True)
     today = today or dt.date.today()
@@ -1221,6 +1229,11 @@ def write(out_dir, payload, today=None):
     tmp = out_dir / ".nfl_props.json.tmp"
     tmp.write_text(json.dumps(payload, separators=(",", ":"), default=str))
     os.replace(tmp, out_dir / "nfl_props.json")
+    if vs:
+        try:
+            vs(out_dir)
+        except Exception as e:                  # the page's data is out already: a miss here keeps the last tables
+            print(f"nfl_research: team defense tables: {e!r}", file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -118,3 +118,4 @@ nhl_onoff.sqlite
 nhl_close_boards.json
 nhl_lined.json
 .q15cache/
+nfl_vs_close.json
