@@ -617,7 +617,7 @@ transition:color .25s}
 .mus-t .bad{background:var(--red)} .mus-t .mid{background:var(--yel)} .mus-t .good{background:var(--grn)}
 .mus-t u{position:absolute;top:-4px;width:13px;height:13px;margin-left:-6.5px;border:3px solid #131313;border-radius:50%;background:#fff;box-sizing:border-box;outline:1.5px solid #fff;outline-offset:-3px}
 .mus-f{display:flex;align-items:center;justify-content:space-between;font-size:12px;line-height:15px;color:#a1a1a1} .mus-f b{font-size:13.4px;font-weight:600;color:#fff}
-.c2w{position:relative;margin-top:11px;padding:0 15.3px;overflow-x:auto;scrollbar-width:none}
+.c2w{position:relative;margin-top:1px;padding:0 15.3px;overflow-x:auto;scrollbar-width:none}
 .c2w::-webkit-scrollbar{display:none}
 svg.c2{display:block}
 .c2s{display:flex;width:max-content}
@@ -2619,9 +2619,10 @@ function chart2(logs, market, line, ov, grow) {
   const top = own ? stTop : Math.max(stTop, ...ovs.filter(num));
   // measured from the reference: bars start 35 pt in and the plot is 144.6 pt tall; a slot is a fifth of the width until
   // there are more than 5 games (5 or fewer: 69 pt slots, 8.3 pt gaps; 10: 34 pt, 3 pt; 20 scroll sideways)
+  // T: room for the line's own number (it sits above the line) when the line is over every bar
   const W0 = Math.min(VW, 520) - 30.6, AX = 35, ne = Math.max(n, 5);
   const gap = Math.max(2.4, 8.3 - (ne - 5) * 1.06), slot = Math.max(30, (W0 - AX + gap) / ne);
-  const W = Math.max(W0, AX + n * slot - gap), T = 8, B = T + 144.6, H = B + 38;
+  const W = Math.max(W0, AX + n * slot - gap), T = 18, B = T + 144.6, H = B + 38;
   const y = v => B - v / top * (B - T), ym = own ? v => B - Math.abs(v) / (oMax / .86) * (B - T) : y;
   const oname = ov ? OVL[ov] : "";
   const o = [`<svg class="c2${grow ? " grow" : ""}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(NAME[market])}${ov ? " and " + oname : ""} by game, ${n} games, line ${line}">`];

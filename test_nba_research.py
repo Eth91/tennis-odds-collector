@@ -1753,6 +1753,17 @@ def test_zone_cards_open_on_the_matchup_view():
     assert "var COURT_HOT = .15;" in html
 
 
+def test_the_line_number_fits_above_the_line():
+    """The line over every bar sits at the plot's top edge T: its number (baseline 5.2 above it, digits about 11 tall)
+    must fit under the chart's own top, which cuts it off."""
+    import re
+    html = UI.page()
+    top = float(re.search(r"T = ([\d.]+), B = T \+ 144\.6", html)[1])
+    up = float(re.search(r'class="lx" x="0" y="-([\d.]+)"', html)[1])
+    assert top - up >= 11.5
+    assert ".c2w{position:relative;margin-top:1px;" in html      # the room comes out of the gap above: the bars stay put
+
+
 def test_dvp_is_by_the_spot_he_plays_tonight():
     """Stephon Castle, 2026-12-25: 15 of 31 starts at SF, the last ones at PG, projected at PG: ranked as a point guard."""
     m = MU.connect(pathlib.Path(tempfile.mkdtemp()) / "m.sqlite")
