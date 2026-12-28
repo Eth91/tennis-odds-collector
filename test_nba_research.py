@@ -1071,6 +1071,8 @@ console.log(JSON.stringify([ids(C.sortProps(ps, 'odds', 'desc', () => [], 'over'
 def test_page_navigation_guards():
     html = UI.page()
     # game cards' tap handler stays on the cards (the chart bars carry data-gid too); a stale game filter goes with its day
+    # the games sit above the market rail, where every other view has them (the user, 2026-12-28)
+    assert html.index('id="gcs" aria-label="Games"') < html.index('<nav class="mt ml" aria-label="Markets">')
     assert '$$("[data-gid]", gcs)' in html and 'if (ST.gid !== "all" && !D.games.some(g => g.gid === ST.gid && g.date === ST.date)) ST.gid = "all";' in html
     # a books-table line only when it is a number; the line sheet's −/+ are a draft until Done
     assert '$$("button.bl", pg)' in html and "if (isFinite(l) && DT.line !== l)" in html and "const done = () => { closeSheet(); if (DT.line !== v)" in html

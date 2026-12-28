@@ -98,7 +98,7 @@ body{--red:#ff090c;--grn:#28da8e}
 .cov{table-layout:fixed;width:100%} .cov td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cov td small{font-size:10.5px;color:#8e8e8e;margin-right:4px} .cov tr.out td{opacity:.55} .cov .tg{margin-left:2px}
 
-.mt.ml{margin-top:9px}
+.mt.ml{margin-top:14px}
 .sx{position:relative;flex:1;min-width:0;display:flex;align-items:center;height:42.8px;padding:0 16px;border-radius:21.4px;
 border:1px solid rgba(255,255,255,.1);background:#101010;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .sx svg{flex:none;width:17px;height:17px;color:var(--grn)}
@@ -1685,8 +1685,8 @@ function render() {
   const mks = availMarkets();
   if (ALL_TABS.indexOf(ST.market) < 0 && mks.length && mks.indexOf(ST.market) < 0) ST.market = mks[0];
   if (!$("#lt")) {
-    app.innerHTML = `<header class="lh"><div id="lt">${topRow()}</div><nav class="mt ml" aria-label="Markets"><div class="mt-in" id="mtl"></div></nav>
-      <nav class="gcs" id="gcs" aria-label="Games"></nav><div class="ldv"></div></header><div id="ban"></div><main class="lst" id="lst"></main>`;
+    app.innerHTML = `<header class="lh"><div id="lt">${topRow()}</div><nav class="gcs" id="gcs" aria-label="Games"></nav><div class="ldv"></div>
+      <nav class="mt ml" aria-label="Markets"><div class="mt-in" id="mtl"></div></nav></header><div id="ban"></div><main class="lst" id="lst"></main>`;
     bindTop();
   }
   const liveOn = D.games.some(g => g.date === ST.date && (g.state === "live" || g.state === "final")), liveNow = D.games.some(g => g.date === ST.date && g.state === "live");
