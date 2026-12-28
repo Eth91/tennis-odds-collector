@@ -1,4 +1,4 @@
-"""The Big Games tab (nba_research.big_games and nba_research_ui's bigRungs / bigRender): which last games count, games
+"""ARCHIVED (README.md): run with `python3 -m pytest archive/big_games`. The Big Games tab (nba_research.big_games and nba_research_ui's bigRungs / bigRender): which last games count, games
 back from an absence, who is left out, what each entry carries, the payload, the ladder's rungs and the page."""
 import datetime as dt
 import inspect
@@ -11,11 +11,12 @@ import tempfile
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT)]
 import nba_matchup as MU
-import nba_research as RS
+import big_games as RS
 import nba_research_ui as UI
-from test_nba_research import GD, NOW, built
 
 NODE = shutil.which("node")
 SEASONS = ("2025-26", "2026-27")
@@ -183,30 +184,11 @@ def test_games_back():
     assert RS.games_back(L.m, [("2026-04-10", "AAA"), (d[3], "AAA")]) == (1, RS._days("2026-04-10", d[3]))
 
 
-# ── the payload ──────────────────────────────────────────────────────────────
-def test_payload_has_big_and_a_failure_leaves_it_empty(monkeypatch, capsys):
-    assert built(NOW)["big"] == []                               # no one on the synthetic slate had one
-    seen = {}
-
-    def fake(mcon, slate, cand, live, roster, official, seasons, trk=None, closes=None):
-        seen.update(n=len(slate), closes=closes, seasons=tuple(seasons))
-        return [{"pid": 1}]
-    monkeypatch.setattr(RS, "big_games", fake)
-    assert built(NOW)["big"] == [{"pid": 1}]
-    assert seen["n"] >= 1 and seen["closes"] == {} and seen["seasons"] == SEASONS   # a test never reads the real closes
-
-    def boom(*a, **k):
-        raise RuntimeError("x")
-    monkeypatch.setattr(RS, "big_games", boom)
-    p = built(NOW)
-    assert p["big"] == [] and p["props"] and "big games unavailable" in capsys.readouterr().out
-
-
 # ── the page ─────────────────────────────────────────────────────────────────
 @pytest.mark.skipif(NODE is None, reason="node not installed")
 def test_big_rungs():
     d = pathlib.Path(tempfile.mkdtemp())
-    (d / "core.js").write_text(UI.JS_CORE)
+    (d / "core.js").write_text((HERE / "big_games_tab.js").read_text().split("// the page script")[0] + "\nmodule.exports = {bigRungs: bigRungs};")
     (d / "t.js").write_text("""const C = require('./core.js'), r = (a, b) => { const o = []; for (let i = a; i < b; i++) o.push(i + .5); return o; };
 console.log(JSON.stringify([C.bigRungs([9.5, 4.5, 6.5, 5.5, 12.5, 3.5], 4.5, 11, 6), C.bigRungs(r(2, 15), 4.5, 13, 6),
   C.bigRungs(r(10, 40), 14.5, 34, 6), C.bigRungs(r(5, 9), 5.5, 6, 6), C.bigRungs(r(2, 9), null, 6, 6),
@@ -221,30 +203,18 @@ console.log(JSON.stringify([C.bigRungs([9.5, 4.5, 6.5, 5.5, 12.5, 3.5], 4.5, 11,
 
 
 def test_page_big_games():
-    html = UI.page()
-    # in the bottom bar, where the Flags list was (a saved Flags view opens it), and not one of Props' top tabs; the NFL
-    # and the NHL have no such view, so a saved one falls back to Props there
-    assert 'let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html
-    assert html.count('["big", "Big Games"]') == 1 and 'big: "Big Games"' not in html and '"movers", "big"' not in html
-    assert html.index('if (ST.view === "flags") ST.view = "big";') < html.index('if (!VIEWS.some(v => v[0] === ST.view)) ST.view = "props";')
-    assert "  big: '<svg " in html and "ICON.flags" not in html and "  flags: '<svg " not in html
-    # its own view, before the "No props yet" states: the list is there before the books post a line
-    assert html.index('if (ST.view === "big") { bigRender(lst); return; }') < html.index("const onDate = D.props.filter(p => (gameOf(p.gid) || {}).date === ST.date), list = listProps();")
-    assert 'ST.view === "big" || ALL_TABS.indexOf(ST.market) >= 0 ? "Apply"' in html      # it lists no props to count
+    assert "Big Games\"" not in UI.page()                       # out of the app
+    js = (HERE / "big_games_tab.js").read_text()
     # the server's order (most unusual first) is never changed on the page
-    view = html[html.index("function bigRender("): html.index("// audit/big_game/PLAN.md (amendment 1)")]
+    view = js[js.index("function bigRender("): js.index("// audit/big_game/PLAN.md (amendment 1)")]
     assert ".sort(" not in view and ".reverse(" not in view
-    # a player with no line opens his page by "v|pid|market"; his status comes from the full report
-    assert "`v|${e.pid}|${e.market}`" in html and "return t || (r ? stTag(r.status) : \"\");" in html
-    assert "bigChip" not in html          # no N LAST badge on the props list (the user, 2026-12-24)
 
 
 def test_sheet_states_the_result():
     """Nothing on it reads as a bet, and its numbers are the committed run's."""
-    html = UI.page()
-    sheet = html[html.index("const BIG_REC = "): html.index("function row(p) {")]
+    sheet = (HERE / "big_games_tab.js").read_text().split("const BIG_REC = ", 1)[1]
     assert "NOT A BET" in sheet and 'kv("Proven edge", "None")' in sheet and 'kv("Early lines, ladder prices", "Not tested")' in sheet
-    res = json.loads((pathlib.Path(__file__).resolve().parent / "audit/big_game/result_amend1.20261130.json").read_text())["slices"]
+    res = json.loads((ROOT / "audit/big_game/result_amend1.20261130.json").read_text())["slices"]
     for lab, key in (("All big games", "All"), ("Line barely moved", "line moved little"), ("Line jumped", "line moved")):
         r = res[key]
         assert not r["passes"]

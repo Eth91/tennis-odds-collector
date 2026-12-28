@@ -579,11 +579,12 @@ def test_page_controls_work_on_iphone():
     assert 'getf("player/roles.json")' in html and "function rolesView(" in html and 'data-iv="ro"' in html
     assert 'const ALL_TABS = ["live", "stale"];' in html and "list = list.filter(p => !p.closed);" in html
     # the flags (D.flags: the under plays that ping) are a line on the prop's page, SHADOW · NOT A
-    # BET; their list gave its place in the bottom bar to Big Games (a saved Flags view opens it, a saved Markets view
-    # opens Props). WOWY (nba_onoff's on/off splits) sits between Big Games and Injuries, the bar four wide
-    assert 'let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html and "mrow" not in html
-    assert 'if (["props", "big", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";' in html and '"markets"' not in html
-    assert '.tbc[data-n="4"]{width:272px}' in html and 'getf(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`' in html
+    # BET; Big Games, which had their place in the bottom bar, is archived (archive/big_games, 2026-12-28): a saved Flags,
+    # Big Games or Markets view opens Props. WOWY (nba_onoff's on/off splits) sits between Props and Injuries
+    assert 'let VIEWS = [["props", "Props"], ["wowy", "WOWY"], ["injuries", "Injuries"]];' in html and "mrow" not in html
+    assert 'if (["props", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";' in html and '"markets"' not in html
+    assert '"Big Games"' not in html and "bigRender" not in html and "D.big" not in html
+    assert 'getf(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`' in html
     # the With / Without sheet's shortcut: each teammate's On/off link opens WOWY on his team with that teammate off the
     # court and the prop's stat, the prop's player marked; only where the sport has the WOWY view
     assert '>${cnt}</small>${VIEWS.some(v => v[0] === "wowy") ? `<button class="lk wyk" data-wy="${m.key}">On/off ›</button>` : ""}' in html
@@ -593,8 +594,8 @@ def test_page_controls_work_on_iphone():
     # the NHL's WOWY: a skater's stat lists the skaters, saves the goalies; ice time a game is TOI
     assert '(!hk || gk(p) === (ws === "saves"))' in html and '(hk ? " TOI" : " mpg")' in html
     assert 'SPORT === "nhl" && r.pos === "G" ? `Started ${r.starts[0]} of the last ${r.starts[3]}, ${r.starts[1]} of ${r.starts[2]} before`' in html
-    assert '${r.p === WOWY_ME ? " wme" : ""}' in html and 'setTimeout(() => { ST.view = "wowy"; save(); render(); window.scrollTo(0, 0); }, 480);' in html
-    assert '  if (ST.view === "flags") ST.view = "big";' in html and "flagsView" not in html and 'flags: "Flags"' not in html
+    assert '${r.p === WOWY_ME ? " wme" : ""}' in html and 'ST.view = "wowy"; render(); window.scrollTo(0, 0);' in html
+    assert 'ST.view === "flags"' not in html and "flagsView" not in html and 'flags: "Flags"' not in html
     assert 'if (ml) ml.style.display = ST.view === "props" ? "" : "none";' in html and 'if (ST.view === "props" && q.length >= 2)' in html
     assert "flagChips" not in html and "${flagsOf(p.id).length ? `<div" in html
     assert html.count("SHADOW · NOT A BET") == 2 and '<h3>Flags</h3><div class="box0"><span class="tg tf" style="margin:0 0 4px">SHADOW · NOT A BET</span>' in html
@@ -675,7 +676,7 @@ def test_page_never_hides_the_projection_record():
     # the user's rule: never conceal that the model lost to FanDuel's close or that the blend added nothing; not-a-bet stays
     assert "MODEL ESTIMATE · NOT A BET" in html and 'vs FanDuel close</span><b class="dn">Lost</b>' in html and 'Blend with the price</span><b>Added nothing</b>' in html
     assert "TUNING · IN-SAMPLE" in html and "(p.label ?" in html and "Pre-registered verdicts" in html
-    assert html.count('NOT A BET</span></h2>') == 5 and "NONE · RESEARCH ONLY" in html
+    assert html.count('NOT A BET</span></h2>') == 4 and "NONE · RESEARCH ONLY" in html
     # the verdict rows split the pre-registered sentences into claim / YES-NO / reason
     rx = r'/^(.*):\s*(YES|NO)\b\s*(.*?)\.?$/'
     assert rx in html
@@ -1751,6 +1752,18 @@ def test_zone_cards_open_on_the_matchup_view():
     # the shading follows the side shown (green: good for it), as the NFL field
     assert "fill: shFill(z.d === null ? null : over ? z.d : -z.d)" in html and "fill: shFill(z.d === null ? null : (over ? z.d : -z.d) * 50)" in html
     assert "var COURT_HOT = .15;" in html
+
+
+def test_wowy_moves_from_where_it_is():
+    """A tap in WOWY rewrites the tab in place (its pills slide, its rows glide), never the whole tab anew; a slower
+    team's file never lands over a later tap; the On/off link draws WOWY under the page before the page leaves."""
+    html = UI.page()
+    v = html[html.index("function wowyView("): html.index("function bindTop(")]
+    assert "if (first) el.innerHTML = html; else morph(el, html);" in v and "n !== WOWY_N" in v and "wl.innerHTML = `" not in v
+    assert "slide(rl, first ||" in v and v.count("innerHTML = ") == 3      # no games, the first draw, no lineups
+    assert '<span class="pill2"></span><button data-wn=' in v
+    go = html[html.index("function toWowy("): html.index("function wowyLoad(")]
+    assert go.index("render()") < go.index("history.go(")
 
 
 def test_the_line_number_fits_above_the_line():

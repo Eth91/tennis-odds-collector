@@ -459,9 +459,7 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 /* role changes */
 .pr.ror{height:82px;contain-intrinsic-size:auto 82px;width:100%;text-align:left}
 /* the Flags view: a row per under play */
-.pr.bgr{height:132px;contain-intrinsic-size:auto 132px;text-align:left} .bgr .lin b{font-weight:600}
-.bgr .oc.o{left:auto;right:74px} .bgr .oc.e{left:auto;right:8px} .bgr .who{right:142px} .bgr .oc .mv{margin-left:3px} .bgr .oc .mv.up{color:var(--grn)} .bgr .oc .mv.dn{color:var(--red)}
-.bgf{position:absolute;left:69.5px;right:15.3px;top:53px;margin:0;line-height:17px} .bgr .bx6{top:79px}
+
 .ror .who{right:86px} .ror .lin{font-size:13.6px;color:#b0b0b0} .ror .lin b{color:#fff;font-weight:600} .ror small{font-size:11.5px;color:#7c7c7c}
 .ros{margin-top:2px;font-size:12.5px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ros span{color:var(--org)} .ror .ros{white-space:normal;line-height:16px}
 .rod{position:absolute;right:15.3px;top:18px;font-size:19px;font-weight:800;text-align:right} .rod.up{color:var(--grn)} .rod.dn{color:var(--red)}
@@ -474,7 +472,13 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .wyp .lus{flex:0 0 68px} .wyp .lus[aria-pressed="true"]{border-color:#fff;background:#262626}
 .wyp .lus{position:relative} .wyb{position:absolute;z-index:2;top:4px;right:5px;padding:0 4px;border-radius:5px;background:var(--red);color:#fff;font-size:9px;font-weight:800;line-height:14px;text-decoration:none}
 .wyb.on{background:var(--grn);color:#000}
-.wym{display:flex;gap:10px;padding:10px 15.3px 0} .wyt{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.wyb{transition:opacity .22s,transform .32s cubic-bezier(.32,.72,0,1),background-color .22s,color .22s} .wyb.no{opacity:0;transform:scale(.4)}
+/* the Off / On pill, as the other rails': it slides */
+.wym .mseg{position:relative} .wym .mseg button{position:relative;z-index:1;background:none} .wym .mseg .pill2{background:#313131}
+/* rows on their way to a new place pass over each other: solid while they move. A team still loading: the old one dims */
+#wol{position:relative} #wol .gld{background:#0f0f0f} #wol .gone{position:absolute;left:0;right:0;z-index:-1;pointer-events:none}
+.wyp,.wym,#wol{transition:opacity .24s} #wov.wait :is(.wyp,.wym,#wol){opacity:.4;transition-delay:.12s}
+.wym{position:relative;display:flex;align-items:flex-start;gap:10px;padding:10px 15.3px 0} .wyt{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
 .wyt b{min-width:0;flex:1;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wym .seg.mseg{width:96px} .wym.w3{gap:8px} .wym.w3 .wyt{flex-direction:column;align-items:stretch;gap:4px} .wym.w3 .seg.mseg{width:auto}
 .wyl{gap:10px} .wyl span:first-child{flex:none} .wyl span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -872,16 +876,6 @@ function windowed(logs, win, season, opp) {
   if (win === "last") return logs.filter(function (l) { return seasonOf(l.date) !== season; });
   return logs.slice();
 }
-// the lines a big last game's ladder shows: from the main line (else the lowest) up to the last one he cleared that game
-// (x), three at least and n at most (the first and the last kept, the rest spread between them)
-function bigRungs(lines, main, x, n) {
-  var ls = lines.filter(function (l) { return main === null || l >= main; }).sort(function (a, b) { return a - b; });
-  var top = ls.filter(function (l) { return l < x; }), out = [];
-  if (top.length < 3) top = ls.slice(0, 3);
-  if (top.length <= n) return top;
-  for (var i = 0; i < n; i++) out.push(top[Math.round(i * (top.length - 1) / (n - 1))]);
-  return out;
-}
 // a quarter's view of his game logs (docs/quarters/{pid}.json, nba_quarters; q = 1-4): each game the file has, with its
 // minutes and box score swapped for that quarter's; the stats no quarter has (usage, the tracking stats) blank. A game the
 // file lacks (its play-by-play off the box score, or not in yet) is left out
@@ -1222,7 +1216,7 @@ function courtRead(zs, side, min, zmin) {
   return {his: his, star: star, busiest: busiest, softest: softest, verdict: verdict};
 }
 if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, wowyCombo: wowyCombo, wowySel: wowySel, usgOf: usgOf, usedOf: usedOf, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
-  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, bigRungs: bigRungs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
+  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
   american: american, decimalOf: decimalOf, bestOver: bestOver, bestPrice: bestPrice, propRates: propRates, cupRate: cupRate,
   noVig: noVig, fairAt: fairAt, valueAt: valueAt, zscore: zscore, pmfGe: pmfGe, projProbs: projProbs, blendP: blendP,
   filterProps: filterProps, sortProps: sortProps, liveStage: liveStage, liveStatus: liveStatus, slateDay: slateDay, comboStats: comboStats};
@@ -1307,8 +1301,7 @@ function readHash() {
   if (![...h.keys()].length) { try { const pf = JSON.parse(localStorage.getItem("pickz_pref") || "{}") || {}; PREF.forEach(k => { if (typeof pf[k] === "string") ST[k] = pf[k]; }); } catch (e) {} }
   Object.keys(ST).forEach(k => { if (h.has(k)) ST[k] = h.get(k); });
   if (ST.view === "watch") Object.assign(ST, {view: "props", watch: "1"});    // the old Watchlist tab, now a filter
-  if (ST.view === "flags") ST.view = "big";                                   // the old Flags view: Big Games has its place
-  if (["props", "big", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";
+  if (["props", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";      // (also a saved Flags or Big Games view: archive/big_games)
   if (ST.sp !== "nfl" && ST.sp !== "nhl") ST.sp = "";
   useSport(ST.sp || "nba");
   if (!VIEWS.some(v => v[0] === ST.view)) ST.view = "props";
@@ -1344,7 +1337,7 @@ let MKT_TABS = ["live", "points", "assists", "rebounds", "threes", "pra", "pts_r
 const ALL_TABS = ["live", "stale"];  // tabs that span every market
 // Trends (nba_research_score.trend_side): the L10 and L20 hit rates both 1+ SD from what the price implies, the same
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
-let VIEWS = [["props", "Props"], ["big", "Big Games"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
+let VIEWS = [["props", "Props"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
 const unit = m => (D.markets || {})[m] || m;
 // markets the books price Yes only (stored as over 0.5): the line reads as the bet's name
 const YES_ONLY = new Set(["double_double"]);
@@ -1498,63 +1491,6 @@ function flagsOf(id) {                                  // a prop's flags (and t
 }
 const flagWhen = s => s ? iso(s).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"}) : "";
 const flagInfo = f => [`proj ${(+f.proj).toFixed(1)}`, `${Math.round((1 - f.proj / f.line) * 100)}% below`].concat(f.mins !== null && f.mins !== undefined ? [`min ${(+f.mins).toFixed(1)}`] : []).join(" · ");
-// ── Big Games (the bottom bar; D.big, nba_research.big_games): everyone on the slate whose last game was unusually big in points,
-// rebounds or assists, line or no line yet: that game against his average, his line for it against tonight's, the
-// minutes and the volume behind it, and tonight's over prices up to what he did. A research list, never a bet (bigSheet
-// has what the next game did on two seasons of lines). Its prop's rows in the Props view carry a chip ──
-const BIG_VU = {points: "FGA", rebounds: "reb chances", assists: "pot. ast"};
-let BIG_D = null, BIG_BY = new Map();
-function bigOf(id) {
-  if (BIG_D !== D) { BIG_D = D; BIG_BY = new Map((D.big || []).map(e => [e.gid + "|" + e.pid + "|" + e.market, e])); }
-  return BIG_BY.get(id) || null;
-}
-const bigInj = e => {                                   // D.injuries has the players with props; the report has them all
-  const t = injTag({gid: e.gid, pid: e.pid}), r = t ? null : (((D.inj_report || {})[e.date + "|" + e.team] || {}).players || []).find(x => x.pid === e.pid);
-  return t || (r ? stTag(r.status) : "");
-};
-function bigRow(e, p) {
-  const main = p ? p.main : null, was = e.was ? e.was[0] : null, mv = main !== null && was !== null ? main - was : 0;
-  const facts = [e.back ? `<span>${ord(e.back[0])} game back</span>` : "", e.start ? "<span>New starter</span>" : "",
-    `${r1(e.min)} min (${r1(e.min_avg)})`, e.vol ? `${r1(e.vol[0])} ${BIG_VU[e.market]} (${r1(e.vol[1])})` : ""].filter(Boolean).join(" · ");
-  const rungs = p ? bigRungs(allLines(p).filter(l => bestPrice(p, l, ST.book, "over")), main, e.x, 6) : [];
-  const boxes = p ? rungs.map(l => `<div><i>${Math.floor(l) + 1}+</i><b>${american(bestPrice(p, l, ST.book, "over").odds)}</b></div>`).join("")
-    : e.l5.map((v, i) => `<div><i>${i === e.l5.length - 1 ? "LAST" : "&nbsp;"}</i><b>${v}</b></div>`).join("");
-  return `<button class="pr bgr" data-id="${p ? esc(p.id) : `v|${e.pid}|${e.market}`}"><span class="av">${head(e.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(e.name))}<span class="cd">${esc(e.team)}</span>${bigInj(e)}</div>
-    <div class="lin num"><b>${e.x} ${esc(unit(e.market))}</b> · avg ${e.avg.toFixed(1)}</div></div>
-    <div class="oc o"><i>WAS</i><b class="num">${was === null ? "–" : was}</b></div>
-    <div class="oc e"><i>NOW${mv ? `<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}</i><b class="num">${main === null ? "–" : main}</b></div>
-    <div class="ros bgf">${facts}</div>
-    <div class="bx6 num" aria-label="${p ? "Over prices" : "His last five"}">${boxes}</div></button>`;
-}
-function bigRender(lst) {                               // the ones with a line up first, then the ones still to come
-  flagsOf("");
-  const q = ST.q.trim().toLowerCase(), f = ST.watch ? favs() : null;
-  const es = (D.big || []).filter(e => e.date === ST.date && (gameOf(e.gid) || {}).state === "pregame" && (ST.gid === "all" || e.gid === ST.gid) &&
-    (ST.team === "all" || e.team === ST.team) && (!f || f.indexOf(e.pid) >= 0) &&
-    (!q || e.name.toLowerCase().indexOf(q) >= 0 || e.team.toLowerCase() === q));
-  const prop = e => { const p = PROP_BY.get(e.gid + "|" + e.pid + "|" + e.market); return p && !p.closed && allLines(p).some(l => bestPrice(p, l, ST.book, "over")) ? p : null; };
-  const up = es.filter(prop), wait = es.filter(e => !prop(e));
-  lst.innerHTML = `<div class="lhd"><span>${es.length} big last game${es.length === 1 ? "" : "s"} · his line then → now</span><span class="lhr"><button class="lk" id="bgi" aria-haspopup="dialog">How they do ›</button></span></div>` +
-    (es.length ? up.map(e => bigRow(e, prop(e))).join("") + (wait.length ? `<div class="lhd"><span>No line yet · his last five</span></div>` + wait.map(e => bigRow(e, null)).join("") : "")
-      : '<div class="empty"><b>No big last games</b></div>');
-  $("#bgi", lst).onclick = bigSheet;
-}
-// audit/big_game/PLAN.md (amendment 1): the next game's over on 2023-25 tip lines [games, over, the books' fair chance,
-// the return of betting every over at the better of FanDuel's and DraftKings' prices]
-const BIG_REC = [["All big games", 4286, 48.6, 49.2, -5.9], ["Line barely moved", 2433, 51.4, 50.0, -2.2], ["Line jumped", 1426, 45.2, 47.8, -9.9]];
-function bigSheet() {
-  const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
-  openSheet(`<h2 id="sht">Big last games <span class="tg tf">NOT A BET</span></h2>
-    <table class="gst"><thead><tr><th style="text-align:left">Next game</th><th>Games</th><th>Over</th><th>Fair</th><th>Return</th></tr></thead><tbody>
-    ${BIG_REC.map(([lab, n, o, fr, ret]) => `<tr><td>${lab}</td><td>${n.toLocaleString()}</td><td>${o.toFixed(1)}%</td><td>${fr.toFixed(1)}%</td><td class="dn">−${Math.abs(ret).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
-    ${kv("Proven edge", "None")}${kv("Lines tested", "2023–25, just before tip")}${kv("Early lines, ladder prices", "Not tested")}
-    ${kv("Line jumped", "Up 2+ pts, or 1+ reb / ast")}${kv("Fair", "Price without the book's cut")}
-    <div class="sg"><span>What counts</span></div>
-    ${kv("Over his average", "8 pts / 5 reb / 4 ast, 2+ SD")}${kv("Or over his line", "Double it, and by as much")}
-    ${kv("In brackets", "His average, last 40 games")}${kv("Order", "Most unusual first")}
-    <div class="acts stk"><button class="btn pri" id="bg-ok">Done</button></div>`, s => { $("#bg-ok", s).onclick = closeSheet; });
-}
 // the Stale tab's row: which book moved, from what to what and when; the other book's line and prices now, and how
 // fresh its quote is. A description of the boards, not a pick.
 let STALE = {};
@@ -1654,7 +1590,7 @@ function railTo(rl, smooth) {
 }
 // new markup written over the old in place: what stays keeps its element (its press, its scroll, its picture, and so its
 // transitions), only what differs is touched. An empty element with an id is a slot the caller fills: its content stays
-const MKEYS = ["mk", "win", "q", "r", "k", "v", "wo", "mw", "mo", "rk", "ps", "ll", "lst", "dg", "dm", "gid"];
+const MKEYS = ["wt", "ws", "wp", "wn", "on", "mk", "win", "q", "r", "k", "v", "wo", "mw", "mo", "rk", "ps", "ll", "lst", "dg", "dm", "gid"];
 const mkey = n => n.nodeType !== 1 ? "#" + n.nodeType : n.nodeName + "|" + (n.id || MKEYS.map(k => n.dataset[k] || "").join("|"));
 function morph(el, html) { const t = document.createElement("template"); t.innerHTML = html; morphKids(el, t.content); }
 function morphKids(a, b) {
@@ -1820,7 +1756,6 @@ function renderRows(ivFrom) {
     $$("[data-iv]", lst).forEach(b => b.onclick = () => { if (ST.iv !== b.dataset.iv) { const from = ST.iv; ST.iv = b.dataset.iv; save(); renderList(from); } });
     return;
   }
-  if (ST.view === "big") { bigRender(lst); return; }
   if (ST.view === "wowy") { if (!$("#wov", lst)) lst.innerHTML = '<div id="wov"><div class="vsk"><div class="sk"></div><div class="sk"></div></div></div>'; wowyView(); return; }
   const onDate = D.props.filter(p => (gameOf(p.gid) || {}).date === ST.date), list = listProps();
   let body = null;
@@ -2123,8 +2058,10 @@ function toWowy(p, off) {
   Object.assign(ST, {wt: p.team, wo: String(off), q: ""}, wowyStats().some(x => x[0] === p.market) ? {ws: p.market} : {});
   if (g && (ST.date !== g.date || (ST.gid !== "all" && ST.gid !== p.gid))) { ST.date = g.date; ST.gid = "all"; AUTO_DAY = false; }
   WOWY_ME = p.pid; WOWY_GO = true;
-  history.go(-Math.max(1, navDepth()));
-  setTimeout(() => { ST.view = "wowy"; save(); render(); window.scrollTo(0, 0); }, 480);
+  // WOWY is drawn under the page first, so the page slides away to it (not to the list, swapped a moment later)
+  ST.view = "wowy"; render(); window.scrollTo(0, 0);
+  setTimeout(() => history.go(-Math.max(1, navDepth())), 60);
+  setTimeout(save, 480);                    // the list's own address, once the page has left
 }
 function wowyLoad(t) {                    // a team's file, again after 10 minutes (it is rebuilt every 20)
   const k = SPORT + t, c = WOWY.get(k);
@@ -2144,16 +2081,76 @@ function wowyPairs(doc, y) {
   const T = doc.total, on = doc.team_on[String(y)] || [0, 0, 0];
   return {players: players, team: {on: on, off: [T[0] - on[0], T[1] - on[1], T[2] - on[2]]}};
 }
+// el's boxes ([element, key]) as they stand: {key: [left, top, width, height] from box's corner}, mid-move included
+function spots(box, els) {
+  const o = box.getBoundingClientRect(), at = new Map();
+  els.forEach(([e, k]) => { const r = e.getBoundingClientRect(); at.set(k, [r.left - o.left, r.top - o.top, r.width, r.height]); });
+  return at;
+}
+// the list's rows from what they showed to what they show: a teammate still on it keeps his row (his picture too) and
+// moves to his new place, his changed numbers fade over; a new one rises in, one who left fades where he was
+function wowyRows(wl, html, move) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  const key = n => n.dataset.vp || n.className, live = Array.from(wl.children).filter(n => !n.classList.contains("gone"));
+  const at = move ? spots(wl, live.map(n => [n, key(n)])) : null, was = new Map(live.map(n => [key(n), n])), fresh = [], faded = [];
+  let o = wl.firstChild;
+  Array.from(t.content.children).forEach(n => {
+    const m = was.get(key(n));
+    if (!m) { fresh.push(n); wl.insertBefore(n, o); return; }
+    was.delete(key(n));
+    if (move) $$(".lin,.ros,.rod", n).concat(n.dataset.vp ? [] : [n]).forEach(x => {
+      const y = x === n ? m : $("." + x.classList[0], m);
+      if (y && y.textContent !== x.textContent) faded.push(y); });
+    Array.from(n.attributes).forEach(a => { if (m.getAttribute(a.name) !== a.value) m.setAttribute(a.name, a.value); });
+    if (m.hasAttribute("style") && !n.hasAttribute("style")) m.removeAttribute("style");
+    morphKids(m, n);
+    if (m === o) o = o.nextSibling; else wl.insertBefore(m, o);
+  });
+  Array.from(wl.children).filter(n => n.classList.contains("gone")).forEach(n => n.remove());
+  was.forEach((n, k) => {
+    if (!move || !n.dataset.vp) { n.remove(); return; }
+    n.classList.add("gone"); n.style.top = at.get(k)[1] + "px"; delete n.dataset.vp; wl.appendChild(n);
+    const a = n.animate([{opacity: 1}, {opacity: 0}], {duration: 160, easing: "ease-out", fill: "forwards"}); a.finished.then(() => n.remove(), () => n.remove());
+  });
+  if (!move) return;
+  afterWrites(() => {
+    const kids = Array.from(wl.children).filter(n => !n.classList.contains("gone")), vh = window.innerHeight;
+    kids.forEach(n => { if (n._mv) { n._mv.cancel(); n._mv = null; } });
+    const now = spots(wl, kids.map(n => [n, key(n)])), y0 = wl.getBoundingClientRect().top, seen = y => y0 + y < vh + 80 && y0 + y > -160;
+    kids.forEach(n => {
+      const a = at.get(key(n)), b = now.get(key(n));
+      if (!a) { if (seen(b[1])) n.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: getComputedStyle(n).opacity, transform: "none"}], {duration: 300, easing: EASE}); return; }
+      const dy = a[1] - b[1];
+      if (Math.abs(dy) < 1 || (!seen(a[1]) && !seen(b[1]))) return;
+      // a place or so away: it glides there, solid; further: it fades in on its way (a whole list crossing over itself is a blur)
+      const near = Math.abs(dy) <= 100, o = +getComputedStyle(n).opacity;
+      if (near) n.classList.add("gld");
+      const mv = n._mv = n.animate(near ? [{transform: `translateY(${dy}px)`}, {transform: "none"}]
+        : [{opacity: 0, transform: `translateY(${dy > 0 ? 36 : -36}px)`}, {opacity: o, transform: "none"}], {duration: near ? 380 : 340, easing: EASE});
+      mv.finished.then(() => { if (n._mv === mv) { n._mv = null; n.classList.remove("gld"); } }, () => { if (!n._mv) n.classList.remove("gld"); });
+    });
+    faded.forEach(x => x.animate([{opacity: 0}, {opacity: 1}], {duration: 280, easing: "ease-out"}));
+  });
+}
+let WOWY_N = 0;                           // the latest draw: a slower team's file never lands over a later tap
+const WOWY_MODE = new Map();              // each chip's last badge (on the court or off), kept while it fades out
 function wowyView(swap) {
   const el = $("#wov");
   if (!el) return;
+  const n = ++WOWY_N;
   const teams = D.games.filter(g => g.date === ST.date && (ST.gid === "all" || g.gid === ST.gid)).flatMap(g => [g.away, g.home]);
   if (!teams.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
   const t = teams.indexOf(ST.wt) >= 0 ? ST.wt : teams.indexOf(ST.team) >= 0 ? ST.team : teams[0];
+  // the team's pill answers the tap at once, its file in hand or not
+  const tl = $("#wtl", el);
+  if (tl && el.dataset.t !== t) { press("[data-wt]", b => b.dataset.wt === t, tl); slide(tl); el.classList.add("wait"); }
   Promise.all([wowyLoad(t), playerIndex()]).then(([doc, idx]) => {
     const el = $("#wov");
-    if (!el || ST.view !== "wowy") return;
-    const rail = $(".wyp", el), sx = rail ? rail.scrollLeft : 0;
+    if (!el || ST.view !== "wowy" || n !== WOWY_N) return;
+    // how it moves: "first" (a skeleton until now) rises in; another team, its chips and list rise in; else (a teammate,
+    // on / off, a stat, a refresh) everything goes from where it is
+    const first = !$("#wtl", el), other = !first && el.dataset.t !== t, still = REDUCED || document.hidden, move = !first && !other && !still;
+    el.dataset.t = t;
     const who = new Map((idx || []).map(r => [r[0], r]));
     const nm = p => (who.get(p) || [, (doc && doc.names && doc.names[p]) || "#" + p])[1];
     if (doc && doc.heads) Object.keys(doc.heads).forEach(k => { if (!D.heads[k]) D.heads[k] = doc.heads[k]; });   // the NHL's faces
@@ -2175,13 +2172,19 @@ function wowyView(swap) {
     const mpg = p => doc.gp && doc.gp[p] ? Math.round(mins.get(p) / 60 / doc.gp[p]) + (hk ? " TOI" : " mpg") : Math.round(mins.get(p) / 60) + " min";
     const ice = hk ? "ice" : "court";
     const chip = p => { const k = ys.indexOf(p), s = k >= 0 ? sel[k] : null;
-      return `<button class="lus" data-wo="${p}" aria-pressed="${!!s}">${s ? `<s class="wyb${s[1] ? " on" : ""}">${s[1] ? "ON" : "OFF"}</s>` : ""}<span class="av">${head(p)}</span><b${fitw(lastName(nm(p)), 60, 12, 600)}>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`; };
-    el.innerHTML = `<nav class="mt rrl" aria-label="Team"><div class="mt-in" id="wtl"><span class="pill2"></span>${teams.map(x => `<button data-wt="${x}">${logo(x, "wtg")}${esc(x)}</button>`).join("")}</div></nav>` +
+      if (s) WOWY_MODE.set(p, s[1]);
+      const on = !!WOWY_MODE.get(p);
+      return `<button class="lus" data-wo="${p}" aria-pressed="${!!s}"><s class="wyb${on ? " on" : ""}${s ? "" : " no"}"${s ? "" : ' aria-hidden="true"'}>${on ? "ON" : "OFF"}</s><span class="av">${head(p)}</span><b${fitw(lastName(nm(p)), 60, 12, 600)}>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`; };
+    const wm = $(".wym", el), wmH = wm ? wm.offsetHeight : 0, bits = m => $$(".wyt", m).flatMap(x => [[$("b", x), x.dataset.wp + "b"], [$(".mseg", x), x.dataset.wp + "s"]]);
+    const wmAt = wm && move ? spots(wm, bits(wm)) : null;
+    const html = `<nav class="mt rrl" aria-label="Team"><div class="mt-in" id="wtl"><span class="pill2"></span>${teams.map(x => `<button data-wt="${x}">${logo(x, "wtg")}${esc(x)}</button>`).join("")}</div></nav>` +
       (roster.length ? `<div class="wyp" role="group" aria-label="${hk ? "On or off the ice" : "On or off the court, up to three"}">${roster.map(chip).join("")}</div>
-        <div class="wym${sel.length > 2 ? " w3" : ""}">${sel.map((s, i) => `<div class="wyt"><b>${esc(lastName(nm(s[0])))}</b><div class="seg mseg" role="group" aria-label="${esc(lastName(nm(s[0])))} on the ${ice}"><button data-wn="${i}" data-on="0" aria-pressed="${!s[1]}">Off</button><button data-wn="${i}" data-on="1" aria-pressed="${s[1]}">On</button></div></div>`).join("")}</div>
+        <div class="wym${sel.length > 2 ? " w3" : ""}">${sel.map((s, i) => `<div class="wyt" data-wp="${s[0]}"><b>${esc(lastName(nm(s[0])))}</b><div class="seg mseg" role="group" aria-label="${esc(lastName(nm(s[0])))} on the ${ice}"><span class="pill2"></span><button data-wn="${i}" data-on="0" aria-pressed="${!s[1]}">Off</button><button data-wn="${i}" data-on="1" aria-pressed="${s[1]}">On</button></div></div>`).join("")}</div>
         <nav class="mt rrl" aria-label="Stat"><div class="mt-in" id="wsl"><span class="pill2"></span>${WS.map(([k, l]) => `<button data-ws="${k}">${l}</button>`).join("")}</div></nav>` : "") +
       `<div id="wol"></div>`;
-    $$("[data-wt]", el).forEach(b => b.onclick = () => { if (b.dataset.wt !== t) { ST.wt = b.dataset.wt; ST.wo = ""; WOWY_ME = null; save(); wowyView(true); } });
+    if (first) el.innerHTML = html; else morph(el, html);
+    el.classList.remove("wait");
+    $$("[data-wt]", el).forEach(b => b.onclick = () => { if (b.getAttribute("aria-pressed") !== "true") { ST.wt = b.dataset.wt; ST.wo = ""; WOWY_ME = null; save(); wowyView(true); } });
     // a chip: tapped in, off the court (a fourth replaces the third; the NHL's one replaces his); tapped again, out (not the last)
     $$("[data-wo]", el).forEach(b => b.onclick = () => {
       const p = +b.dataset.wo, k = ys.indexOf(p);
@@ -2192,16 +2195,31 @@ function wowyView(swap) {
       if (sel[i] && sel[i][1] !== on) setSel(sel.map((s, j) => j === i ? [s[0], on] : s)); });
     $$("[data-ws]", el).forEach(b => b.onclick = () => { if (b.dataset.ws !== ws) { ST.ws = b.dataset.ws; save(); wowyView(true); } });
     // each rail scrolled to its pressed button, once the list below is written too (one layout)
-    const centre = (rl, x0) => { const b = $('[aria-pressed="true"]', rl), x = x0 === undefined ? rl.scrollLeft : x0;
-      rl.scrollLeft = b && (b.offsetLeft < x || b.offsetLeft + b.offsetWidth > x + rl.clientWidth) ? b.offsetLeft - (rl.clientWidth - b.offsetWidth) / 2 : x; };
+    const centre = rl => { const b = $('[aria-pressed="true"]', rl), x = rl.scrollLeft;
+      if (b && (b.offsetLeft < x || b.offsetLeft + b.offsetWidth > x + rl.clientWidth)) railTo(rl, !first); };
     [["#wtl", "[data-wt]", b => b.dataset.wt === t], ["#wsl", "[data-ws]", b => b.dataset.ws === ws]].forEach(([r, sl, on]) => {
       const rl = $(r, el); if (!rl) return;
-      press(sl, on, rl); slide(rl, true); afterWrites(() => centre(rl));
+      press(sl, on, rl); slide(rl, first || !$(".pill2", rl).style.width); afterWrites(() => centre(rl));
     });
-    const wy = $(".wyp", el);
-    if (wy) afterWrites(() => centre(wy, sx));
-    const wl = $("#wol", el);
-    if (swap) swapIn(wl);
+    $$(".wym .mseg", el).forEach(m => slide(m, !$(".pill2", m).style.width));
+    const wy = $(".wyp", el), wm1 = $(".wym", el), wl = $("#wol", el);
+    if (wy) afterWrites(() => { if (other) wy.scrollLeft = 0; centre(wy); });
+    if (first) { if (!$("#lst").getAnimations().length) swapIn(el); } else if (other) [wy, wm1, wl].forEach(swapIn);
+    else if (wmAt && wm1) {                 // the Off / On switches glide to their new places as a teammate joins or leaves
+      afterWrites(() => {
+        const now = spots(wm1, bits(wm1));
+        bits(wm1).forEach(([e, k]) => {
+          const a = wmAt.get(k), b = now.get(k);
+          if (e._mv) { e._mv.cancel(); e._mv = null; }
+          if (!a) { e.animate([{opacity: 0, transform: "scale(.94)"}, {opacity: 1, transform: "none"}], {duration: 260, delay: 120, easing: EASE, fill: "backwards"}); return; }
+          if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1) return;
+          const w = k.slice(-1) === "s" ? [{width: a[2] + "px"}, {width: b[2] + "px"}] : [{}, {}];
+          const dx = a[0] - b[0] + (w[0].width && !wm1.classList.contains("w3") ? a[2] - b[2] : 0);     // beside its name, it grows leftward
+          e._mv = e.animate([{transform: `translate(${dx}px,${a[1] - b[1]}px)`, ...w[0]}, {transform: "none", ...w[1]}], {duration: 360, easing: EASE});
+        });
+      });
+      resize(wm1, () => {}, wmH);
+    }
     if (!doc || !roster.length) { wl.innerHTML = '<div class="empty"><b>No lineups yet</b></div>'; return; }
     const at = {}; doc.stats.forEach((k, i) => { at[k] = i; });
     // "in": the time they are where they are wanted; "out": the rest of the team's time
@@ -2234,15 +2252,15 @@ function wowyView(swap) {
       : `<b>${filt.charAt(0).toUpperCase() + filt.slice(1)}</b> ${mm(T.in[0])} min, the rest ${mm(T.out[0])}`;
     const wyWhy = r => `${r.inS ? `${mm(r.inS)} min ${one ? filt : "then"} · ${mm(r.outS)} ${base.toLowerCase()}` : `Never on the ${ice} ${filt}`}${sure(r) || !r.inS ? "" : " · small sample"}`;
     const nets = net(T.in) !== null && net(T.out) !== null ? ` · ${esc(t)} ${sgn(net(T.in))} ${one ? (s0[1] ? "with him" : "without him") : "then"}, ${sgn(net(T.out))} ${one ? (s0[1] ? "without" : "with") : "the rest"} (net ${hk ? "goals per 60" : "per 48"})` : "";
-    wl.innerHTML = `<div class="wyh">${title}${nets}</div>
+    wowyRows(wl, `<div class="wyh">${title}${nets}</div>
       <div class="lhd wyl"><span>${rows.length} teammates · ${esc(lab)} ${per}</span><span>${base} → ${filt}</span></div>` +
       (rows.length ? rows.map(r => `<button class="pr ir ir0 ror${sure(r) ? "" : " wys"}${r.p === WOWY_ME ? " wme" : ""}" data-vp="${r.p}"${rosH(wyWhy(r))}><span class="av">${head(r.p)}</span><div class="who"><div class="nm">${esc(nameOf(nm(r.p)))}<span class="cd">${esc(t)}</span></div>
         <div class="lin">${r.b === null ? "—" : r.b.toFixed(1)} → <b>${r.a === null ? "—" : r.a.toFixed(1)}</b> ${ug ? "% usage" : esc(lab.toLowerCase())}</div>
         <div class="ros">${esc(wyWhy(r))}</div></div>
         ${r.d === null ? "" : `<span class="rod ${r.d >= 0 ? "up" : "dn"}">${r.d >= 0 ? "▲" : "▼"}${Math.abs(r.d).toFixed(1)}<i>${PER}</i></span>`}</button>`).join("")
-      : '<div class="empty"><b>No teammates</b></div>');
+      : '<div class="empty"><b>No teammates</b></div>'), move);
     const me = $(".wme", wl);
-    if (me && WOWY_GO) { WOWY_GO = false; requestAnimationFrame(() => me.scrollIntoView({block: "center", behavior: REDUCED ? "auto" : "smooth"})); }
+    if (me && WOWY_GO) { WOWY_GO = false; requestAnimationFrame(() => me.scrollIntoView({block: "center", behavior: REDUCED || CUR ? "auto" : "smooth"})); }
   });
 }
 function bindTop() {
@@ -2340,7 +2358,7 @@ function filterSheet() {
     <div class="acts stk"><button class="btn" id="f-reset">Reset</button><button class="btn pri" id="f-ok"></button></div>`, s => {
     s.dataset.kind = "filt";
     const segs = now => $$(".seg", s).forEach(b => slide(b, now)), read = () => { ["lmin", "lmax", "omin", "omax"].forEach(k => dr[k] = $("#f-" + k, s).value); };
-    const upd = () => { read(); const f = favs(), n = sortProps(onlyShow(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ST.view === "big" || ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
+    const upd = () => { read(); const f = favs(), n = sortProps(onlyShow(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
     $$("[data-sd]", s).forEach(b => b.onclick = () => { dr.side = b.dataset.sd; press("[data-sd]", x => x === b, s); segs(); upd(); });
     $$("[data-fb]", s).forEach(b => b.onclick = () => { dr.book = b.dataset.fb; press("[data-fb]", x => x === b, s); segs(); upd(); });
     $$("[data-ft]", s).forEach(b => b.onclick = () => { dr.team = b.dataset.ft; press("[data-ft]", x => x === b, s); upd(); });
@@ -2558,7 +2576,6 @@ const ICON = {
   menu: '<svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h18M5 8h12M8 13h6"/></svg>',
   search: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="7.5" cy="7.5" r="5.5"/><path d="m12 12 4.5 4.5"/></svg>',
   props: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 5.5H21M8.5 12H21M8.5 18.5H21"/><circle cx="3.6" cy="5.5" r=".6" fill="currentColor"/><circle cx="3.6" cy="12" r=".6" fill="currentColor"/><circle cx="3.6" cy="18.5" r=".6" fill="currentColor"/></svg>',
-  big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="14.5" width="4" height="6" rx="1"/><rect x="10" y="11.5" width="4" height="9" rx="1"/><rect x="16.5" y="3.5" width="4" height="17" rx="1"/></svg>',
   people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.6-.3 4.3 1.3 4.8 4.3"/></svg>',
   wowy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8.8" cy="12" r="6.3"/><circle cx="15.2" cy="12" r="6.3"/></svg>',
   injuries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M10 6.5h4V10h3.5v4H14v3.5h-4V14H6.5v-4H10z"/></svg>',
@@ -4923,6 +4940,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // the big headshot starts loading and decoding the moment a finger lands on a row, so it is ready when the page slides in
   const warm = new Set();
   $("#app").addEventListener("pointerdown", e => {
+    const w = e.target.closest("[data-wt]"); if (w) wowyLoad(w.dataset.wt);          // WOWY's team rail: its file too
     const b = e.target.closest(".pr[data-id],.ijb[data-id],[data-vp]"), pid = b && (b.dataset.vp || b.dataset.id.split("|")[1]);
     if (!pid || warm.has(pid)) return;
     warm.add(pid); const im = new Image(); im.src = heroSrc(pid); if (im.decode) im.decode().catch(() => {});
