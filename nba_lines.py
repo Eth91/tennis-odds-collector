@@ -266,6 +266,19 @@ class Resolver:
 
 # ── one cycle ────────────────────────────────────────────────────────────────────
 
+def save(con, tries=3, must=True):
+    """Commit. A reader still in the store after the connection's own wait leaves the batch whole, so it is tried again;
+    must=False: a batch that can't land yet stays open for the next save."""
+    for i in range(tries):
+        try:
+            con.commit()
+            return True
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) or (must and i == tries - 1):
+                raise
+    return False
+
+
 def cycle(books=None, only_gids=None):
     """One refresh. `only_gids` (amendment 12): FanDuel is fetched and written for THOSE games only.
     That covers the event list plus one event's tabs, ~2 s instead of the ~12 s full board, for the
@@ -275,7 +288,7 @@ def cycle(books=None, only_gids=None):
     books = books or DEFAULT_BOOKS
     now = dt.datetime.now(dt.timezone.utc)
     ts = now.replace(microsecond=0, tzinfo=None).isoformat()
-    sched = R.schedule()                                  # raises R.Blind — caller handles
+    sched = R.schedule(cup_final=True)                    # raises R.Blind — caller handles; the Cup final's props too
     boxes, _ = R.season_boxes(sched)
     today_et = now.astimezone(ET).date().isoformat()
     index, inote = R.player_index(today_et)               # raises R.Blind if unusable
@@ -288,8 +301,10 @@ def cycle(books=None, only_gids=None):
 
     con = sqlite3.connect(DB, timeout=60)
     con.executescript(DDL)
+    con.execute("PRAGMA cache_spill=OFF")      # a big batch waits in memory: spilled early, it locks every reader out until the commit
     report, failed = [], []
     for book in books:
+        save(con, tries=1, must=False)      # the last book lands before this one downloads; if a reader is in the way, with this one
         t0 = time.time()
         scope = set(only_gids) if (only_gids and book == "fd") else None
         try:
@@ -404,7 +419,7 @@ def cycle(books=None, only_gids=None):
             f"{time.time() - t0:.0f}s" + (f" · {detail}" if detail else ""))
         if unresolved:
             report.append(f"   {book} unresolved names: {sorted(unresolved)[:8]}")
-    con.commit()
+    save(con)
     con.close()
     print(f"[{ts}] nba lines -> {DB.name}" + (f"  !! {inote}" if inote else ""))
     for line in report:

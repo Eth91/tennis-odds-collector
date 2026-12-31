@@ -29,7 +29,7 @@ def setup(mod):
     d = pathlib.Path(tempfile.mkdtemp())
     mod.DB = d / "l.sqlite"
     saved = {k: getattr(mod.R, k) for k in ("schedule", "season_boxes", "player_index", "state")}
-    mod.R.schedule = lambda: [G1, G2]
+    mod.R.schedule = lambda **k: [G1, G2]
     mod.R.season_boxes = lambda sched: ({}, None)
     mod.R.player_index = lambda day: ({}, "")
     mod.R.state = lambda day, boxes, index=None: ({}, {}, {})
@@ -80,6 +80,50 @@ def check(mod):
         for k, v in saved.items():
             setattr(mod.R, k, v)
     return ok
+
+
+def test_each_book_lands_before_the_next_downloads():
+    mod = importlib.reload(L)
+    d, state, saved = setup(mod)
+    seen = []
+
+    def fake_dk():                                                 # a reader, and a writer, while DraftKings downloads
+        c = sqlite3.connect(mod.DB, timeout=0)
+        seen.append(c.execute("SELECT COUNT(*) FROM board WHERE book='fd'").fetchone()[0])
+        c.execute("BEGIN IMMEDIATE")
+        c.rollback()
+        return [], ""
+    dk = mod.BOOKS.get("dk")
+    mod.BOOKS["dk"] = fake_dk
+    try:
+        assert mod.cycle(("fd", "dk")) == []
+        assert seen == [6]
+    finally:
+        mod.BOOKS["dk"] = dk
+        for k, v in saved.items():
+            setattr(mod.R, k, v)
+        importlib.reload(L)
+
+
+def test_a_reader_in_the_way_loses_nothing():
+    p = pathlib.Path(tempfile.mkdtemp()) / "s.sqlite"
+    w = sqlite3.connect(p, timeout=0)
+    w.execute("CREATE TABLE t(a)")
+    w.executemany("INSERT INTO t VALUES (?)", [(i,) for i in range(5)])
+    w.commit()
+    r = sqlite3.connect(p)
+    cur = r.execute("SELECT a FROM t")
+    cur.fetchone()                                                 # a reader part way through
+    w.execute("INSERT INTO t VALUES (99)")
+    assert L.save(w, tries=1, must=False) is False                 # not yet: carried to the next save
+    try:
+        L.save(w)
+        raise AssertionError("must raise")
+    except sqlite3.OperationalError:
+        pass
+    cur.close()
+    assert L.save(w) is True
+    assert r.execute("SELECT COUNT(*) FROM t").fetchone() == (6,)
 
 
 def test_partial():

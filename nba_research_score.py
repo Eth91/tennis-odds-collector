@@ -130,7 +130,7 @@ def grade(lines=None, matchup=None, news=None, season=None):
         def win(n):
             w = vals[-n:] if n else [v for l, v in zip(prior, vals) if R.season_of(l["date"]) == season]
             return sum(1 for v in w if v > line), len(w)
-        grp = S.group(pid, date) or S_prev.group(pid, "9999-12-31")
+        grp = S.spot(pid, date) or S_prev.spot(pid, "9999-12-31") or S.group(pid, date) or S_prev.group(pid, "9999-12-31")
         mk = R.MATCHUP_KEY.get(stat)
 
         def tier(tbl):

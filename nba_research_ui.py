@@ -27,10 +27,11 @@ button{cursor:pointer}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .num{font-variant-numeric:tabular-nums}
 /* ── list page: measured from the user's reference (iPhone 16 Pro, 402 pt wide; 1 pt = 2.29 px) ── */
-body{background:#0f0f0f;--red:#ff090c;--grn:#28da8e}
+html,body{background:#0f0f0f}   /* the canvas too: a view shorter than the screen ended in a black band */
+body{--red:#ff090c;--grn:#28da8e}
 @supports (color:color(display-p3 1 0 0)){body{--red:color(display-p3 1 .035 .047);--grn:color(display-p3 .157 .855 .557)}}
 /* the reference's numbers are Apple's condensed system face (SF Pro at ~66% width), which Safari reaches through font-stretch */
-.cd,.oc,.bkh,.cells,svg.c2{font-family:system-ui,-apple-system,"Roboto Condensed",sans-serif;font-stretch:66%}
+.cd,.oc,.bkh,.cells,.muc>span,svg.c2{font-family:system-ui,-apple-system,"Roboto Condensed",sans-serif;font-stretch:66%}
 .lh-r{display:flex;align-items:center;gap:8.3px;height:calc(var(--st) + 42.8px);padding:var(--st) 15.3px 0}
 .cb.tx{font-size:13.2px;font-weight:400}
 /* ── the league switch: the label rolls NBA <-> NFL in place (html[data-sp]) ── */
@@ -38,6 +39,10 @@ body{background:#0f0f0f;--red:#ff090c;--grn:#28da8e}
 .spw{display:block;height:17px;line-height:17px;overflow:hidden;pointer-events:none}
 .spw b{display:block;font-weight:inherit;letter-spacing:.02em;transition:transform .46s cubic-bezier(.32,.72,0,1)}
 :root[data-sp="nfl"] .spw b{transform:translateY(-100%)}
+:root[data-sp="nhl"] .spw b{transform:translateY(-200%)}
+:root[data-sp="nhl"] .av .hs{left:0;top:0;width:100%;height:100%}
+.lur.nh3{grid-template-columns:repeat(3,1fr)} .lur.nh2{grid-template-columns:repeat(2,1fr)}
+.nhs{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.05em;color:#8e8e8e}
 @media (prefers-reduced-motion:reduce){.spw b{transition:none}}
 /* ── the NFL's cards ── */
 .hs2{font-size:11.5px;font-weight:400;color:var(--l3);margin-left:6px}
@@ -82,7 +87,7 @@ body{background:#0f0f0f;--red:#ff090c;--grn:#28da8e}
 .t3s{display:grid;grid-template-columns:repeat(3,1fr);gap:6.1px}
 .t3s.c7{grid-template-columns:repeat(7,1fr);gap:4px}
 .t3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5px;min-width:0;min-height:56px;padding:6px 3px 5px;border-radius:5px;background:#222;text-align:center}
-.t3 i{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:9.6px;line-height:12px;color:#fff}
+.t3 i{display:block;max-width:100%;overflow:hidden;font-style:normal;font-size:9.6px;line-height:12px;color:#fff}
 .t3 i.pc{color:#8e8e8e}
 .t3 b{font-size:16px;line-height:19px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .t3 b.up{color:var(--grn)} .t3 b.dn{color:var(--red)}
@@ -93,7 +98,7 @@ body{background:#0f0f0f;--red:#ff090c;--grn:#28da8e}
 .cov{table-layout:fixed;width:100%} .cov td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cov td small{font-size:10.5px;color:#8e8e8e;margin-right:4px} .cov tr.out td{opacity:.55} .cov .tg{margin-left:2px}
 
-.mt.ml{margin-top:9px}
+.mt.ml{margin-top:14px}
 .sx{position:relative;flex:1;min-width:0;display:flex;align-items:center;height:42.8px;padding:0 16px;border-radius:21.4px;
 border:1px solid rgba(255,255,255,.1);background:#101010;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .sx svg{flex:none;width:17px;height:17px;color:var(--grn)}
@@ -168,6 +173,23 @@ line-height:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ell
 .ijb b.sm{color:#8e8e8e;font-weight:500}
 .ijb small{font-size:11px;font-weight:500;color:#9a9a9a}
 .pr.ir0{height:62px;contain-intrinsic-size:auto 62px}
+.pr.ir:has(+ .ijt){border-bottom:0}
+.ijt{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 15.3px;border:0;border-bottom:1px solid #343434;
+background:transparent;color:#8e8e8e;font-size:12.5px;text-align:left}
+.ijt:active{background:#1c1c1c}
+.ijt b{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:rgba(10,132,255,.2);color:#64b5ff;font-size:11px;line-height:17px;text-align:center}
+.ijt i{margin-left:auto;font-style:normal;font-size:15px;color:#b0b0b0;transition:transform .2s} .ijt[aria-expanded="true"] i{transform:rotate(180deg)}
+.ijp{padding:2px 15.3px 12px;border-bottom:1px solid #343434;background:#121212}
+.ijs{margin:10px 0 6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#8e8e8e;text-transform:uppercase}
+.ijh{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:13.4px;color:#d0d0d0}
+.ijh i{flex:none;width:92px;font-style:normal;font-size:12px;color:#8e8e8e} .ijh .tg{flex:none}
+.ijw{padding:7px 0;border-top:1px solid #262626;font-size:13.6px;line-height:1.35;color:#e6e6e6}
+.ijw:first-of-type{border-top:0}
+.ijm{margin-bottom:2px;font-size:11.5px;color:#8e8e8e}
+.ijz{padding:3px 0;font-size:13px;color:#6e6e6e}
+.pr.irp{height:130px;contain-intrinsic-size:auto 130px}   /* a practice line (the NFL): the boxes a line lower */
+.pr.irp .bx4{top:78.3px}
+.pr.ir0.irp{height:79px;contain-intrinsic-size:auto 79px}
 .empty b{display:block;margin-bottom:6px;color:var(--l1);font-size:18px}
 .empty button{margin-top:16px}
 .btn{height:46px;padding:0 20px;border:1px solid rgba(255,255,255,.15);border-radius:23px;background:none;color:#fff;font-size:16px;font-weight:600}
@@ -175,10 +197,12 @@ line-height:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ell
 .ban{margin:10px 15.3px 0;padding:10px 12px;border-radius:12px;background:rgba(255,159,10,.14);color:var(--org);font-size:13px;
 font-weight:600}
 .ban.err{background:rgba(255,69,58,.15);color:var(--red)}
-.sk{height:113px;border-bottom:1px solid #343434;background:linear-gradient(90deg,#141414,#1d1d1d,#141414);
-background-size:200% 100%;animation:sk 1.1s infinite}
-@keyframes sk{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.sk{position:relative;overflow:hidden;height:113px;border-bottom:1px solid #343434;background:#141414}
+/* the shimmer: a band sliding across on the compositor (a moving background repaints every frame) */
+.sk::after,.bxsk i::after,.bxsk b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,29,29,0),#1d1d1d,rgba(29,29,29,0));
+transform:translateX(-100%);animation:sk 1.1s infinite;will-change:transform}
+@keyframes sk{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.sk::after,.bxsk i::after,.bxsk b::after{animation:none;opacity:0}}
 /* markets view */
 /* floating tab bar */
 .tb{position:fixed;left:15.3px;right:15.3px;bottom:max(var(--sb),10px);z-index:25;display:flex;align-items:center;
@@ -209,6 +233,9 @@ font-size:13px;font-weight:600;color:#fff}
 .seg button img{width:16px;height:16px} .seg button svg{width:14px;height:14px;fill:currentColor}
 /* chips: the chart filters' outline pills */
 .chips{display:flex;flex-wrap:wrap;gap:8.3px;margin-top:10px}
+.ipc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding:0 15.3px} .ipc::-webkit-scrollbar{display:none} .ipc .chip{flex:none}
+/* the NEW chip: its tag sits inside like a label (centred, even padding, a gap before the count) */
+.ipc .chn{gap:6px;padding:0 13px 0 7px} .chn .tg{margin:0;padding:0 6px;height:18px;line-height:18px;border-radius:9px;font-size:10px;vertical-align:0}
 .mt.rrl{margin:14px 15.3px 4px} .mt.rrl button{width:auto;padding:0 15px;white-space:nowrap} .mt.rrl button[aria-pressed="true"]{background:none}
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1px solid rgba(255,255,255,.15);border-radius:15px;background:none;
 color:#fff;font-size:13px;font-weight:500}
@@ -219,7 +246,7 @@ color:#fff;font-size:13px;font-weight:500}
 .scrim.on{pointer-events:auto}
 .scrim.on{opacity:1}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:86vh;overflow-y:auto;padding:8px 16px calc(var(--sb) + 16px);
-border-top:1px solid #2a2a2a;border-radius:20px 20px 0 0;background:#0c0c0c;box-shadow:0 -12px 40px rgba(0,0,0,.6);
+border-top:1px solid #2a2a2a;border-radius:20px 20px 0 0;background:#0c0c0c;box-shadow:0 -12px 40px rgba(0,0,0,.6),0 120px 0 #0c0c0c,0 240px 0 #0c0c0c;
 transform:translateY(100%);overscroll-behavior:contain}
 .sheet.on{transform:none}
 .sheet:focus{outline:none}
@@ -241,6 +268,7 @@ border-bottom:.5px solid var(--sep);background:none;font-size:17px;text-align:le
 .pg.on{transform:none}
 @media (prefers-reduced-motion:reduce){.pg,.sheet{transition:none}}
 .pg .bar{padding-bottom:6px}
+.c2 .bdn{fill:#8e8e93;opacity:.55} .c2 .dnl{fill:#8e8e93;font-size:10px;font-weight:700;letter-spacing:.3px}
 .hero{display:flex;align-items:center;gap:14px;padding:4px 16px 0}
 .hero .av{width:78px;height:78px}
 .hero .av .hs{width:78px;height:78px}
@@ -307,14 +335,23 @@ svg.ch g.br:focus{outline:none} svg.ch g.br:focus-visible rect{stroke:var(--blue
 /* the Matchup page: a full page over the player's (the reference's measures, 402 pt wide) */
 #mp{z-index:32}
 .mpc{margin:6px 15.3px 0;padding:14px 14px 12px;border:1px solid #2a2a2a;border-radius:16px;background:linear-gradient(#171717,#111)}
-.mpg{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.mpg b{display:block;font-size:17px;font-weight:700} .mpg span{display:block;margin-top:2px;font-size:13px;color:#9a9a9a}
-.mpc .kv{min-height:40px;font-size:14px;border-bottom-color:#262626}
-.mpft{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid #262626}
-.mpft>div{flex:1} .mpft span{display:block;font-size:15px;color:#8e8e8e} .mpft b{display:block;margin-top:2px;font-size:17px;font-weight:500;color:#8e8e8e}
+.mpg{margin-bottom:12px} .mpg>span{display:block;margin-bottom:9px;font-size:15.4px;color:#fff} .mpg>span b{font-weight:700}
+.mpg .mus-t{margin-left:0;margin-right:0}
+/* its parts, two to a row in the page's boxes; an odd last one takes the row */
+.mpx{display:grid;grid-template-columns:1fr 1fr;gap:6.1px}
+.mpx>div{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:64px;padding:7px 4px;border-radius:5px;background:#222;text-align:center}
+.mpx:not(.w1)>div:last-child:nth-child(odd),.mpx.w1>div:first-child,.mpx.w1>div:last-child:nth-child(even){grid-column:1/-1}
+.mpx i{font-style:normal;font-size:12.6px;font-stretch:66%;line-height:15px;color:#a1a1a1}
+.mpx b{margin-top:2px;font-size:17px;font-weight:600;line-height:21px;overflow-wrap:anywhere} .mpx small{margin-top:1px;font-size:12px;font-stretch:85%;line-height:15px;color:#a1a1a1}
+.mpsm{margin:12px 15.3px 0} .mpsm>div{min-height:50px}
+.mpft{display:flex;align-items:center;gap:10px;margin-top:12px}
+.mpft>div{flex:1;display:flex;align-items:baseline;gap:6px} .mpft span{font-size:15px;color:#8e8e8e} .mpft b{font-size:17px;font-weight:500;color:#8e8e8e}
+.seg.mprl{position:relative;margin:13px 15.3px 0;background:#161616} .mprl button{position:relative;z-index:1;min-width:0;background:none!important}
+.rsb{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:42px;height:27px;padding:0 6px;border-radius:5px;background:#222} .vs td.nil{color:#6e6e6e}
+.rsb.up{background:rgba(40,218,142,.18);color:#fff!important} .rsb.dn{background:rgba(255,9,12,.2);color:#fff!important} .vs .rsb i{margin-right:2px;font-size:11px}
 .mpft .cb{background:#1c1c1c}
 .mpt{margin:40px 15.3px 0;font-size:21px;font-weight:700;letter-spacing:-.2px}
-.mpf{display:flex;align-items:center;gap:9px;margin:13px 15.3px 0;font-size:15.5px;font-weight:600;white-space:nowrap}
+.mpf{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:16px 15.3px 0;font-size:15.5px;font-weight:600;white-space:nowrap}
 .dd{position:relative;display:inline-flex;align-items:center;gap:9px;height:27.3px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:14px;
 font-size:13.8px;font-weight:500}
 .dd svg{width:11px;height:7px}
@@ -340,6 +377,8 @@ font-family:system-ui,-apple-system,"Roboto Condensed",sans-serif;font-stretch:6
 .shh .av .hs{left:-7px;top:1px;width:52px}
 .shh .shl0{position:absolute;right:14px;top:9px;width:38px;height:38px}
 .shc .seg{position:relative} .shc .seg button{position:relative;z-index:1;background:none} .shc .seg .pill2{background:#313131}
+/* the NBA zone cards' three views: a long last name ends in … rather than wrapping */
+#shc .seg button,#asc .seg button,#rbc .seg button{display:block;min-width:0;padding:0 8px;line-height:35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shy{display:flex;align-items:center;gap:8px;margin:10px 0 4px} .shy .chip{height:28px;padding:0 12px}
 .shy span{margin-left:auto;font-size:12.5px;color:#9a9a9a}
 svg.shct{display:block;width:100%;height:auto;margin-top:6px}
@@ -353,6 +392,8 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .shk span:last-child{margin-left:auto}
 .shmd{display:flex;gap:6px;margin-left:auto}
 .shct .shz{stroke:#262626;stroke-width:1.5}
+.shct .shhi{fill:none;stroke:#38bdf8;stroke-width:3} .shct .shst{font-size:20px;fill:#ffd60a}
+.shct .shs.up{fill:#8af5c4} .shct .shs.dn{fill:#ffa29c} .fkey b.kst{margin-right:4px;font-weight:400;color:#ffd60a}
 .shct .shm circle{fill:none;stroke:#ff453a;stroke-width:1.6;opacity:.7}
 .shct .shk2 circle{fill:#28da8e;opacity:.85}
 .shk i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(255,69,58,.62),#191919,rgba(40,218,142,.62))}
@@ -369,17 +410,34 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .lug{margin:14px 15.3px 0;border:1px solid #2a2a2a;border-radius:16px;background:#121212;overflow:hidden}
 .lugh{display:flex;justify-content:space-between;padding:10px 14px;font-size:11.5px;letter-spacing:.3px;color:#8e8e8e;text-transform:uppercase;border-bottom:1px solid #222}
 .lut{padding:10px 12px 12px;border-bottom:1px solid #222} .lut:last-child{border-bottom:0}
-.luth{display:flex;align-items:center;gap:8px;font-size:15px} .luth img{width:22px;height:22px} .luth em{margin-left:auto;font-style:normal;font-size:12px;color:#8e8e8e}
+.luth{display:flex;align-items:center;gap:8px;font-size:15px} .luth img{width:22px;height:22px} .luth em{margin-left:auto;font-style:normal;font-size:12px;color:#8e8e8e;text-align:right} .luth .tg{flex:none;white-space:nowrap}
 .lur{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
 .lus{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px;border:1px solid #262626;border-radius:12px;background:#181818;color:#fff}
 .lus:active{background:#222} .lus.new{border-color:var(--org)}
 .lus .av{position:relative;left:auto;top:auto;width:40px;height:40px}
 .lus .av .hs{left:-8px;top:1px;width:56px}
 .lus b{max-width:100%;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lus i{font-style:normal;font-size:10.5px;color:#9a9a9a} .lus.new i{color:var(--org);font-weight:700} .lus .lq{font-style:normal;color:var(--yel);font-weight:700}
+.lus i{font-style:normal;font-size:10.5px;color:#9a9a9a;text-align:center} .lus.new i{color:var(--org);font-weight:700} .lus .tg{margin-left:2px}
+.lus s{text-decoration:none;font-size:9px;font-weight:700;letter-spacing:0;color:#6f6f6f;white-space:nowrap} .lus s.bk{color:var(--grn)} .lus s.in{color:var(--org)}
+.luh{margin:2px 0 8px;font-size:11.5px;color:#7c7c7c}
 .lum{margin-top:9px;font-size:12.5px;color:#b0b0b0;line-height:1.7}
 .lum b{margin-right:6px;font-size:10.5px;letter-spacing:.3px;color:#8e8e8e;text-transform:uppercase}
 .lum button{padding:0;border:0;background:none;color:#e6e6e6;font-size:12.5px} .lum .tg{margin:0 0 0 4px}
+/* Projected minutes under each team's five: a list that opens, the most minutes first */
+.lmn{margin-top:10px;padding-top:9px;border-top:1px solid #222}
+.lmn summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#8e8e8e;text-transform:uppercase;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.lmn summary::-webkit-details-marker{display:none}
+.lmn summary::after{content:"";width:7px;height:7px;margin-right:4px;border-right:1.5px solid #8e8e8e;border-bottom:1.5px solid #8e8e8e;transform:rotate(45deg) translate(-1.5px,-1.5px);transition:transform .38s cubic-bezier(.32,.72,0,1)}
+.lmn[open]:not(.shut) summary::after{transform:rotate(-135deg) translate(-1.5px,-1.5px)}
+.lmw{overflow:hidden}
+.lmt tr.lsep td{border-top:2px solid #5c5c5c}
+@media (prefers-reduced-motion:reduce){.lmn summary::after{transition:none}}
+.lmt{width:100%;margin-top:6px;border-collapse:collapse;font-size:13px}
+.lmt th{padding:2px 0 4px 10px;font-size:10px;font-weight:700;color:#8e8e8e;text-align:right}
+.lmt td{padding:7px 0 7px 10px;border-top:1px solid #1f1f1f;color:#e6e6e6;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lmt td:first-child,.lmt th:first-child{width:100%;padding-left:0;text-align:left;white-space:normal}
+.lmt td:nth-child(3){color:#9a9a9a} .lmt td.up{color:var(--grn)} .lmt td.dn{color:var(--red)}
+.lmt tr[data-vp]{cursor:pointer} .lmt tr[data-vp]:active td{background:#1c1c1c}
 /* who guards him: the shot chart's card, the recent games' table */
 .wg table.vs{margin-top:6px} .wg .vs th:first-child,.wg .vs td:first-child{padding-left:0}
 .wg .vs td small{font-size:11px;color:#9a9a9a} .wg .vs tr:last-child td{border-bottom:0}
@@ -395,26 +453,58 @@ svg.shct{display:block;width:100%;height:auto;margin-top:6px}
 .lvt{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;color:#9a9a9a} .lvt b{font-size:14px;color:#fff}
 /* game cards: a spread of 10+ */
 .gc em .gsp{display:block;margin-top:2px;color:var(--org);font-weight:700}
+.gc em .gsp.gup{color:#34c759}
+.gc em .gsp.gno{color:#6e6e6e;font-weight:600}
+.gc0.gcd{margin-left:6px;border-style:dashed;color:#c8c8c8}
 /* role changes */
 .pr.ror{height:82px;contain-intrinsic-size:auto 82px;width:100%;text-align:left}
 /* the Flags view: a row per under play */
-.tfl{background:rgba(255,255,255,.1);color:var(--l1)}
-.pr.flr{height:80px;contain-intrinsic-size:auto 80px;width:100%;text-align:left} .flr .who{right:92px} .flr .lin{font-size:13.6px;color:#b0b0b0}
-.frs{position:absolute;right:15.3px;top:12px;max-width:80px;text-align:right;font-size:12px;line-height:1.3} .frs i{font-style:normal;color:#8e8e8e}
-.frs b{font-size:12.5px} .frs .up{color:var(--grn)} .frs .dn{color:var(--red)}
+
 .ror .who{right:86px} .ror .lin{font-size:13.6px;color:#b0b0b0} .ror .lin b{color:#fff;font-weight:600} .ror small{font-size:11.5px;color:#7c7c7c}
-.ros{margin-top:2px;font-size:12.5px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ros span{color:var(--org)}
+.ros{margin-top:2px;font-size:12.5px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ros span{color:var(--org)} .ror .ros{white-space:normal;line-height:16px}
 .rod{position:absolute;right:15.3px;top:18px;font-size:19px;font-weight:800;text-align:right} .rod.up{color:var(--grn)} .rod.dn{color:var(--red)}
 .rod i{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:#8e8e8e}
+/* WOWY */
+.tbc[data-n="4"]{width:272px}
+.tbc[data-n="2"]{width:168px}
+.wtg{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+.wyp{display:flex;gap:8px;overflow-x:auto;padding:10px 15.3px 2px;scrollbar-width:none} .wyp::-webkit-scrollbar{display:none}
+.wyp .lus{flex:0 0 68px} .wyp .lus[aria-pressed="true"]{border-color:#fff;background:#262626}
+.wyp .lus{position:relative} .wyb{position:absolute;z-index:2;top:4px;right:5px;padding:0 4px;border-radius:5px;background:var(--red);color:#fff;font-size:9px;font-weight:800;line-height:14px;text-decoration:none}
+.wyb.on{background:var(--grn);color:#000}
+.wyb{transition:opacity .22s,transform .32s cubic-bezier(.32,.72,0,1),background-color .22s,color .22s} .wyb.no{opacity:0;transform:scale(.4)}
+/* the Off / On pill, as the other rails': it slides */
+.wym .mseg{position:relative} .wym .mseg button{position:relative;z-index:1;background:none} .wym .mseg .pill2{background:#313131}
+/* rows on their way to a new place pass over each other: solid while they move. A team still loading: the old one dims */
+#wol{position:relative} #wol .gld{background:#0f0f0f} #wol .gone{position:absolute;left:0;right:0;z-index:-1;pointer-events:none}
+.wyp,.wym,#wol{transition:opacity .24s} #wov.wait :is(.wyp,.wym,#wol){opacity:.4;transition-delay:.12s}
+.wym{position:relative;display:flex;align-items:flex-start;gap:10px;padding:10px 15.3px 0} .wyt{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.wyt b{min-width:0;flex:1;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wym .seg.mseg{width:96px} .wym.w3{gap:8px} .wym.w3 .wyt{flex-direction:column;align-items:stretch;gap:4px} .wym.w3 .seg.mseg{width:auto}
+.wyl{gap:10px} .wyl span:first-child{flex:none} .wyl span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wyh{padding:10px 15.3px 0;font-size:12.5px;color:#9a9a9a} .wyh b{color:#fff;font-weight:600}
+.ror.wys{opacity:.6} .ror.wme{background:#262626;box-shadow:inset 3px 0 0 #fff;opacity:1}
+.mrn .wyk{display:block;margin-top:3px;font-size:12px;color:#fff;font-weight:600}
 .seg.ivs button{font-size:12.5px}
-/* the Movers tab: the line from its open */
+/* the Stale tab: the other book's line under the move */
+.pr.stl{height:88px;contain-intrinsic-size:auto 88px} .pr.stl .who{right:78px}
+.pr.stl .oc.o,.pr.pp .oc.o{left:auto;right:15.3px}
+.pr.pp .who{right:84px}
+.pr.stl .sts{position:absolute;left:69.5px;right:15.3px;top:62px;font-size:12.6px;line-height:16px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr.stl .sts b{color:#fff;font-weight:600}
+/* the Line moved filter: the line from its open */
 .lin .mvo{color:#9a9a9a} .lin .mv.up{color:var(--grn)} .lin .mv.dn{color:var(--red)}
 /* the box score sheet: one height whatever is in it, so it never resizes while it rises; a skeleton of the box's shape */
 .sheet[data-kind="box"]{height:86vh}
-.sheet[data-kind="box"] .seg{position:relative}
-.sheet[data-kind="box"] .seg button{position:relative;z-index:1;background:none}
-.sheet[data-kind="box"] .seg .pill2{background:#313131}
-.bxsk i,.bxsk b{display:block;border-radius:8px;background:linear-gradient(90deg,#141414,#1d1d1d,#141414);background-size:200% 100%;animation:sk 1.2s linear infinite}
+.sheet:is([data-kind="box"],[data-kind="filt"]) .seg{position:relative}
+.sheet:is([data-kind="box"],[data-kind="filt"]) .seg button{position:relative;z-index:1;background:none}
+.sheet:is([data-kind="box"],[data-kind="filt"]) .seg .pill2{background:#313131}
+/* Sort & filter: the page's own rails and chips; the teams scroll in one row to the sheet's edges, a from - to pair shares a capsule */
+.sheet[data-kind="filt"] .seg{background:#161616} .sheet[data-kind="filt"] .sg .chips{margin-top:0} .sheet[data-kind="filt"] .chip svg{width:13px;height:13px;margin-right:6px;fill:currentColor}
+.frl2{position:relative;flex-wrap:nowrap;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none} .frl2::-webkit-scrollbar{display:none} .frl2 .chip{flex:none} .frl2 img{width:17px;height:17px;margin-right:6px}
+.frg input{flex:1;min-width:0;width:0;height:35px;padding:0;border:0;border-radius:17.5px;background:none;color:#fff;font-size:16px;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.frg input::-webkit-inner-spin-button{display:none} .frg input::placeholder{color:#6e6e6e} .frg i{flex:none;font-style:normal;font-size:12.6px;color:#a1a1a1}
+.bxsk i,.bxsk b{position:relative;overflow:hidden;display:block;border-radius:8px;background:#141414}
 .bxsk i:nth-child(1){width:62%;height:30px;margin:2px auto 8px} .bxsk i:nth-child(2){width:34%;height:14px;margin:0 auto 14px}
 .bxsk i:nth-child(3){height:42px;border-radius:21px;margin-bottom:12px} .bxsk b{height:34px;margin-bottom:4px}
 /* the box score sheet: a team's players, the name column pinned while the stats scroll sideways */
@@ -438,8 +528,8 @@ text-overflow:ellipsis;text-align:left;background:#141414;color:#fff;font-stretc
 .bx tr.tot td{font-weight:700;color:#fff}
 .bxn{margin:10px 2px 0;font-size:13px;color:#9a9a9a;line-height:1.5}
 .bxn b{margin-right:6px;font-size:11.5px;color:var(--l1)}
-.sheet .acts.stk{position:sticky;z-index:3;bottom:calc(-16px - var(--sb));margin:0 -16px;padding:12px 16px calc(var(--sb) + 16px);background:#0c0c0c;
-box-shadow:0 -1px 0 #262626}
+.sheet .acts.stk{position:sticky;z-index:3;bottom:calc(-16px - var(--sb));margin:0 -16px calc(-16px - var(--sb));padding:12px 16px calc(var(--sb) + 16px);background:#0c0c0c;
+box-shadow:0 -1px 0 #262626}   /* it takes the sheet's bottom padding too, so its Done sits where every sheet's does */
 .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:.5px solid var(--sep);
 font-size:15px}
 .kv:last-child{border-bottom:0}
@@ -458,7 +548,7 @@ details.log summary{display:flex;justify-content:space-between;align-items:cente
 font-size:13px;font-weight:600;color:var(--l2);text-transform:uppercase;letter-spacing:.03em}
 details.log summary::-webkit-details-marker{display:none}
 details.log summary:after{content:"Show";text-transform:none;letter-spacing:0;color:var(--blue);font-weight:500;font-size:15px}
-details.log[open] summary:after{content:"Hide"}
+details.log[open]:not(.shut) summary:after{content:"Hide"}
 table{width:100%;margin-top:8px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th{padding:6px 4px;border-bottom:.5px solid var(--sep);font-size:11px;font-weight:600;color:var(--l3);text-align:left}
 td{padding:9px 4px;border-bottom:.5px solid var(--sep)}
@@ -505,20 +595,38 @@ transition:color .25s}
 .tlg{position:absolute;left:0;top:89.5px;display:flex;align-items:center;justify-content:center;width:43.7px;height:43.7px;border-radius:50%}
 .tlg img{width:30px;height:30px}
 .hro-i{position:absolute;right:4px;bottom:0;height:143px;width:auto}
-.sg2{position:relative;height:93px;padding:0 15.3px}
-.cells{position:absolute;left:15.3px;top:14.1px;display:grid;grid-template-columns:73px 73.4px auto;row-gap:11.4px}
-.cells>div,.cells>button{min-width:0;padding:0;border:0;background:none;text-align:left;color:#fff}
-.cells i{display:block;font-style:normal;font-size:12.6px;line-height:14px;color:#a1a1a1;white-space:nowrap}
-.cells b{display:flex;align-items:center;gap:1px;margin-top:3px;font-size:14.9px;font-stretch:62%;line-height:17px;font-weight:400;white-space:nowrap}
+.sg2{padding:14px 15.3px 0}
+/* the line: a capsule like the rails, the side and the stat with it; the steppers at its ends */
+.lnr{display:flex;align-items:center;height:32px;padding:0 2.5px;border:1px solid #2a2a2a;border-radius:16px;background:#161616}
+.lnr #lnb{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:100%;padding:0;border:0;background:none;color:#fff;font-size:14.6px;white-space:nowrap}
+.lnr #lnb b{font-weight:700} .lnr #lnb svg{flex:none;width:11px;height:8px;margin-left:2px;color:#a1a1a1}
+.lstp{position:relative;width:25px;height:25px;flex:none;padding:0;border:0;border-radius:12.5px;background:#313131;color:#fff;font-size:16px;line-height:1}
+.lstp::after{content:"";position:absolute;inset:-9px}
+.lstp:active{background:#3a3a3a;transform:scale(.88)}
+/* the list's hit-rate boxes, for his average, hit rate, rank and opponent; the matchup wheel is the right third */
+.stm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:7px;margin-top:7px}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cells>div,.cells>button{min-width:0;display:flex;flex-direction:column;justify-content:center;height:46px;padding:0 2px;border:0;border-radius:5px;background:#222;text-align:center;color:#fff;overflow:hidden}
+.cells i{display:block;font-style:normal;font-size:11.4px;line-height:13px;color:#a1a1a1;white-space:nowrap}
+.cells b{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:3px;font-size:15.6px;font-stretch:62%;line-height:18px;font-weight:500;white-space:nowrap}
 .cv{margin-left:5px;color:#a1a1a1;font-size:15px;line-height:1}
 .tri{font-size:11.5px;margin-right:1px}
 .cells .vs{color:#a1a1a1;font-size:14.9px;margin-right:3px} .tri.up{color:var(--grn)} .tri.dn{color:var(--red)}
-.muc{position:absolute;right:15.3px;top:13.1px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-width:94.4px;height:79.5px;padding:0;border:1px solid #2a2a2a;border-radius:13px;background:#131313;color:#fff;font-size:11.6px}
-.muc svg{margin:-4px 0 -2px}
-.c2w{position:relative;margin-top:11px;padding:0 15.3px;overflow-x:auto;scrollbar-width:none}
+.muc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0;border:0;border-radius:5px;background:#222;color:#fff}
+.muc svg{display:block;width:78px;height:78px;margin-top:-5px} .muc text{text-anchor:middle;fill:currentColor} .muc .gn{font-size:21px;font-weight:600}
+.muc>span{position:absolute;left:0;right:0;bottom:7px;font-size:11.4px;line-height:13px;color:#a1a1a1;white-space:nowrap} .muc .cv{margin-left:3px;font-size:12px}
+.mus-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .mus-h b{font-size:15.4px;line-height:19px;font-weight:600} .mus-h span{font-size:12.6px;color:#a1a1a1;white-space:nowrap}
+.mus-t{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:9px 6px 8px}
+.mus-t i{height:5px;border-radius:2.5px;opacity:.28} .mus-t i.on{opacity:1}
+.mus-t .bad{background:var(--red)} .mus-t .mid{background:var(--yel)} .mus-t .good{background:var(--grn)}
+.mus-t u{position:absolute;top:-4px;width:13px;height:13px;margin-left:-6.5px;border:3px solid #131313;border-radius:50%;background:#fff;box-sizing:border-box;outline:1.5px solid #fff;outline-offset:-3px}
+.mus-f{display:flex;align-items:center;justify-content:space-between;font-size:12px;line-height:15px;color:#a1a1a1} .mus-f b{font-size:13.4px;font-weight:600;color:#fff}
+.c2w{position:relative;margin-top:1px;padding:0 15.3px;overflow-x:auto;scrollbar-width:none}
 .c2w::-webkit-scrollbar{display:none}
 svg.c2{display:block}
+.c2s{display:flex;width:max-content}
+.c2s svg.c2y{position:sticky;left:-15.3px;z-index:1;flex:none;margin:0 -35px 0 -15.3px;overflow:visible;   /* sticks at the screen's edge (the scroller's content edge, less its margin) */
+background:linear-gradient(90deg,#0f0f0f 80%,rgba(15,15,15,0))}
 svg.c2 .ax{fill:#9a9a9a;font-size:14.5px}
 svg.c2 .lx{fill:#fff;font-size:14.9px}
 svg.c2 .mn{fill:#fff;font-size:15.5px;font-weight:600}
@@ -534,8 +642,14 @@ background:#161616;overflow-x:auto;scrollbar-width:none}
 .wc i{display:block;font-style:normal;font-size:10.7px;font-weight:500;color:#fff}
 .wc b{display:block;font-size:11.8px;font-weight:700}
 .wc b.up{color:var(--grn)} .wc b.dn{color:var(--red)}
-#mtl button[aria-pressed="true"],.wc[aria-pressed="true"],.tbc button[aria-pressed="true"]{background:none}
+#mtl button[aria-pressed="true"],#pml button[aria-pressed="true"],.wc[aria-pressed="true"],.tbc button[aria-pressed="true"]{background:none}
 .wc:disabled{opacity:.35}
+.qrow{display:flex;margin:9.6px 15.3px 0}
+.qcap{height:35px;padding:0 3px;border-radius:17.5px}
+.qcap .wc{height:28px;border-radius:14px}
+.qcap .wc i{font-size:12.4px;font-weight:600;color:#9a9a9a;transition:color .2s}
+.qcap .wc[aria-pressed="true"] i{color:#fff}
+.qnt{font-size:13px;line-height:1.4;color:var(--l2)} .qnt b{color:#fff;font-weight:600}
 .fb{width:42.8px;height:42.8px}
 .fb svg{width:19px;height:15px}
 .cf{margin:18px 15.3px 0}
@@ -545,7 +659,7 @@ background:#161616;overflow-x:auto;scrollbar-width:none}
 .fcs{display:flex;flex-wrap:nowrap;gap:8.3px;margin:17.2px -15.3px 0;padding:0 15.3px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fcs::-webkit-scrollbar{display:none}
 .fcs .fc{flex:none}
-.fcs.fcw{margin-top:8.3px}
+.fcs.fcw{margin-top:8.3px} .rp-b small{font-size:12px;color:#9a9a9a}
 .fc{display:inline-flex;align-items:center;gap:0;height:26.2px;padding:0 12px;border:1px solid rgba(255,255,255,.15);border-radius:13.1px;
 background:#141414;font-size:12.8px;letter-spacing:-.25px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
 transition:background-color .22s,border-color .22s,transform .16s}
@@ -559,11 +673,14 @@ transition:background-color .22s,border-color .22s,transform .16s}
 .dual2{position:relative;height:35px;margin-top:13.5px;border:1px solid #2a2a2a;border-radius:17.5px;background:#141414}
 .dual2 .fil{position:absolute;top:4px;height:25px;border-radius:12.5px;background:linear-gradient(#3d3d3d,#333)}
 .dual2 .th{position:absolute;top:3.5px;width:26px;height:26px;margin-left:-13px;border-radius:50%}
+.dual2 .th::after{content:"";position:absolute;left:12px;top:7px;width:2px;height:12px;border-radius:1px;background:#777}   /* a grip: the ends drag */
 .rp-b{display:flex;justify-content:space-between;margin:2px 10px 0 13px;font-size:15px;line-height:17px;font-variant-numeric:tabular-nums}
 .sec2{margin:28px 15.3px 0}
 .sec2 h3{margin:0 0 10px;font-size:13.1px;font-weight:600}
 .box0{padding:12px;border:1px solid #2a2a2a;border-radius:13px;background:#141414;font-size:14px}
 .box0 .kv{font-size:14px;min-height:40px}
+.kv.nws{display:block;padding:10px 0}
+.kv.nws p{margin:4px 0 0;font-size:14px;line-height:19px;color:#fff}
 .gst{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .gst th{height:32px;font-size:12px;font-weight:500;color:#8e8e8e;text-align:right;border-bottom:.5px solid var(--sep)}
 .gst th small{font-size:11px;color:#5f5f5f}
@@ -659,15 +776,25 @@ svg.pjh text{fill:#8e8e8e;font-size:10px}
 .bkr2.alt .bl,.bkr2 .na{color:#5f5f5f}
 /* capsule pills that slide to the pressed button */
 .pill2{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#313131;pointer-events:none;opacity:0;
-transition:transform .36s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
+transition:transform .36s cubic-bezier(.32,.72,0,1),width .36s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
 .tbc{position:relative}
 .tbc .pill2{background:rgba(255,255,255,.13)}
+/* each label keeps its own layer: iOS dropped the pressed one's while the pill slid under it and the rail scrolled. The
+pill is a tint that comes out as the same #313131 on the rails' #161616, so it can't hide a word either */
+.pill2~button{will-change:transform} .mt .pill2,.wcap .pill2{background:rgba(255,255,255,.1159)}
 .tbc button{z-index:1}
 /* motion: an iOS push for the player page, springy sheets, press feedback, bars that grow in */
 .shade{position:fixed;inset:0;z-index:29;background:#000;opacity:0;pointer-events:none;transition:opacity .44s cubic-bezier(.32,.72,0,1)}
 .shade.on{opacity:.5}
 .snap{transition:none!important}
-.cb,.fc,.wc,.gc,.gc0,.mt button,.tbc button,.tbf,.muc,.lnp,.chip,.seg button,.btn,.opt,.cells button{transition:transform .16s ease,background-color .22s,color .22s}
+/* a press goes down at once and comes back softly */
+.cb,.fc,.wc,.gc,.gc0,.mt button,.tbc button,.tbf,.muc,.lnp,.chip,.seg button,.btn,.opt,.cells button,.lstp,.lnr #lnb,.lus,.rcp,.rc,.vsm,.ca,.lk,.usr,.cbp,.cbl .x,.sx .clr,.bkr2 button,.lr,.ijb,.ijt{transition:transform .32s cubic-bezier(.32,.72,0,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+:is(.cb,.fc,.wc,.gc,.gc0,.mt button,.tbc button,.tbf,.muc,.lnp,.chip,.seg button,.btn,.cells button,.lstp,.lnr #lnb,.lus,.rcp,.rc,.vsm,.ca,.lk,.cbp,.cbl .x,.bkr2 button,.ijb):active{transition-duration:.09s}
+.lus:active,.rcp:active,.rc:active,.vsm:active,.ca:active,.cbp:active,.cbl .x:active,.bkr2 button:active,button.ijb:active{transform:scale(.95)}
+.lnr #lnb:active,.lk:active,.usr:active{opacity:.6} .lr:active{background:#1c1c1c}
+/* the chart and the wheel move from what they showed to what they show */
+svg.c2 .bv{transition:y .36s cubic-bezier(.32,.72,0,1),height .36s cubic-bezier(.32,.72,0,1),fill .24s} svg.c2 .ln{transition:transform .36s cubic-bezier(.32,.72,0,1)}
+svg.c2 .bm{animation:fade .3s ease} .muc circle{transition:stroke-dasharray .5s cubic-bezier(.32,.72,0,1)}
 .cb:active,.fc:active,.gc:active,.gc0:active,.tbf:active,.muc:active,.lnp:active,.chip:active,.btn:active{transform:scale(.94)}
 .wc:active,.mt button:active,.tbc button:active,.seg button:active,.cells button:active{transform:scale(.92)}
 .opt:active{background:rgba(255,255,255,.06)}
@@ -687,7 +814,7 @@ opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .
 /* list header: Over / Under */
 .lhd{align-items:center} .lhd .lhr{display:inline-flex;align-items:center;gap:10px}
 .ou{position:relative;display:inline-flex;padding:2px;border-radius:13px;background:#222}
-.ou button{position:relative;z-index:1;height:22px;padding:0 11px;border:0;border-radius:11px;background:none;color:#8e8e8e;font:inherit;font-size:11.5px;font-weight:600;transition:color .25s}
+.ou button:disabled{opacity:.3} .ou button{position:relative;z-index:1;height:22px;padding:0 11px;border:0;border-radius:11px;background:none;color:#8e8e8e;font:inherit;font-size:11.5px;font-weight:600;transition:color .25s}
 .ou button[aria-pressed="true"]{color:#fff} .ou .pill2{background:#3a3a3c}
 /* recent players */
 .rcs{display:flex;gap:6px;overflow-x:auto;padding:10px 15.3px 14px;scrollbar-width:none;border-bottom:1px solid #343434}
@@ -705,13 +832,13 @@ svg.c2 g.br{transition:opacity .2s}
 .rp.in{animation:rpin .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes rpin{from{opacity:0;transform:translateY(-8px)}}
 .pr{content-visibility:auto;contain-intrinsic-size:auto 113px}
-@media (prefers-reduced-motion:reduce){.sheet,.pill2,.shade{transition:none!important}svg.c2.grow *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sheet,.pill2,.shade{transition:none!important}svg.c2 *,.muc circle,.lstp{animation:none!important;transition:none!important}}
 
 """
 
 JS_CORE = r"""
 var MARKET_PARTS = {points:["pts"], rebounds:["reb"], assists:["ast"], threes:["fg3m"], pra:["pts","reb","ast"],
-  pts_reb:["pts","reb"], pts_ast:["pts","ast"], reb_ast:["reb","ast"]};
+  pts_reb:["pts","reb"], pts_ast:["pts","ast"], reb_ast:["reb","ast"], double_double:["dd"]};
 function statValue(log, market) {
   var parts = MARKET_PARTS[market], s = 0;
   for (var i = 0; i < parts.length; i++) {
@@ -740,18 +867,36 @@ function rowsToLogs(cols, rows) {
   return rows.map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c] = r[i]; }); return o; });
 }
 function windowed(logs, win, season, opp) {
-  if (win === "l5") return logs.slice(-5);
-  if (win === "l10") return logs.slice(-10);
-  if (win === "l20") return logs.slice(-20);
+  if (win === "l5" || win === "l10" || win === "l20") {       // games he played: a missed week (dnp) shows between them, uncounted
+    for (var k = +win.slice(1), i = logs.length; i > 0 && k > 0;) if (!logs[--i].dnp) k--;
+    return logs.slice(i || 0);
+  }
   if (win === "h2h") return logs.filter(function (l) { return l.opp === opp; });
   if (win === "season") return logs.filter(function (l) { return seasonOf(l.date) === season; });
   if (win === "last") return logs.filter(function (l) { return seasonOf(l.date) !== season; });
   return logs.slice();
 }
+// a quarter's view of his game logs (docs/quarters/{pid}.json, nba_quarters; q = 1-4): each game the file has, with its
+// minutes and box score swapped for that quarter's; the stats no quarter has (usage, the tracking stats) blank. A game the
+// file lacks (its play-by-play off the box score, or not in yet) is left out
+function quarterLogs(logs, doc, q) {
+  var g = (doc && doc.games) || {}, cols = (doc && doc.cols) || [];
+  return logs.filter(function (l) { return !!g[l.gid]; }).map(function (l) {
+    var o = {}, r = g[l.gid][q - 1];
+    for (var k in l) o[k] = l[k];
+    cols.forEach(function (c, i) { o[c] = r[i]; });
+    o.usg = null; o.pot_ast = null; o.reb_ch = null; o.q = q;
+    return o;
+  });
+}
+// a quarter's starting line: about a quarter of the game's, on the half point (24.5 -> 6.5, 8.5 -> 2.5, 2.5 -> 0.5)
+function quarterLine(line) { return Math.max(0.5, Math.floor(line / 4) + 0.5); }
 // player-page filters: home / starter = true, false or null (any); result = "W" / "L"; rest = "b2b" / "1" / "2+";
 // oppSets = [{season: [teams]}] (the opponent must be in each);
 // ranges = {min|fga|fg3a|fta|margin: [lo, hi]} inclusive (a game missing that stat is out); without = [{played, since, team}]
-// (his games for that team since the teammate's first there, the teammate out); with = [{played, team}] (both played)
+// (his games for that team since the teammate's first there, the teammate out); with = [{played, team}] (both played);
+// cup = {gid: label} (NBA Cup games only)
+var WINDY = 12;                                  // mph over the game (nfl_weather.WINDY)
 function filterLogs(logs, f) {
   f = f || {};
   return logs.filter(function (l) {
@@ -762,11 +907,20 @@ function filterLogs(logs, f) {
     if (f.blow === "b" && !(Math.abs(l.margin) >= 15)) return false;   // a blowout: a final margin of 15+
     if (f.result === "W" && !(l.margin > 0)) return false;
     if (f.result === "L" && !(l.margin < 0)) return false;
+    if (f.fav === "f" && !(l.spr < 0)) return false;     // NFL: the books had his team favored (spr: his team's line)
+    if (f.fav === "d" && !(l.spr > 0)) return false;
+    if (f.wind) {                                        // NFL: the game's weather (wx: [wind, gust, temp, indoor, forecast])
+      var x = (f.wx || {})[l.gid];
+      if (!x) return false;
+      var windy = !x[3] && x[0] >= WINDY;
+      if (f.wind === "w" ? !windy : windy) return false;
+    }     //   and the underdog; a pick'em or no line is neither
     if (f.rest === "b2b" && l.rest !== 0) return false;
     if (f.rest === "1" && l.rest !== 1) return false;
     if (f.rest === "2+" && !(l.rest >= 2)) return false;
     if (f.rest === "short" && !(l.rest !== null && l.rest !== undefined && l.rest <= 4)) return false;   // NFL: 4 days or fewer
     if (f.rest === "bye" && !(l.rest >= 10)) return false;                                              // NFL: off a bye
+    if (f.cup && !f.cup[l.gid]) return false;
     for (var j = 0; j < (f.oppSets || []).length; j++) {       // {season: [opponents]}: the tier chips
       var ss = f.oppSets[j][seasonOf(l.date)];
       if (!ss || ss.indexOf(l.opp) < 0) return false;
@@ -875,6 +1029,12 @@ function propRates(prop, logs, side, season) {
   });
   return out;
 }
+// the side's hit rate in his NBA Cup games (cup = {gid: label}), both seasons in the logs; null with none
+function cupRate(prop, logs, side, cup) {
+  if (!cup || prop.main === null || prop.main === undefined) return null;
+  var s = hitSummary(filterLogs(logs, {cup: cup}).map(function (l) { return statValue(l, prop.market); }), prop.main);
+  return s.n ? {n: s.n, rate: sideRate(s, side), avg: s.avg} : null;
+}
 function l10(prop, logsOf) {
   if (prop.main === null || prop.main === undefined) return null;
   return hitSummary(logsOf(prop).slice(-10).map(function (l) { return statValue(l, prop.market); }), prop.main);
@@ -902,15 +1062,21 @@ function filterProps(props, st, gameOf, logsOf) {
     return true;
   });
 }
-// keys: hit5 / hit10 / hit20 / h2h / szn (the side's hit rate), avgdiff (L10 average minus the line, signed by side),
-// line, odds (the side's best price), value (that price against the books' fair price), player; avg10 kept for old links
-function sortProps(list, key, dir, logsOf, side, season, book) {
+// keys: hit5 / hit10 / hit20 / h2h / szn (the side's hit rate), cup (in his NBA Cup games, cup = {gid: label}; a tie
+// goes to more Cup games), avgdiff (L10 average minus the line, signed by side), line, odds (the side's best price),
+// value (that price against the books' fair price), player; avg10 kept for old links
+function sortProps(list, key, dir, logsOf, side, season, book, cup) {
   var sgn = dir === "asc" ? 1 : -1;
   side = side || "over"; book = book || "all";
-  var W = {hit5: "l5", hit10: "l10", hit20: "l20", h2h: "h2h", szn: "season"};
+  var W = {hit5: "l5", hit10: "l10", hit20: "l20", h2h: "h2h", szn: "season"}, T = 0;
   function val(p) {
+    T = 0;
     if (key === "player") return p.player.toLowerCase();
+    if (key === "cup") { var c = cupRate(p, logsOf(p), side, cup); T = c ? c.n : 0; return c ? c.rate : null; }
     if (key === "line") return p.main;
+    // DvP: the matchup for this side, best first when descending (rank 1 = allows the least, so overs want high ranks)
+    if (key === "dvp") { var c = p.ctx || {}; if (!c.dvp_rank || !c.teams) return null;
+      return side === "under" ? (c.teams + 1 - c.dvp_rank) / c.teams : c.dvp_rank / c.teams; }
     if (key === "odds") { var b = p.main === null ? null : bestPrice(p, p.main, book, side); return b ? b.odds : null; }
     if (key === "value") { var v = p.main === null ? null : valueAt(p, p.main, side, book); return v ? v.ev : null; }
     if (W[key]) { var r = propRates(p, logsOf(p), side, season)[W[key]]; return r && r.rate !== null ? r.rate : null; }
@@ -920,13 +1086,13 @@ function sortProps(list, key, dir, logsOf, side, season, book) {
     if (key === "avgdiff") return (side === "under" ? -1 : 1) * (s.avg - p.main);
     return null;
   }
-  return list.map(function (p, i) { return {p: p, v: val(p), i: i}; }).sort(function (a, b) {
+  return list.map(function (p, i) { var v = val(p); return {p: p, v: v, t: T, i: i}; }).sort(function (a, b) {
     if (a.v === null && b.v === null) return a.i - b.i;          // stable; missing values always last
     if (a.v === null) return 1;
     if (b.v === null) return -1;
     if (a.v < b.v) return -sgn;
     if (a.v > b.v) return sgn;
-    return a.i - b.i;
+    return (b.t - a.t) || (a.i - b.i);
   }).map(function (x) { return x.p; });
 }
 // the combo checker: how often every leg hit in the games all the legs' players played. legs [{logs: [{gid, date, v}],
@@ -975,15 +1141,83 @@ function liveStage(state, v, line, over) {
   if (state === "final") return 2;
   return v > line ? 1 : 0;                         // an over past its line; an under past it (bust)
 }
-// a flag graded at its own line, once the game is final: "hit", "miss" or "push"
-function flagGrade(side, line, v) {
-  if (v === null || v === undefined || line === null || line === undefined) return null;
-  if (v === line) return "push";
-  return (side === "under" ? v < line : v > line) ? "hit" : "miss";
+// WOWY (nba_onoff, docs/onoff/{team}.json): a team's lineups [[five], seconds, team pts, opp pts, [[stat x n] x5]]
+// summed for each player with the chosen teammate `y` on the court and off it: players {pid: {on: [seconds, [stat x n]],
+// off: [...]}} (y's own time all "on") and the team's {on: [seconds, pts, opp pts], off: [...]}
+function wowySplit(lineups, y, n) {
+  var zeros = function () { var z = []; for (var k = 0; k < n; k++) z.push(0); return z; };
+  var players = {}, team = {on: [0, 0, 0], off: [0, 0, 0]};
+  for (var i = 0; i < lineups.length; i++) {
+    var L = lineups[i], side = L[0].indexOf(y) >= 0 ? "on" : "off";
+    team[side][0] += L[1]; team[side][1] += L[2]; team[side][2] += L[3];
+    for (var j = 0; j < L[0].length; j++) {
+      var p = L[0][j], o = players[p] || (players[p] = {on: [0, zeros()], off: [0, zeros()]}), s = o[side];
+      s[0] += L[1];
+      for (var k = 0; k < n; k++) s[1][k] += L[4][j][k] || 0;
+    }
+  }
+  return {players: players, team: team};
 }
-if (typeof module !== "undefined") module.exports = {flagGrade: flagGrade, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf,
-  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, splitRows: splitRows, sideRate: sideRate,
-  american: american, decimalOf: decimalOf, bestOver: bestOver, bestPrice: bestPrice, propRates: propRates,
+// the same sums for one to three teammates at once, each wanted on the court or off it: sel [[pid, on], ...]. A lineup is
+// "in" when every one of them is where he is wanted, else "out" (the rest of the team's time): {players: {pid: {in:
+// [seconds, [stat x n]], out: [...]}}, team: {in: [seconds, pts, opp pts], out: [...]}}. use, [fga, fta, tov] indexes
+// (optional): each side also gets a third number, the possessions his five used while he was on (FGA + .44 FTA + TOV,
+// all five), so his usage is his own used over that
+function wowyCombo(lineups, sel, n, use) {
+  var zeros = function () { var z = []; for (var k = 0; k < n; k++) z.push(0); return z; };
+  var fresh = function () { return use ? [0, zeros(), 0] : [0, zeros()]; };
+  var players = {}, team = {"in": [0, 0, 0], out: [0, 0, 0]};
+  for (var i = 0; i < lineups.length; i++) {
+    var L = lineups[i], side = "in", tu = 0;
+    for (var m = 0; m < sel.length; m++) if ((L[0].indexOf(sel[m][0]) >= 0) !== !!sel[m][1]) { side = "out"; break; }
+    team[side][0] += L[1]; team[side][1] += L[2]; team[side][2] += L[3];
+    if (use) for (var u = 0; u < L[4].length; u++) tu += usedOf(L[4][u], use);
+    for (var j = 0; j < L[0].length; j++) {
+      var p = L[0][j], o = players[p] || (players[p] = {"in": fresh(), out: fresh()}), s = o[side];
+      s[0] += L[1];
+      for (var k = 0; k < n; k++) s[1][k] += L[4][j][k] || 0;
+      if (use) s[2] += tu;
+    }
+  }
+  return {players: players, team: team};
+}
+// possessions a stat line used: FGA + .44 FTA + TOV (use: their indexes)
+function usedOf(st, use) { return (st[use[0]] || 0) + .44 * (st[use[1]] || 0) + (st[use[2]] || 0); }
+// usage %: his used over his five's, on one side of wowyCombo (null without any)
+function usgOf(s, use) { return s[2] ? 100 * usedOf(s[1], use) / s[2] : null; }
+// ST.wo, WOWY's choice: "pid" (off the court) or "pid+" (on it), up to three, comma-separated; a pid once, the first kept
+function wowySel(s) {
+  var out = [], seen = {}, a = String(s || "").split(",");
+  for (var i = 0; i < a.length && out.length < 3; i++) {
+    var m = /^(\d+)(\+?)$/.exec(a[i].trim());
+    if (m && !seen[m[1]]) { seen[m[1]] = 1; out.push([+m[1], m[2] === "+"]); }
+  }
+  return out;
+}
+// the NBA Matchup view's read of a court (the shot chart's six zones). zs, a zone each: sh, his share of his shots (or
+// assists, rebounds) there; me, how he does there against the league (+ better: FG% over the league's, or his share over
+// the league's share; null for too few); d, how far the defense is from the league (+ gives up more); z, that gap over
+// its noise. His spot: COURT_HOT of his or more. A star: his spot, he does well there and the defense gives up more by
+// min and zmin (the over), or he does worse there and the defense gives up less (the under). The verdict: "main" (his
+// busiest zone starred), "one" (another starred), "warn" (his busiest is the other way), "none", "empty" (nothing of his)
+var COURT_HOT = .15;
+function courtRead(zs, side, min, zmin) {
+  var s = side === "under" ? -1 : 1, his = [], star = [], busiest = null, softest = null, any = false;
+  for (var k = 0; k < zs.length; k++) {
+    var z = zs[k];
+    his.push(z.sh >= COURT_HOT);
+    star.push(his[k] && z.me !== null && s * z.me >= 0 && z.d !== null && s * z.d >= min && s * z.z >= zmin);
+    if (z.sh > 0 && (busiest === null || z.sh > zs[busiest].sh)) busiest = k;
+    if (z.d !== null && (softest === null || z.d > zs[softest].d)) softest = k;
+    if (star[k]) any = true;
+  }
+  var b = busiest === null ? null : zs[busiest], verdict = busiest === null ? "empty" : star[busiest] ? "main" : any ? "one"
+    : b.d !== null && s * b.d <= -min && s * b.z <= -zmin ? "warn" : "none";
+  return {his: his, star: star, busiest: busiest, softest: softest, verdict: verdict};
+}
+if (typeof module !== "undefined") module.exports = {wowySplit: wowySplit, wowyCombo: wowyCombo, wowySel: wowySel, usgOf: usgOf, usedOf: usedOf, statValue: statValue, hitSummary: hitSummary, seasonOf: seasonOf, courtRead: courtRead,
+  rowsToLogs: rowsToLogs, windowed: windowed, filterLogs: filterLogs, quarterLogs: quarterLogs, quarterLine: quarterLine, splitRows: splitRows, sideRate: sideRate,
+  american: american, decimalOf: decimalOf, bestOver: bestOver, bestPrice: bestPrice, propRates: propRates, cupRate: cupRate,
   noVig: noVig, fairAt: fairAt, valueAt: valueAt, zscore: zscore, pmfGe: pmfGe, projProbs: projProbs, blendP: blendP,
   filterProps: filterProps, sortProps: sortProps, liveStage: liveStage, liveStatus: liveStatus, slateDay: slateDay, comboStats: comboStats};
 """
@@ -991,19 +1225,31 @@ if (typeof module !== "undefined") module.exports = {flagGrade: flagGrade, statV
 JS_APP = r"""
 (function () {
 const TEAM_ID = __TEAM_ID__;
-let ORDER = ["points", "rebounds", "assists", "threes", "pra", "pts_reb", "pts_ast", "reb_ast"];
+let ORDER = ["points", "rebounds", "assists", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double"];
 let NAME = {points: "Points", rebounds: "Rebounds", assists: "Assists", threes: "3-Pointers", pra: "Pts+Reb+Ast",
-              pts_reb: "Pts+Reb", pts_ast: "Pts+Ast", reb_ast: "Reb+Ast"};
-const SORTS = [["value", "Value"], ["hit10", "L10 hit rate"], ["hit5", "L5 hit rate"], ["hit20", "L20 hit rate"], ["h2h", "Head-to-head hit rate"],
-               ["szn", "Season hit rate"], ["avgdiff", "L10 avg vs line"], ["line", "Line"], ["odds", "Best price"],
+              pts_reb: "Pts+Reb", pts_ast: "Pts+Ast", reb_ast: "Reb+Ast", double_double: "Double-Double"};
+const SORTS = [["dvp", "DvP matchup"], ["hit10", "L10 hit rate"], ["hit5", "L5 hit rate"], ["hit20", "L20 hit rate"], ["h2h", "Head-to-head hit rate"],
+               ["szn", "Season hit rate"], ["cup", "NBA Cup hit rate"], ["avgdiff", "L10 avg vs line"], ["line", "Line"], ["odds", "Best price"],
                ["player", "Player name"]];
 let D = null, ERR = null, LOADING = true, CUR = null;
+// the NBA Cup sort, offered while the payload names Cup games (NBA only); a Cup sort carried to a league without
+// them sorts by L10
+const cupSort = () => !!D && !!D.cup && Object.keys(D.cup).length > 0;
+const sortKey = k => k === "value" || (k === "cup" && !cupSort()) ? "hit10" : k;   // "value": a sort the page no longer has
 // on a touchscreen, moving focus by script only draws a ring (and focusing a <select> can pop its picker)
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 const ST = {date: null, gid: "all", market: "points", side: "over", q: "", sort: "hit10", dir: "desc", team: "all",
-            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", view: "props", iv: "", rs: "", sp: ""};
-const DT = {line: null, win: "l10", home: null, starter: null, blow: null, result: null, rest: null, ranges: {}, without: {}, with: {},
-            dvp: false, def: false, open: {}, fresh: null, ovs: []};
+            book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", trend: "", moved: "", view: "props", iv: "", rs: "", sp: "", wt: "", wo: "", ws: "", ip: "", inew: ""};
+const DT = {line: null, win: "l10", home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, cupWin: null, ranges: {},
+            without: {}, with: {}, def: false, open: {}, fresh: null, ovs: [], q: null, qFrom: null};
+// the opponent-rank ranges beside the stat ones: his DvP rank at the prop's stat (1 = the toughest) and his pace rank
+// (1 = the fastest). In DT.ranges like the rest, but they filter by each game's opponent (rankOf), not by a number in the log
+const RK_RANGES = [["pace", "Pace rank", "Pace", "Fastest", "Slowest"], ["dvp", "DvP rank", "DvP", "Toughest", "Softest"]], isRk = k => k === "dvp" || k === "pace";
+// the adjustable filters left to right, on the page and in its full sheet (user, 2026-12-26): minutes, FGA, usage, rebound
+// chances / potential assists (whichever the prop bears on), 3PTA, pace, DvP, then the rest. NFL: his stats, pace, DvP, the game's
+const rangeOrder = () => (SPORT === "nfl" ? NFL_RCHIPS : SPORT === "nhl" ? NHL_RCHIPS : ["min", "fga", "usg", "reb_ch", "pot_ast", "fg3a"])
+  .concat(["pace", "dvp"], SPORT === "nba" ? ["fta"] : [], ["margin"], SPORT === "nfl" ? ["spr", "tot"] : []);
+const allRanges = () => { const o = rangeOrder(), at = r => (o.indexOf(r[0]) + 1) || 99; return RANGES.concat(RK_RANGES).sort((a, b) => at(a) - at(b)); };
 let RANGES = [["min", "Minutes", "Minutes"], ["fga", "Field goal attempts", "FGA"], ["fg3a", "3-point attempts", "3PTA"],
                 ["fta", "Free throw attempts", "FTA"], ["usg", "Usage %", "Usage%"], ["pot_ast", "Potential assists", "Potential Assists"],
                 ["reb_ch", "Rebound chances", "Rebound Chances"], ["margin", "Team margin", "Margin"]];
@@ -1015,16 +1261,18 @@ const forMarket = (k, m) => !RANGE_FOR[k] || RANGE_FOR[k].indexOf(m) >= 0;
 let SEGS = [["home", "Location", [[null, "Any"], [true, "Home"], [false, "Away"]]],
               ["starter", "Role", [[null, "Any"], [true, "Starter"], [false, "Bench"]]],
               ["result", "Result", [[null, "Any"], ["W", "Win"], ["L", "Loss"]]],
-              ["rest", "Rest", [[null, "Any"], ["b2b", "B2B"], ["1", "1 day"], ["2+", "2+ days"]]]];
+              ["rest", "Rest", [[null, "Any"], ["b2b", "B2B"], ["1", "1 day"], ["2+", "2+ days"]]],
+              ["cup", "Games", [[null, "All"], [true, "NBA Cup"]]]];
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const iso = s => new Date(/Z|[+-]\d\d:\d\d$/.test(s) ? s : s + "Z");
-const mt = (s, day) => s ? iso(s).toLocaleString("en-US", Object.assign({timeZone: "America/Denver", hour: "numeric", minute: "2-digit"}, day ? {weekday: "short"} : {})) : "—";
+// a time on the phone's own clock: Alberta has kept UTC−6 since Nov 1, 2026, where a fixed Mountain zone falls back
+const mt = (s, day) => s ? iso(s).toLocaleString("en-US", Object.assign({hour: "numeric", minute: "2-digit"}, day ? {weekday: "short"} : {})) : "—";
 const ago = s => { if (!s) return "never"; const m = (Date.now() - iso(s).getTime()) / 60000; return m < 1 ? "just now" : m < 60 ? Math.round(m) + "m ago" : Math.round(m / 60) + "h ago"; };
 let logo = (t, c) => TEAM_ID[t] ? `<img class="${c || "lg"}" alt="" decoding="async" src="https://cdn.nba.com/logos/nba/${TEAM_ID[t]}/global/D/logo.svg">` : "";
 let heroSrc = pid => `https://cdn.nba.com/headshots/nba/latest/1040x760/${pid}.png`;
-let head = pid => `<img class="hs" alt="" loading="lazy" src="https://cdn.nba.com/headshots/nba/latest/260x190/${pid}.png" onerror="this.style.visibility='hidden'">`;
+let head = pid => `<img class="hs" alt="" loading="lazy" decoding="async" src="https://cdn.nba.com/headshots/nba/latest/260x190/${pid}.png" onerror="this.style.visibility='hidden'">`;
 const short = m => (D.markets || {})[m] || m;
 const gameOf = gid => D.games.find(g => g.gid === gid) ||
   (String(gid).startsWith("none:") ? {gid: gid, date: D.dates[0], home: gid.slice(5), away: "", state: "none", tip: null} : undefined);
@@ -1047,16 +1295,18 @@ function hashState() {
 }
 // how the list was last set up (tab, view, side, sort, book), for a launch from the home screen with no hash: not the
 // day, game, team, search or line filters, which would hide the next slate
-const PREF = ["view", "market", "side", "sort", "dir", "book", "iv", "rs", "sp"];
+const PREF = ["view", "market", "side", "sort", "dir", "book", "iv", "rs", "sp", "ws"];
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (![...h.keys()].length) { try { const pf = JSON.parse(localStorage.getItem("pickz_pref") || "{}") || {}; PREF.forEach(k => { if (typeof pf[k] === "string") ST[k] = pf[k]; }); } catch (e) {} }
   Object.keys(ST).forEach(k => { if (h.has(k)) ST[k] = h.get(k); });
   if (ST.view === "watch") Object.assign(ST, {view: "props", watch: "1"});    // the old Watchlist tab, now a filter
-  if (["props", "flags", "injuries"].indexOf(ST.view) < 0) ST.view = "props";
-  if (ST.sp !== "nfl") ST.sp = "";
+  if (["props", "wowy", "injuries"].indexOf(ST.view) < 0) ST.view = "props";      // (also a saved Flags or Big Games view: archive/big_games)
+  if (ST.sp !== "nfl" && ST.sp !== "nhl") ST.sp = "";
   useSport(ST.sp || "nba");
   if (!VIEWS.some(v => v[0] === ST.view)) ST.view = "props";
+  if (ST.market === "trends") Object.assign(ST, {market: ORDER[0], trend: "1"});   // the old Trends and Movers tabs, now filters
+  if (ST.market === "movers") Object.assign(ST, {market: ORDER[0], moved: "1"});
   if (MKT_TABS.indexOf(ST.market) < 0) ST.market = ORDER[0];
   return h.get("p");
 }
@@ -1068,9 +1318,12 @@ const save = () => {
 };
 function injTag(p) {
   const g = gameOf(p.gid), inj = D.injuries[g.date + "|" + p.pid];
-  if (!inj || !inj.official || inj.official.status === "Available") return "";
-  const s = inj.official.status, c = s === "Out" || s === "Doubtful" ? "to" : s === "Questionable" ? "tq" : "tp";
-  return `<span class="tg ${c}">${esc(s === "Questionable" ? "Q" : s === "Doubtful" ? "DOUBT" : s.toUpperCase())}</span>`;
+  return inj && inj.official ? stTag(inj.official.status) : "";
+}
+function stTag(s) {
+  if (!s || s === "Available") return "";
+  const c = s === "Out" || s === "Doubtful" ? "to" : s === "Questionable" || s === "Day-To-Day" ? "tq" : "tp";
+  return `<span class="tg ${c}">${esc(s === "Questionable" ? "Q" : s === "Doubtful" ? "DOUBT" : s === "Day-To-Day" ? "DTD" : s.toUpperCase())}</span>`;
 }
 function when(g) {
   if (g.state === "live") return '<span class="tg tl">LIVE</span> ' + esc(g.label || "");
@@ -1080,16 +1333,36 @@ function when(g) {
 }
 const vs = p => p.team ? (p.home ? "vs " : "@ ") + p.opp : "";
 // ── list ──
-let MKT_TABS = ["live", "trends", "movers", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast"];
-const ALL_TABS = ["live", "trends", "movers"];  // tabs that span every market
+let MKT_TABS = ["live", "points", "assists", "rebounds", "threes", "pra", "pts_reb", "pts_ast", "reb_ast", "double_double", "stale"];
+const ALL_TABS = ["live", "stale"];  // tabs that span every market
 // Trends (nba_research_score.trend_side): the L10 and L20 hit rates both 1+ SD from what the price implies, the same
 // way, 8+ games each. A plain 70% L10 put a third of the slate in Trends and ignored the price.
-let VIEWS = [["props", "Props"], ["flags", "Flags"], ["injuries", "Injuries"]];
+let VIEWS = [["props", "Props"], ["wowy", "WOWY"], ["injuries", "Injuries"]];
 const unit = m => (D.markets || {})[m] || m;
+// markets the books price Yes only (stored as over 0.5): the line reads as the bet's name
+const YES_ONLY = new Set(["double_double"]);
+const lineTxt = (m, ln) => YES_ONLY.has(m) ? "Double-double" : ln + " " + esc(unit(m));
 // long names shorten to an initial, as on the reference ("M. Diabaté")
+// fetch, asking again when the server drops a request (a 5xx or a broken connection): twice more at most
+const getf = (u, o, n) => fetch(u, o).then(r => { if (r.status < 500 || n === 0) return r; throw r; })
+  .catch(e => n === 0 ? Promise.reject(e) : new Promise(ok => setTimeout(ok, n === 1 ? 1200 : 400)).then(() => getf(u, o, n === 1 ? 0 : 1)));
 const nameOf = n => n.length > 13 && n.indexOf(" ") > 0 ? n[0] + ". " + n.slice(n.indexOf(" ") + 1) : n;
 const r1 = v => Math.round(v * 10) / 10;
 let RATES = new Map(), ROWS = new Map(), OU_FROM = null, LIVE_IN = true;
+// every prop's hit rates (and its logs) worked out in small idle slices after a payload lands, overs then unders, so a
+// tab, a sort or a side tapped later finds them cached instead of computing the whole slate in the tap's frame
+let WARM_N = 0;
+function warmRates() {
+  const n = ++WARM_N, ps = D.props.filter(p => p.main !== null && p.main !== undefined);
+  let i = 0;
+  const step = () => {
+    if (n !== WARM_N) return;
+    const end = performance.now() + 6;
+    while (i < 2 * ps.length && performance.now() < end) { const k = i++; rates(ps[k % ps.length], k < ps.length ? "over" : "under"); }
+    if (i < 2 * ps.length) idle(step);
+  };
+  idle(step);
+}
 function rates(p, side) {
   side = side || ST.side;
   const k = p.id + "|" + side;
@@ -1137,18 +1410,32 @@ function trend(p) {                              // {side, z} or null — mirror
   if (a === null || b === null) return null;
   return a >= 1 && b >= 1 ? {side: "over", z: a + b} : a <= -1 && b <= -1 ? {side: "under", z: -a - b} : null;
 }
+// text wider than its box (w px at size px / weight) is set in narrower letters so it fits instead of being cut; only a
+// name too long even for the narrowest gets smaller too (lo: the narrowest allowed)
+const FITX = document.createElement("canvas").getContext("2d");
+function fitw(s, w, size, weight, lo) {
+  FITX.font = `${weight} ${size}px -apple-system, "SF Pro Text", system-ui, sans-serif`;
+  const q = (w - 1.5) / FITX.measureText(String(s)).width, min = lo || 34;
+  if (!(q < 1)) return "";
+  const st = Math.max(min, Math.floor(q >= .82 ? 100 - (1 - q) * 222 : 60 - (.82 - q) * 136)), got = st >= 60 ? 1 - (100 - st) / 222 : .82 - (60 - st) / 136;
+  return ` style="font-stretch:${st}%${q < got - .02 && !lo ? `;font-size:${(size * q / got).toFixed(1)}px` : ""}"`;
+}
 const lastName = n => { const w = String(n || "").split(" ").filter(x => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(x)); return w[w.length - 1] || ""; };
 function moveOf(p) {                              // the main line's move since the book opened it (FanDuel, else DK)
   const bk = p.books.fd && p.books.fd.main !== null ? "fd" : "dk", h = (p.hist || {})[bk];
   if (!h || !h.length || !p.books[bk] || p.books[bk].main === null) return 0;
   return Math.round((p.books[bk].main - h[0][1]) * 2) / 2;
 }
-// a line on the move: its main line's move since the book opened it (moveOf), or FanDuel and DraftKings posting different
-// main lines; k ranks them (a half-point move outranks any gap)
-function mover(p) {
-  const mv = moveOf(p), fd = p.books.fd, dk = p.books.dk;
-  const gap = fd && dk && fd.main !== null && dk.main !== null ? Math.abs(fd.main - dk.main) : 0;
-  return mv || gap ? {mv: mv, gap: gap, k: Math.abs(mv) * 100 + gap} : null;
+// the Trending and Line moved filters (o: ST or the sheet's draft): his L10 and L20 both trend to the side shown; his main
+// line is off its open
+const onlyShow = (list, o) => list.filter(p => { const t = o.trend ? trend(p) : null; return (!o.trend || (t && t.side === o.side)) && (!o.moved || (p.main !== null && moveOf(p))); });
+// the player page's Trend card: the side his L10 and L20 both lean to (trend) with its hits, and the main line from its open
+function trendCard(p) {
+  if (p.v || p.main === null) return "";
+  const t = trend(p), mv = moveOf(p), r = t ? rates(p, t.side) : null, w = k => `${hitsOf(r[k])} of ${r[k].n}`;
+  return `<div class="sec2" id="ptr"><h3>Trend</h3><div class="box0">
+    <div class="kv"><span>${lineTxt(p.market, p.main)}</span><b>${t ? `${t.side === "under" ? "Under" : "Over"} in ${w("l10")}, ${w("l20")}` : "No trend"}</b></div>
+    <div class="kv"><span>Line since open</span><b class="num">${mv ? `${r1(p.main - mv)} → ${p.main} <span class="${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : "No move"}</b></div></div></div>`;
 }
 // a prop under way: his stat so far against the line, his minutes, and his pace (per minute so far, over his usual
 // minutes: the average of his last 10); fin = 1 once the game is final; k ranks the live ones, nearest to cashing first
@@ -1167,7 +1454,7 @@ function liveRow(p) {
   const bar = push ? "" : x.hit && over ? "up" : x.v > x.line && !over ? "dn" : !live ? (x.hit ? "up" : "dn") : x.pace !== null && (over ? x.pace > x.line : x.pace < x.line) ? "on" : "";
   return `<button class="pr lvr" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
     <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span></div>
-      <div class="lin">${over ? "Over" : "Under"} ${x.line} ${esc(unit(p.market))} · ${live ? esc(g.label || "Live") : "Final"}</div></div>
+      <div class="lin">${YES_ONLY.has(p.market) ? "Double-double" : `${over ? "Over" : "Under"} ${x.line} ${esc(unit(p.market))}`} · ${live ? esc(g.label || "Live") : "Final"}</div></div>
     <span class="lvs ${st[1]}">${st[0]}</span>
     <div class="lvb"><div class="lvbar"><i class="${bar}" style="width:${x.line ? Math.min(100, x.v / x.line * 100).toFixed(1) : 0}%"></i></div>
       <div class="lvt"><span><b>${x.v}</b> / ${x.line}</span><span>${SPORT === "nfl" ? (live && x.pace !== null ? "pace " + r1(x.pace) : "") : (x.mn ? Math.round(x.mn) + " min" : "not in yet") + (x.pace !== null && live ? " · pace " + r1(x.pace) : "")}</span></div></div></button>`;
@@ -1177,7 +1464,7 @@ function availMarkets() {
   D.props.forEach(p => { const g = gameOf(p.gid); if (g && g.date === ST.date) m[p.market] = 1; });
   return ORDER.filter(k => m[k]);
 }
-function filtersOn() { return ["team", "book"].filter(k => ST[k] !== "all").length + ["lmin", "lmax", "omin", "omax", "watch"].filter(k => ST[k] !== "").length + (ST.side === "under" ? 1 : 0); }
+function filtersOn() { return ["team", "book"].filter(k => ST[k] !== "all").length + ["lmin", "lmax", "omin", "omax", "watch", "trend", "moved"].filter(k => ST[k] !== "").length + (ST.side === "under" ? 1 : 0); }
 function listProps() {
   const st = Object.assign({}, ST, {market: ALL_TABS.indexOf(ST.market) >= 0 ? "all" : ST.market});
   let list = filterProps(D.props, st, gameOf, logsOf);
@@ -1186,15 +1473,14 @@ function listProps() {
     .map(p => [p, liveOf(p)]).sort((a, b) => (a[1].fin - b[1].fin) || (b[1].k - a[1].k)).map(x => x[0]);
   list = list.filter(p => !p.closed);
   if (ST.watch) { const f = favs(); list = list.filter(p => f.indexOf(p.pid) >= 0); }
-  // Movers: the biggest line move since open first, then the widest FanDuel / DraftKings gap
-  if (ST.market === "movers") return list.map(p => [p, mover(p)]).filter(x => x[1]).sort((a, b) => b[1].k - a[1].k).map(x => x[0]);
-  // Trends: strongest first
-  if (ST.market === "trends") return list.map(p => [p, trend(p)]).filter(x => x[1] && x[1].side === ST.side).sort((a, b) => b[1].z - a[1].z).map(x => x[0]);
-  return sortProps(list, ST.sort, ST.dir, logsOf, ST.side, D.season, ST.book);
+  list = onlyShow(list, ST);
+  // Stale: one book moved its line and the other, checked since, still has the old one (stale_lines.py); newest first
+  if (ST.market === "stale") { const by = {}; list.forEach(p => by[p.id] = p);
+    return (D.stale || []).filter(f => by[f.id]).map(f => (STALE[f.id] = f, by[f.id])); }
+  return sortProps(list, sortKey(ST.sort), ST.dir, logsOf, ST.side, D.season, ST.book, D.cup);
 }
 // ── flags: the under plays that ping (D.flags, nba_research.under_flags from nba_role.sqlite): an under at −150 or
-// better, not threes, our projection 30–50% below the line. SHADOW, never a bet. In the Flags view (the bottom bar),
-// a chip on the prop's row and a line on its page ──
+// better, not threes, our projection 30–50% below the line. SHADOW, never a bet. A line on the prop's page ──
 let FLAGS_D = null, FLAGS_BY = new Map(), PROP_BY = new Map();
 function flagsOf(id) {                                  // a prop's flags (and the props by id), rebuilt with each payload
   if (FLAGS_D !== D) {
@@ -1203,43 +1489,35 @@ function flagsOf(id) {                                  // a prop's flags (and t
   }
   return FLAGS_BY.get(id) || [];
 }
-const flagChips = p => flagsOf(p.id).length ? '<span class="tg tfl">🔵 UNDER</span>' : "";
 const flagWhen = s => s ? iso(s).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"}) : "";
 const flagInfo = f => [`proj ${(+f.proj).toFixed(1)}`, `${Math.round((1 - f.proj / f.line) * 100)}% below`].concat(f.mins !== null && f.mins !== undefined ? [`min ${(+f.mins).toFixed(1)}`] : []).join(" · ");
-function flagRow(f) {                                   // a tap opens the prop, or his player page when no prop is up
-  const id = f.gid + "|" + f.pid + "|" + f.market, p = PROP_BY.get(id), g = gameOf(f.gid);
-  let res = `<i>${esc(flagWhen(f.at))}</i>`;
-  if (p && p.live && g && g.state !== "pregame") {
-    const r = g.state === "final" ? flagGrade(f.side, f.line, p.live.value) : null;
-    res = r ? `<b class="${r === "hit" ? "up" : r === "miss" ? "dn" : ""}">${r.toUpperCase()} ${p.live.value}</b>` : `<b>LIVE ${p.live.value}</b>`;
-  }
-  return `<button class="pr flr" ${p ? `data-id="${esc(id)}"` : `data-vp="${f.pid}"`}><span class="av">${head(f.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(f.player || ""))}<span class="cd">${esc(f.team || "")}</span></div>
-    <div class="lin num">Under ${f.line} ${esc(unit(f.market))} · ${f.price ? american(f.price) : "–"}</div>
-    <div class="ros">${esc(flagInfo(f))}</div></div><div class="frs">${res}</div></button>`;
-}
-function flagsView() {                                  // the day's (and game's) plays, as logged
-  flagsOf("");
-  const fs = (D.flags || []).filter(f => f.date === ST.date && (ST.gid === "all" || f.gid === ST.gid));
-  return `<div class="lhd"><span><span class="tg tf" style="margin:0 6px 0 0">SHADOW · NOT A BET</span>unders 30–50% below our projection · −150 or better · no threes · not 6–42% over L5</span></div>` +
-    (fs.length ? `<div class="lhd"><span>${fs.length} ${fs.length === 1 ? "play" : "plays"}</span></div>` + fs.map(flagRow).join("")
-      : '<div class="empty"><b>No flags yet</b><div>Checked 30 minutes before each tip</div></div>');
+// the Stale tab's row: which book moved, from what to what and when; the other book's line and prices now, and how
+// fresh its quote is. A description of the boards, not a pick.
+let STALE = {};
+const BK = {fd: "FD", dk: "DK"};
+function staleRow(p) {
+  const f = STALE[p.id], side = ST.side, d = f.to[0] - f.from[0], pr = x => x ? american(x) : "–";
+  const lagPx = side === "under" ? f.lag_now[2] : f.lag_now[1];
+  return `<button class="pr stl" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
+    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span></div>
+    <div class="lin num">${BK[f.lead]} <span class="mvo">${f.from[0]} →</span> ${f.to[0]}<span class="mv ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${r1(Math.abs(d))}</span> <span class="mvo"> · ${ago(f.t).replace(" ago", "")}</span></div></div>
+    <div class="oc o"><i>${BK[f.lag]} ${f.lag_now[0]} ${side === "under" ? "U" : "O"}</i><b class="num">${pr(lagPx)}</b></div>
+    <div class="sts">${esc(TAB[p.market] || p.market)} · ${BK[f.lag]} still <b class="num">${f.lag_now[0]}</b> <span class="num">${pr(f.lag_now[1])}/${pr(f.lag_now[2])}</span> · seen ${ago(f.lag_ok).replace(" ago", "")}</div></button>`;
 }
 function row(p) {
-  const g = gameOf(p.gid), r = rates(p), c = p.ctx || {}, side = ST.side;
-  const best = p.main === null ? null : bestPrice(p, p.main, ST.book, side), fs = fairSide(p, p.main, side), cs = chanceSide(p, p.main, side);
+  if (ST.market === "stale" && STALE[p.id]) return staleRow(p);
+  const r = rates(p), c = p.ctx || {}, side = ST.side;
+  const best = p.main === null ? null : bestPrice(p, p.main, ST.book, side), cs = chanceSide(p, p.main, side);
   const cell = (lab, k) => { const h = hbox(r[k], cs); return `<div><i>${lab}</i><b class="${h.c}">${h.t}</b></div>`; };
   const dv = c.dvp_rank ? `<b class="${{good: "up", bad: "dn", mid: "md"}[rankCls(c.dvp_rank, c.teams, side)]}">${ord(c.dvp_rank)}</b>` : "<b>–</b>";
-  // VALUE: the price shown against the books' fair price for that side (positive only when one book beats the other)
-  const ev = best && fs !== null ? best.odds * fs - 1 : null;
-  const live = p.live && g.state !== "pregame" ? `<span class="tg ${g.state === "live" ? "tl" : "tn"}">${g.state === "live" ? "LIVE" : "FINAL"} ${p.live.value}</span>` : "";
+  // sorted by the NBA Cup: his Cup hit rate where the DvP rank sits
+  const cup = sortKey(ST.sort) === "cup" ? hbox(cupRate(p, logsOf(p), side, D.cup), cs) : null;
   const mv = moveOf(p);
-  return `<button class="pr" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span>${injTag(p)}${live}${p.flag ? '<span class="tg tf">ENGINE</span>' : ""}${flagChips(p)}</div>
-    <div class="lin num">${ST.market === "movers" && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : p.main + " " + esc(unit(p.market))) + (ST.market === "movers" ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
+  return `<button class="pr pp" data-id="${esc(p.id)}"><span class="av">${head(p.pid)}</span>
+    <div class="who"><div class="nm">${esc(nameOf(p.player))}<span class="cd">${esc(p.team || "")}</span></div>
+    <div class="lin num">${ST.moved && mv ? `<span class="mvo">${r1(p.main - mv)} →</span> ${p.main} ${esc(unit(p.market))}<span class="mv ${mv > 0 ? "up" : "dn"}">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : (p.main === null ? "alt lines" : lineTxt(p.market, p.main)) + (ST.moved ? "" : `${p.proj ? `<span class="pjm" title="model projection (mean), not a book line">proj ${(+p.proj.mean).toFixed(1)}</span>` : ""}${mv ? `<span class="mv" aria-label="line ${mv > 0 ? "up" : "down"} ${Math.abs(mv)} since open">${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</span>` : ""}`)}</div></div>
     <div class="oc o"><i>ODDS</i><b class="num">${best ? american(best.odds) : "–"}</b></div>
-    <div class="oc e"><i>VALUE</i><b class="num ${ev === null ? "" : ev > 0 ? "up" : "mu"}">${ev === null ? "–" : (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%"}</b></div>
-    <div class="bx6 num" aria-label="Hit rates">${cell(D.season.slice(0, 4), "season")}${cell("H2H", "h2h")}<div><i>DvP</i>${dv}</div>${cell("L5", "l5")}${cell("L10", "l10")}${cell("L20", "l20")}</div></button>`;
+    <div class="bx6 num" aria-label="Hit rates">${cell(D.season.slice(0, 4), "season")}${cell("H2H", "h2h")}${cup ? `<div><i>CUP</i><b class="${cup.c}">${cup.t}</b></div>` : `<div><i>DvP</i>${dv}</div>`}${cell("L5", "l5")}${cell("L10", "l10")}${cell("L20", "l20")}</div></button>`;
 }
 function banners() {
   const out = [], b = D.sources.books;
@@ -1251,37 +1529,147 @@ function banners() {
 }
 function topRow() {
   return `<div class="lh-r">${sportBtn()}
-    <label class="sx${ST.q ? " has" : ""}">${ICON.search}<span class="ph3" aria-hidden="true">Search <b>Pickz</b></span><input id="q" type="search" enterkeyhint="search" aria-label="Search players or teams" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(ST.q)}"><button class="clr" id="qx" aria-label="Clear search"${ST.q ? "" : " hidden"}>×</button></label>
+    <label class="sx${ST.q ? " has" : ""}">${ICON.search}<span class="ph3" aria-hidden="true">Search <b>Pickz</b>__PHTAG__</span><input id="q" type="search" enterkeyhint="search" aria-label="Search players or teams" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(ST.q)}"><button class="clr" id="qx" aria-label="Clear search"${ST.q ? "" : " hidden"}>×</button></label>
     <button class="cb tx" id="dvpb" aria-haspopup="dialog" aria-label="Defense vs position">DvP</button></div>`;
 }
 function cards() {
-  const gs = D.games.filter(g => g.date === ST.date), i = D.dates.indexOf(ST.date);
+  const gs = D.games.filter(g => g.date === ST.date);
   const lab = dayName(ST.date);
+  const card = (g, other) => `<button class="gc" data-gid="${g.gid}" data-gd="${g.date}" aria-pressed="${!other && g.gid === ST.gid}" aria-label="${esc(g.away)} at ${esc(g.home)}${other ? ", " + esc(dayName(g.date)) : ""}"><span class="gt">${[g.away, g.home].map(t => `<span${b2(g, t) ? ' class="b2t"' : ""}>${logo(t, "")}${esc(t)}</span>`).join("")}</span><em>${g.state === "live" ? '<span class="lv">LIVE</span>' : g.state === "final" ? "Final" : g.state === "postponed" ? "PPD" : mt(g.tip).replace(" ", "\u200a")}${other ? propsUp(g) : cardNote(g)}</em></button>`;
+  // the next day's games ride after tonight's, each with how many of its props the books have up so far (a few go
+  // up the day before; most on the day): a tap moves the page to that day and that game
+  const later = D.dates.filter(d => /^\d{4}-/.test(d) && d > ST.date && D.games.some(g => g.date === d));
   return `<button class="gc0" id="dayb" aria-haspopup="dialog"><i>${lab}</i><i>${gs.length} GAME${gs.length === 1 ? "" : "S"}</i></button>` +
-    gs.map(g => `<button class="gc" data-gid="${g.gid}" aria-pressed="${g.gid === ST.gid}" aria-label="${esc(g.away)} at ${esc(g.home)}"><span class="gt">${[g.away, g.home].map(t => `<span${b2(g, t) ? ' class="b2t"' : ""}>${logo(t, "")}${esc(t)}</span>`).join("")}</span><em>${g.state === "live" ? '<span class="lv">LIVE</span>' : g.state === "final" ? "Final" : g.state === "postponed" ? "PPD" : mt(g.tip).replace(" ", "\u200a")}${cardNote(g)}</em></button>`).join("");
+    gs.map(g => card(g, false)).join("") +
+    later.map(d => { const o = D.games.filter(g => g.date === d);
+      return `<button class="gc0 gcd" data-date="${d}" aria-label="${esc(dayName(d))}, ${o.length} games"><i>${esc(dayName(d).toUpperCase())}</i><i>${o.length} GAME${o.length === 1 ? "" : "S"}</i></button>` + o.map(g => card(g, true)).join(""); }).join("");
 }
-// a card's second line under the tip: a spread of 10+ and a team on a back-to-back (its abbreviation in orange)
+// a later day's card: how many props are posted for it yet
+function propsUp(g) {
+  const n = D.props.filter(p => p.gid === g.gid && !p.closed).length;
+  return `<span class="gsp${n ? " gup" : " gno"}">${n ? n + " prop" + (n === 1 ? "" : "s") : "No props yet"}</span>`;
+}
+// a card's second line under the tip: an NBA Cup game, a spread of 10+ and a team on a back-to-back (its abbreviation in orange)
 const b2 = (g, t) => !!((g.spots || {})[t] || {}).b2b;
 function cardNote(g) {
-  const n = [g.lines && Math.abs(g.lines.spread_home) >= 10 ? "±" + Math.abs(g.lines.spread_home) : "", b2(g, g.away) || b2(g, g.home) ? "B2B" : ""].filter(Boolean);
+  const n = [D.cup && D.cup[g.gid] ? "Cup" : "", g.lines && Math.abs(g.lines.spread_home) >= 10 ? "±" + Math.abs(g.lines.spread_home) : "", b2(g, g.away) || b2(g, g.home) ? "B2B" : ""].filter(Boolean);
   return n.length ? `<span class="gsp">${n.join(" · ")}</span>` : "";
 }
-// a pill under the pressed button of a capsule, moved with a transform so a tap slides it across
+// a pill under the pressed button of a capsule, moved with a transform so a tap slides it across. Measured once the
+// caller's writes are done (a microtask), every pill of the tap in one pass, all reads then all writes: the page lays
+// out once, not once a pill (each read after a write is a full layout of the list)
+const SLIDES = [], AFTER = [];
+// the window's width, kept on a resize: reading innerWidth after a write lays the page out (the charts read it)
+let VW = window.innerWidth;
+window.addEventListener("resize", () => { VW = window.innerWidth; });
+const flushSoon = () => { if (!SLIDES.length && !AFTER.length) queueMicrotask(slideAll); };
 function slide(box, instant) {
   const pill = box && $(".pill2", box), b = box && $('[aria-pressed="true"]', box);
   if (!pill) return;
   if (!b) { pill.style.opacity = 0; return; }
-  if (instant) pill.style.transition = "none";
-  const w = +box.dataset.pw || b.offsetWidth;
-  pill.style.width = w + "px"; pill.style.height = b.offsetHeight + "px";
-  pill.style.transform = `translate(${b.offsetLeft + (b.offsetWidth - w) / 2}px,${b.offsetTop}px)`; pill.style.opacity = 1;
-  if (instant) { void pill.offsetWidth; pill.style.transition = ""; }
+  flushSoon(); SLIDES.push([box, pill, b, instant]);
 }
+// work that reads the layout (a scroll position kept or set) after the caller's writes, in the pills' pass
+function afterWrites(f) { flushSoon(); AFTER.push(f); }
+function slideAll() {
+  const xs = SLIDES.splice(0).filter(x => x[2].isConnected).map(([box, pill, b, instant]) =>
+    [pill, instant, +box.dataset.pw || b.offsetWidth, b.offsetWidth, b.offsetHeight, b.offsetLeft, b.offsetTop]);
+  xs.forEach(([pill, instant, w, bw, bh, bl, bt]) => {
+    if (instant) pill.style.transition = "none";
+    pill.style.width = w + "px"; pill.style.height = bh + "px";
+    pill.style.transform = `translate(${bl + (bw - w) / 2}px,${bt}px)`; pill.style.opacity = 1;
+  });
+  const snap = xs.filter(x => x[1]);
+  if (snap.length) { void snap[0][0].offsetWidth; snap.forEach(x => { x[0].style.transition = ""; }); }
+  AFTER.splice(0).forEach(f => f());
+}
+// a rail scrolled so its pressed button sits in the middle
+function railTo(rl, smooth) {
+  const b = rl && $('[aria-pressed="true"]', rl);
+  if (b) rl.scrollTo({left: b.offsetLeft - (rl.clientWidth - b.offsetWidth) / 2, behavior: smooth && !REDUCED ? "smooth" : "auto"});
+}
+// new markup written over the old in place: what stays keeps its element (its press, its scroll, its picture, and so its
+// transitions), only what differs is touched. An empty element with an id is a slot the caller fills: its content stays
+const MKEYS = ["wt", "ws", "wp", "wn", "on", "mk", "win", "q", "r", "k", "v", "wo", "mw", "mo", "rk", "ps", "ll", "lst", "dg", "dm", "gid"];
+const mkey = n => n.nodeType !== 1 ? "#" + n.nodeType : n.nodeName + "|" + (n.id || MKEYS.map(k => n.dataset[k] || "").join("|"));
+function morph(el, html) { const t = document.createElement("template"); t.innerHTML = html; morphKids(el, t.content); }
+function morphKids(a, b) {
+  let o = a.firstChild;
+  Array.from(b.childNodes).forEach(n => {
+    const k = mkey(n);
+    let m = o;
+    if (n.nodeType === 1) while (m && mkey(m) !== k) m = m.nextSibling; else if (m && mkey(m) !== k) m = null;
+    if (!m) { a.insertBefore(n, o); return; }
+    while (o !== m) { const x = o.nextSibling; o.remove(); o = x; }
+    o = m.nextSibling;
+    if (n.nodeType !== 1) { if (m.data !== n.data) m.data = n.data; return; }
+    Array.from(n.attributes).forEach(x => { if (m.getAttribute(x.name) !== x.value) m.setAttribute(x.name, x.value); });
+    Array.from(m.attributes).forEach(x => { if (!n.hasAttribute(x.name) && !(x.name === "style" && (m.nodeName === "IMG" || m.classList.contains("pill2")))) m.removeAttribute(x.name); });
+    if (n.firstChild || !(n.id && m.firstChild)) morphKids(m, n);
+  });
+  while (o) { const x = o.nextSibling; o.remove(); o = x; }
+}
+// a box whose content changes size: its height glides, so what is under it slides instead of jumping (h0: its height
+// now, when the caller has read it already)
+function resize(el, f, h0) {
+  if (!el || REDUCED || document.hidden || !el.firstChild) { f(); return; }
+  const h = h0 === undefined ? el.offsetHeight : h0;
+  if (el._g) { el._g.cancel(); el._g = null; }
+  f();
+  afterWrites(() => {
+    const h1 = el.offsetHeight, clip = "inset(0px -30px 0px -30px)";
+    if (Math.abs(h1 - h) > 2) el._g = el.animate([{height: h + "px", clipPath: clip}, {height: h1 + "px", clipPath: clip}], {duration: 320, easing: EASE});
+  });
+}
+// a box that has just been put in unfolds; one on its way out folds up, then goes
+function fold(el, open) {
+  if (REDUCED || document.hidden) { if (!open) el.remove(); return; }
+  const c = getComputedStyle(el), full = {height: el.offsetHeight + "px", paddingTop: c.paddingTop, paddingBottom: c.paddingBottom, opacity: 1};
+  const none = {height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0};
+  el.style.overflow = "hidden";
+  const a = el.animate(open ? [none, full] : [full, none], {duration: open ? 320 : 260, easing: EASE, fill: open ? "none" : "forwards"});
+  if (open) a.onfinish = () => { el.style.overflow = ""; }; else { a.onfinish = () => el.remove(); setTimeout(() => el.remove(), 400); }
+}
+// a page or sheet moved from where it is now, also when a tap catches it mid-slide
+function glide(el, axis, to, ms) {
+  const run = el.getAnimations().filter(a => a.playState === "running"), off = `translate${axis}(100%)`;
+  const from = run.length ? getComputedStyle(el).transform : el.style.transform || (to === "none" ? off : "none");
+  run.forEach(a => a.cancel());
+  return el.animate([{transform: from}, {transform: to === "none" ? "none" : off}], {duration: ms, easing: EASE});
+}
+// a sheet whose content changes height while it is up: its top edge glides to the new height
+function sheetSize(s, f) {
+  if (REDUCED || document.hidden || s.hidden || !s.classList.contains("on")) { f(); return; }
+  const h = s.offsetHeight, run = s.getAnimations(), y = run.length ? new DOMMatrix(getComputedStyle(s).transform).m42 : 0;
+  f();
+  const d = s.offsetHeight - h;
+  if (Math.abs(d) < 2) return;
+  run.forEach(a => a.cancel());
+  s.animate([{transform: `translateY(${d + y}px)`}, {transform: "none"}], {duration: 360, easing: EASE});
+}
+// heavy work that nobody asked for (a refresh in the background) waits until no finger is down, nothing scrolls and
+// nothing moves (for still ms), up to max ms, so it does not land in the middle of a slide
+let STIR = 0;
+const stir = () => { STIR = Date.now(); };
+["pointerdown", "touchmove", "scroll", "click"].forEach(k => document.addEventListener(k, stir, {capture: true, passive: true}));
+const moving = () => document.getAnimations().some(a => a.playState === "running" && a.effect && isFinite(a.effect.getComputedTiming().endTime));
+const calm = (max, still = 600) => new Promise(ok => {
+  const t0 = Date.now(), look = () => { if (document.hidden || Date.now() - t0 > max || (Date.now() - STIR > still && !PDOWN && !moving())) ok(); else setTimeout(look, 120); };
+  look();
+});
+// a face fades in the first time it arrives
+const FACES = new Set();
+document.addEventListener("load", e => {
+  const i = e.target;
+  if (i.nodeName !== "IMG" || !i.matches(".hs,.hro-i") || FACES.has(i.src)) return;
+  FACES.add(i.src);
+  if (!REDUCED && !document.hidden) i.animate([{opacity: 0}, {opacity: 1}], {duration: 240, easing: "ease-out"});
+}, true);
 function press(sel, test, root) { $$(sel, root).forEach(b => b.setAttribute("aria-pressed", test(b))); }
 function render() {
   const app = $("#app");
   if (!D) {
-    app.innerHTML = '<header class="lh"><div class="lh-r">' + sportBtn() + '<div class="sx"><span class="ph3">Search <b>Pickz</b></span></div><button class="cb tx">DvP</button></div></header>' +
+    app.innerHTML = '<header class="lh"><div class="lh-r">' + sportBtn() + '<div class="sx"><span class="ph3">Search <b>Pickz</b>__PHTAG__</span></div><button class="cb tx">DvP</button></div></header>' +
       (LOADING ? '<main class="lst" aria-busy="true">' + '<div class="sk"></div>'.repeat(7) + "</main>"
       : '<div class="empty" role="alert"><b>Couldn\'t load props</b>' + esc(ERR) + '<br><button class="btn pri" id="retry">Try again</button></div>');
     const r = $("#retry"); if (r) r.onclick = load;
@@ -1297,8 +1685,8 @@ function render() {
   const mks = availMarkets();
   if (ALL_TABS.indexOf(ST.market) < 0 && mks.length && mks.indexOf(ST.market) < 0) ST.market = mks[0];
   if (!$("#lt")) {
-    app.innerHTML = `<header class="lh"><div id="lt">${topRow()}</div><nav class="mt ml" aria-label="Markets"><div class="mt-in" id="mtl"></div></nav>
-      <nav class="gcs" id="gcs" aria-label="Games"></nav><div class="ldv"></div></header><div id="ban"></div><main class="lst" id="lst"></main>`;
+    app.innerHTML = `<header class="lh"><div id="lt">${topRow()}</div><nav class="gcs" id="gcs" aria-label="Games"></nav><div class="ldv"></div>
+      <nav class="mt ml" aria-label="Markets"><div class="mt-in" id="mtl"></div></nav></header><div id="ban"></div><main class="lst" id="lst"></main>`;
     bindTop();
   }
   const liveOn = D.games.some(g => g.date === ST.date && (g.state === "live" || g.state === "final")), liveNow = D.games.some(g => g.date === ST.date && g.state === "live");
@@ -1312,6 +1700,7 @@ function render() {
   comboPill();
 }
 function renderList(ivFrom) {
+  if (YES_ONLY.has(ST.market) && ST.side === "under") ST.side = "over";      // a Yes price only: no under side
   renderRows(ivFrom);
   const q = ST.q.trim();
   if (ST.view === "props" && q.length >= 2) searchPlayers(q);
@@ -1322,15 +1711,15 @@ function recentAdd(p) {
   try { const r = recents().filter(x => x[0] !== p.pid); r.unshift([p.pid, p.player, p.team || ""]); localStorage.setItem(LS("pickz_recent"), JSON.stringify(r.slice(0, 8))); } catch (e) {}
 }
 function recentShow(on) {
-  const old = $("#rcn"); if (old) old.remove();
+  const old = $("#rcn"); if (old) { old.id = ""; if (on) old.remove(); else fold(old, false); }
   const r = recents(), lst = $("#lst");
   if (!on || !r.length || !lst || ST.view !== "props" || ST.q.trim()) return;
   const box = document.createElement("div");
   box.id = "rcn";
   box.innerHTML = '<div class="lhd"><span>Recent</span></div><div class="rcs">' + r.map(([pid, name, team]) =>
-    `<button class="rcp" data-vp="${pid}" aria-label="${esc(name)}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${esc(team)}</i></button>`).join("") + "</div>";
+    `<button class="rcp" data-vp="${pid}" aria-label="${esc(name)}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${esc(team)}</i></button>`).join("") + "</div>";
   lst.prepend(box);
-  swapIn(box);
+  fold(box, true);
 }
 function searchPlayers(q) {
   const n = ++SRCH_N;
@@ -1352,8 +1741,8 @@ function renderRows(ivFrom) {
   const lst = $("#lst"), ml = $(".ml");
   if (ml) ml.style.display = ST.view === "props" ? "" : "none";
   if (ST.view === "injuries") {
-    lst.innerHTML = `<div class="seg ivs" role="group" aria-label="Show"><span class="pill2"></span><button data-iv="" aria-pressed="${ST.iv !== "lu" && ST.iv !== "ro"}">Injuries</button><button data-iv="lu" aria-pressed="${ST.iv === "lu"}">${SPORT === "nfl" ? "Depth" : "Lineups"}</button><button data-iv="ro" aria-pressed="${ST.iv === "ro"}">Roles</button></div>` +
-      (ST.iv === "lu" ? (SPORT === "nfl" ? depthView() : lineupsView()) : ST.iv === "ro" ? '<div id="rov"><div class="vsk"><div class="sk"></div><div class="sk"></div></div></div>' : injView());
+    lst.innerHTML = `<div class="seg ivs" role="group" aria-label="Show"><span class="pill2"></span><button data-iv="" aria-pressed="${ST.iv !== "lu" && ST.iv !== "ro"}">Injuries</button><button data-iv="lu" aria-pressed="${ST.iv === "lu"}">${SPORT === "nfl" ? "Depth" : SPORT === "nhl" ? "Lines" : "Lineups"}</button><button data-iv="ro" aria-pressed="${ST.iv === "ro"}">Roles</button></div>` +
+      (ST.iv === "lu" ? (SPORT === "nfl" ? depthView() : SPORT === "nhl" ? nhlLinesView() : lineupsView()) : ST.iv === "ro" ? '<div id="rov"><div class="vsk"><div class="sk"></div><div class="sk"></div></div></div>' : injView());
     if (ST.iv === "ro") rolesView();
     const ivs = $(".ivs", lst);
     if (ivFrom !== undefined) {                               // the pill slides from the view it left; the body rises in
@@ -1361,10 +1750,13 @@ function renderRows(ivFrom) {
       press("[data-iv]", x => x.dataset.iv === ST.iv, ivs); requestAnimationFrame(() => slide(ivs));
       swapIn(ivs.nextElementSibling);
     } else slide(ivs, true);
+    $$("[data-ip]", lst).forEach(b => b.onclick = () => { const all = !b.dataset.ip;              // All: no position, new or not
+      if (ST.ip !== b.dataset.ip || (all && ST.inew)) { ST.ip = b.dataset.ip; if (all) ST.inew = ""; save(); renderList(); } });
+    $$("[data-inew]", lst).forEach(b => b.onclick = () => { ST.inew = ST.inew ? "" : "1"; save(); renderList(); });
     $$("[data-iv]", lst).forEach(b => b.onclick = () => { if (ST.iv !== b.dataset.iv) { const from = ST.iv; ST.iv = b.dataset.iv; save(); renderList(from); } });
     return;
   }
-  if (ST.view === "flags") { lst.innerHTML = flagsView(); return; }
+  if (ST.view === "wowy") { if (!$("#wov", lst)) lst.innerHTML = '<div id="wov"><div class="vsk"><div class="sk"></div><div class="sk"></div></div></div>'; wowyView(); return; }
   const onDate = D.props.filter(p => (gameOf(p.gid) || {}).date === ST.date), list = listProps();
   let body = null;
   if (!D.games.some(g => g.date === ST.date)) body = '<div class="empty"><b>No games</b></div>';
@@ -1378,8 +1770,7 @@ function renderRows(ivFrom) {
       : '<div class="empty"><b>Games under way</b><button class="btn" id="golive">Live</button></div>';
   }
   else if (!list.length) body = ST.watch ? '<div class="empty"><b>Watchlist empty</b><button class="btn" id="reset2">Reset filters</button></div>'
-    : ST.market === "trends" ? '<div class="empty"><b>No trends</b></div>'
-    : ST.market === "movers" ? '<div class="empty"><b>No movers</b></div>'
+    : ST.market === "stale" ? '<div class="empty"><b>No stale lines</b></div>'
     : ST.market === "live" ? '<div class="empty"><b>No games under way</b></div>'
     : '<div class="empty"><b>No matches</b><button class="btn" id="reset2">Reset filters</button></div>';
   if (body) { lst.innerHTML = body; const r2 = $("#reset2"); if (r2) r2.onclick = resetFilters;
@@ -1389,13 +1780,13 @@ function renderRows(ivFrom) {
   // rows are built once per prop and side, then reused: re-sorting or switching tabs never re-decodes the headshots
   const frag = document.createDocumentFragment(), h = document.createElement("div");
   h.className = "lhd";
-  h.innerHTML = `<span>${list.length} props${ST.market === "live" ? ` · <span id="lupd">${ago(D.generated_at)}</span>` : ""}</span><span class="lhr">${ALL_TABS.indexOf(ST.market) >= 0 && SPORT === "nba" ? '<button class="lk" id="scb">Scorecard ›</button>' : ""}<span class="ou" role="group" aria-label="Side"><span class="pill2"></span><button data-side="over" aria-pressed="${ST.side !== "under"}">Over</button><button data-side="under" aria-pressed="${ST.side === "under"}">Under</button></span></span>`;
+  h.innerHTML = `<span>${list.length} props${ST.market === "live" ? ` · <span id="lupd">${ago(D.generated_at)}</span>` : ""}</span><span class="lhr">${ALL_TABS.indexOf(ST.market) >= 0 && SPORT !== "nhl" ? '<button class="lk" id="scb">Scorecard ›</button>' : ""}<span class="ou" role="group" aria-label="Side"><span class="pill2"></span><button data-side="over" aria-pressed="${ST.side !== "under"}">Over</button><button data-side="under" aria-pressed="${ST.side === "under"}"${YES_ONLY.has(ST.market) ? " disabled" : ""}>Under</button></span></span>`;
   const sc = $("#scb", h); if (sc) sc.onclick = scoreSheet;
   $$("[data-side]", h).forEach(b => b.onclick = () => { if (ST.side !== b.dataset.side) { OU_FROM = ST.side; ST.side = b.dataset.side; save(); renderList(); tabbar(); } });
   frag.appendChild(h);
   list.forEach(p => {
     if (ST.market === "live") { const t = document.createElement("template"); t.innerHTML = liveRow(p).trim(); frag.appendChild(t.content.firstChild); return; }
-    const k = p.id + "|" + ST.side + "|" + ST.book + (ST.market === "movers" ? "|mv" : "");
+    const k = p.id + "|" + ST.side + "|" + ST.book + (ST.moved ? "|mv" : "") + (ST.market === "stale" && STALE[p.id] ? "|st" + STALE[p.id].t + STALE[p.id].lag_ok + STALE[p.id].lag_now : "") + (sortKey(ST.sort) === "cup" ? "|cup" : "");
     let e = ROWS.get(k);
     if (!e) { const t = document.createElement("template"); t.innerHTML = row(p).trim(); e = t.content.firstChild; ROWS.set(k, e); }
     frag.appendChild(e);
@@ -1414,10 +1805,14 @@ function renderRows(ivFrom) {
 // ── injuries: the slate's listed rotation players (10+ minutes a game; Out, Doubtful, Questionable), most relevant
 // first. Boxes, from the games he missed for his team (nba_research.injury_report): for a starter, who started in his
 // place (or by position, with no such games); then the teammates who gained the most minutes a game without him.
-const INJ_C = {Out: "to", Doubtful: "to", Questionable: "tq"};
-const INJ_S = {Out: "OUT", Doubtful: "DOUBT", Questionable: "Q"};
-const INJ_P = {Out: 1, Doubtful: .9, Questionable: .4};          // the chance he sits, until the report has a record
+const INJ_C = {Out: "to", Doubtful: "to", Questionable: "tq", "Day-To-Day": "tq"};
+const INJ_S = {Out: "OUT", Doubtful: "DOUBT", Questionable: "Q", "Day-To-Day": "DTD"};
+const INJ_P = {Out: 1, Doubtful: .9, Questionable: .4, "Day-To-Day": .3};      // the chance he sits, until the report has a record (NHL: ESPN's day-to-day)
 const injReason = r => String(r || "").replace(/^Injury\/Illness\s*-\s*/i, "").replace(/^G League\s*-\s*/i, "G League · ").replace(/;\s*/g, " ");
+const practice = s => /^did not participate/i.test(s) ? "Did not practice" : String(s || "");
+// a Roles / WOWY row's height: 16px a line of reasons, as many lines as they measure
+const rosH = s => { FITX.font = '400 12.5px -apple-system, "SF Pro Text", system-ui, sans-serif'; const w = FITX.measureText(String(s).replace(/<[^>]*>/g, "")).width, n = w <= VW - 158 ? 1 : Math.ceil(w / (VW - 185));
+  return n > 1 ? ` style="height:${66 + 16 * n}px;contain-intrinsic-size:auto ${66 + 16 * n}px"` : ""; };
 const injRot = e => e.mpg !== null && e.mpg >= (SPORT === "nfl" ? 30 : 10);    // NFL: 30% of the snaps
 function injSits(status) {                       // how often players listed so have sat since 10/22 (proj_meta.availability)
   const a = ((D.proj_meta || {}).availability || {})[status];
@@ -1426,12 +1821,16 @@ function injSits(status) {                       // how often players listed so 
 // relevance: minutes a game x the chance he sits, halved when he has no game this season (the team is used to it)
 const injImpact = e => (e.mpg || 0) * injSits(e.status) * (e.season === D.season ? 1 : .5) *
   (SPORT === "nfl" && !/^(QB|RB|FB|WR|TE)$/.test(e.pos || "") ? .5 : 1);         // NFL: the ball carriers and catchers first
-function injList() {
-  const q = ST.q.trim().toLowerCase(), out = [];
+// the NFL Injuries position chips: offense first, then defense and kickers
+const INJ_POS = ["QB", "RB", "WR", "TE", "K", "OL", "DL", "LB", "DB"];
+// the NEW tag: on tonight's report, changed since the last one (not a team's carried-over last report)
+const injNew = e => !!e.fresh && !e.carried;
+function injList(anyPos, anyNew) {
+  const q = ST.q.trim().toLowerCase(), out = [], ip = SPORT === "nfl" && !anyPos ? ST.ip : "", nw = !anyNew && !!ST.inew;
   D.games.filter(g => g.date === ST.date && (ST.gid === "all" || g.gid === ST.gid)).forEach(g => [g.away, g.home].forEach(t => {
     if (ST.team !== "all" && t !== ST.team) return;
     (((D.inj_report || {})[g.date + "|" + t] || {}).players || []).forEach(e => {
-      if (!injRot(e) || !INJ_P[e.status]) return;
+      if (!injRot(e) || !INJ_P[e.status] || (ip && e.pos !== ip) || (nw && !injNew(e))) return;
       const names = [e.name].concat(e.minutes.map(m => m.name), e.starts ? [e.starts.name] : []);
       if (q && t.toLowerCase() !== q && !names.some(n => n.toLowerCase().indexOf(q) >= 0)) return;
       out.push(Object.assign({team: t}, e));
@@ -1444,39 +1843,79 @@ function injProp(pid) {                          // tonight's prop for a teammat
     .sort((a, b) => ORDER.indexOf(a.market) - ORDER.indexOf(b.market))[0] || null;
 }
 // a box: the teammate on top, what he took below (a start, from k of n games or "?" by position; or minutes a game)
+// a box's name is already in narrow letters (66%, 10.4px): one too long for the box goes narrower still
+const ijbFit = s => { FITX.font = '400 10.4px -apple-system, "SF Pro Text", system-ui, sans-serif'; const q = ((VW - 402) / 4 + 78) / FITX.measureText(s).width;
+  return q < .85 ? ` style="font-stretch:${Math.max(30, Math.floor(60 - (.82 - q) * 136))}%"` : ""; };
 function injBox(m, val, cls) {                      // a tap opens his prop on this slate, else his player page
   const p = injProp(m.pid);
-  return `<button class="ijb"${p ? ` data-id="${esc(p.id)}"` : ` data-vp="${m.pid}"`}><i>${esc(m.name)}</i><b class="${cls}">${val}</b></button>`;
+  return `<button class="ijb"${p ? ` data-id="${esc(p.id)}"` : ` data-vp="${m.pid}"`}><i${ijbFit(m.name)}>${esc(m.name)}</i><b class="${cls}">${val}</b></button>`;
 }
 function injRow(e) {
   const bx = [], s = e.starts;
   if (s) bx.push(injBox(s, s.how === "games" ? `Starts <small>${s.k}/${s.n}</small>` : s.how === "depth" ? "Next up" : "Starts?", s.how === "games" ? "" : "sm"));
   e.minutes.filter(m => !s || m.pid !== s.pid).forEach(m => bx.push(injBox(m, "+" + m.gain.toFixed(1) + ` <small>${SPORT === "nfl" ? "opp" : "min"}</small>`, "up")));   // one box a player (NFL: targets + carries a game)
-  const tags = `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>${e.fresh ? '<span class="tg tf">NEW</span>' : ""}`;
-  return `<div class="pr ir${bx.length ? "" : " ir0"}" data-vp="${e.pid}"><span class="av">${head(e.pid)}</span>
-    <div class="who"><div class="nm">${esc(nameOf(e.name))}<span class="cd">${esc(e.team)}</span>${tags}</div>
-    <div class="lin">${SPORT === "nfl" ? esc(e.pos || "") + " · " : ""}${e.starter ? "Starter" : SPORT === "nfl" ? "Reserve" : "Bench"}${e.reason ? " · " + esc(injReason(e.reason)) : ""}</div>${e.practice ? `<div class="ros">Practice: ${esc(e.practice)}</div>` : ""}</div>
+  const tags = `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>${e.carried ? `<span class="tg tn" title="His team has not filed tonight's report yet: this is its report for its last game">LAST ${esc(iso(e.carried + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", timeZone: "UTC"}).toUpperCase())}</span>` : e.fresh ? '<span class="tg tf">NEW</span>' : ""}`;
+  const lin = `${SPORT !== "nba" ? (e.pos || "") + " · " : ""}${e.starter ? (SPORT === "nhl" ? "Regular" : "Starter") : SPORT === "nfl" ? "Reserve" : SPORT === "nhl" ? "Depth" : "Bench"}${e.reason ? " · " + injReason(e.reason) : ""}`;
+  return `<div class="pr ir${bx.length ? "" : " ir0"}${e.practice ? " irp" : ""}" data-vp="${e.pid}"><span class="av">${head(e.pid)}</span>
+    <div class="who"><div class="nm"><span${fitw(nameOf(e.name), VW - 190 - 30 - (e.fresh ? 78 : e.carried ? 100 : 40), 15.4, 600)}>${esc(nameOf(e.name))}</span><span class="cd">${esc(e.team)}</span>${tags}</div>
+    <div class="lin"${fitw(lin, 190, 13.6, 400, 45)}>${esc(lin)}</div>${e.practice ? `<div class="ros">Practice: ${esc(practice(e.practice))}</div>` : ""}</div>
     <div class="oc o ocv"><b class="num">${e.mpg.toFixed(1)}</b>${e.season && e.season !== D.season ? `<i>${esc(e.season.slice(2))}</i>` : ""}</div>
     <div class="oc e ocv"><b class="num">${e.missed}</b></div>
-    ${bx.length ? `<div class="bx4">${bx.slice(0, 4).join("")}</div>` : ""}</div>`;
+    ${bx.length ? `<div class="bx4">${bx.slice(0, 4).join("")}</div>` : ""}</div>` + injStrip(e);
+}
+// the drop-down under a listed player (nba_research.injury_news): his official-report statuses through the day, then the
+// latest posts about him (Underdog NBA, NBA reporters on Bluesky, RotoWire); open ones stay open across a refresh
+const INJ_OPEN = new Set();
+function injStrip(e) {
+  if (!e.hist && !e.news) return "";
+  const n = (e.news || []).length, k = e.team + "|" + e.pid, open = INJ_OPEN.has(k);
+  return `<button class="ijt" data-ix="${esc(k)}" aria-expanded="${open}"><span>Report${n ? " &amp; news" : ""}</span>${n ? `<b>${n}</b>` : ""}<i aria-hidden="true">▾</i></button>` +
+    (open ? injPanel(e) : "");
+}
+function injPanel(e) {
+  const h = (e.hist || []).map(x => `<div class="ijh"><i>${esc(mt(x[0], true))}</i><b class="tg ${INJ_C[x[1]] || "tn"}">${esc(INJ_S[x[1]] || x[1])}</b><span>${esc(injReason(x[2]) || "—")}</span></div>`).join("");
+  const n = (e.news || []).map(x => `<div class="ijw"><div class="ijm">${esc(x[1])} · ${esc(mt(x[0], true))}</div><div>${esc(x[2])}</div></div>`).join("");
+  return `<div class="ijp" data-ixp="${esc(e.team + "|" + e.pid)}"><div class="ijs">Official report</div>${h || '<div class="ijz">Not on a report yet</div>'}` +
+    `<div class="ijs">News · last 10 days</div>${n || '<div class="ijz">No posts about him</div>'}</div>`;
+}
+function injToggle(b) {
+  const k = b.dataset.ix, open = !INJ_OPEN.has(k);
+  if (open) INJ_OPEN.add(k); else INJ_OPEN.delete(k);
+  b.setAttribute("aria-expanded", open);
+  const nx = b.nextElementSibling;
+  if (nx && nx.classList.contains("ijp")) { if (open) nx.remove(); else fold(nx, false); }
+  if (!open) return;
+  const [team, pid] = k.split("|");
+  const e = ((((D.inj_report || {})[ST.date + "|" + team]) || {}).players || []).find(x => String(x.pid) === pid);
+  if (e) { b.insertAdjacentHTML("afterend", injPanel(Object.assign({team: team}, e))); fold(b.nextElementSibling, true); }
 }
 function injView() {
   if (!D.games.some(g => g.date === ST.date)) return '<div class="empty"><b>No games</b></div>';
   const rep = (D.sources.report || {})[ST.date];
   if (!rep) return '<div class="empty"><b>No injury report yet</b></div>';
   const list = injList();
-  return `<div class="lhd lcol"><span>${list.length} players · ${esc(mt(rep.published, true))}</span><i class="o">${SPORT === "nfl" ? "SNAP%" : "MPG"}</i><i class="e">MISSED</i></div>` +
-    (list.length ? list.map(injRow).join("") : '<div class="empty"><b>No injuries</b></div>');
+  // All (every position, new or not), New (the NEW tags, a toggle), and the NFL a chip a position, each with its count
+  const all = injList(true, true), n = {};
+  let pos = "";
+  if (SPORT === "nfl") {
+    injList(true).forEach(e => { n[e.pos] = (n[e.pos] || 0) + 1; });
+    const ps = INJ_POS.filter(x => n[x]).concat(Object.keys(n).filter(x => x && INJ_POS.indexOf(x) < 0).sort());
+    pos = ps.map(x => `<button class="chip" data-ip="${esc(x)}" aria-pressed="${ST.ip === x}">${esc(x)} ${n[x]}</button>`).join("");
+  }
+  const chips = `<div class="chips ipc"><button class="chip" data-ip="" aria-pressed="${!ST.ip && !ST.inew}">All ${all.length}</button><button class="chip chn" data-inew aria-pressed="${!!ST.inew}"><span class="tg tf">NEW</span>${all.filter(injNew).length}</button>${pos}</div>`;
+  return chips + `<div class="lhd lcol"><span>${list.length} players · ${esc(mt(rep.published, true))}</span><i class="o">${SPORT === "nfl" ? "SNAP%" : SPORT === "nhl" ? "TOI" : "MPG"}</i><i class="e">MISSED</i></div>` +
+    (list.length ? list.map(injRow).join("") : `<div class="empty"><b>${ST.inew ? "No new injuries" : "No injuries"}</b></div>`);
 }
-// ── role changes (docs/player/roles.json, nba_players.roles): the slate's players whose minutes moved 4+ a game over their
-// last 3 games, biggest first: minutes and usage now against before, starts, and the regulars who sat (the likely why) ──
+// ── role changes (docs/player/roles.json, nba_players.roles; the NFL's in its payload, nfl_research.roles): the slate's
+// players whose minutes moved 4+ a game over their last 3 games (the NFL's snaps, targets, carries over the last 2)
+// against their season average, biggest first: minutes and usage now against before, starts, and the regulars who sat (the likely why) ──
 let ROLES = null;
 // the Roles switch: [key, chip, unit after the numbers, label under the move]; ROLE_TH stands in for a file without
 // thresholds (nba_players.ROLE_MOVE)
 let ROLE_ST = [["min", "Minutes", "min", "MIN"], ["fga", "FGA", "FGA", "FGA"], ["fg3a", "3PTA", "3PA", "3PTA"],
-                 ["pot_ast", "Potential Assists", "pot. ast", "POT AST"], ["reb_ch", "Rebound Chances", "reb ch.", "REB CH"]];
-let ROLE_TH = {min: 4, fga: 3, fg3a: 2, pot_ast: 2.5, reb_ch: 3};
-const rolesLoad = () => SPORT === "nfl" ? Promise.resolve(D.roles || null) : ROLES || (ROLES = fetch("player/roles.json").then(r => r.ok ? r.json() : null).catch(() => null));
+                 ["pot_ast", "Potential Assists", "pot. ast", "POT AST"], ["reb_ch", "Rebound Chances", "reb ch.", "REB CH"], ["usg", "Usage", "% usage", "USG%"]];
+let ROLE_TH = {min: 4, fga: 3, fg3a: 2, pot_ast: 2.5, reb_ch: 3, usg: 4};
+const rolesLoad = () => SPORT !== "nba" ? Promise.resolve(D.roles || null) : ROLES || (ROLES = getf("player/roles.json").then(r => r.ok ? r.json() : null).catch(() => null));
 function rolesView(swap) {
   rolesLoad().then(j => {
     const el = $("#rov");
@@ -1485,9 +1924,12 @@ function rolesView(swap) {
     const q = ST.q.trim().toLowerCase();
     // the stat the list is about (the switch): its now and before a game, listed if it moved its threshold, biggest move first
     const k = ROLE_ST.some(x => x[0] === ST.rs) ? ST.rs : ROLE_ST[0][0], sd = ROLE_ST.find(x => x[0] === k), th = (j && j.thresholds) || ROLE_TH;
-    const stat = r => r.st ? r.st[k] : k === "min" ? [r.min[0], r.min[1]] : null;     // a file from before the switch: minutes only
+    // a file from before the switch: minutes only; from before usage was a stat: the row's own usg
+    const stat = r => r.st && r.st[k] !== undefined ? r.st[k] : k === "min" ? [r.min[0], r.min[1]]
+      : k === "usg" && r.usg && r.usg[0] !== null && r.usg[1] !== null ? r.usg : null;
+    const tk = th[k] !== undefined ? th[k] : ROLE_TH[k];
     const rows = ((j && j.rows) || []).filter(r => teams.has(r.team) && (ST.team === "all" || r.team === ST.team) && (!q || r.name.toLowerCase().indexOf(q) >= 0))
-      .filter(r => { const v = stat(r); return v && Math.abs(v[0] - v[1]) >= th[k]; })
+      .filter(r => { const v = stat(r); return v && Math.abs(v[0] - v[1]) >= tk; })
       .sort((a, b) => Math.abs(stat(b)[0] - stat(b)[1]) - Math.abs(stat(a)[0] - stat(a)[1]));
     // the stat rail: built once, like the market rail up top (a pill slides to the stat, the rail scrolls it into view)
     if (!$(".rrl", el)) {
@@ -1502,17 +1944,18 @@ function rolesView(swap) {
     const rl = $("#rol", el);
     if (swap) swapIn(rl);
     if (!rows.length) { rl.innerHTML = `<div class="empty"><b>${k === "reb_ch" ? "None yet this season" : "No role changes"}</b></div>`; return; }
-    // the comparison (nba_players.roles_mode): early on, his season so far against last season; later, his last 3 games
-    // against the rest of his season
-    const cmp = j && j.mode === "season" ? "This season vs last" : SPORT === "nfl" ? "Last 3 games vs the rest" : "Last 3 games vs season";
+    // the comparison (nba_players.roles_mode, nfl_research.roles_mode): early on, his season so far against last season;
+    // later, his last 3 games (the NFL's last 2) against his season average
+    const cmp = j && j.mode === "season" ? "This season vs last" : SPORT === "nfl" ? "Last 2 games vs season avg" : "Last 3 games vs season avg";
     rl.innerHTML = `<div class="lhd"><span>${rows.length} players</span><span>${cmp}</span></div>` + rows.map(r => {
       const v = stat(r), dv = v[0] - v[1], up = dv > 0, was = r.starts[2] ? r.starts[1] / r.starts[2] : 0, now = r.starts[0] / (r.starts[3] || 3);
       const why = [r.was_team ? `<span>New team</span> (was ${esc(r.was_team)})` : "",
                    k !== ROLE_ST[0][0] && r.min[0] !== null ? `${r.min[1]} → ${r.min[0]} ${SPORT === "nfl" ? "% snaps" : "min"}` : "",
-                   now >= .8 && was < .5 ? "Now starting" : now <= .2 && was >= .5 ? "Lost his start" : "",
+                   SPORT === "nhl" && r.pos === "G" ? `Started ${r.starts[0]} of the last ${r.starts[3]}, ${r.starts[1]} of ${r.starts[2]} before`     // a goalie: his starts
+                   : now >= .8 && was < .5 ? "Now starting" : now <= .2 && was >= .5 ? "Lost his start" : "",
                    r.out.length ? `<span>${r.out.map(n => esc(lastName(n))).join(", ")} out</span>` : "",
-                   r.usg[0] !== null && r.usg[1] !== null ? `USG ${Math.round(r.usg[1])} → ${Math.round(r.usg[0])}%` : ""].filter(Boolean);
-      return `<button class="pr ir ir0 ror" data-vp="${r.pid}"><span class="av">${head(r.pid)}</span><div class="who"><div class="nm">${esc(nameOf(r.name))}<span class="cd">${esc(r.team)}</span></div>
+                   k !== "usg" && r.usg[0] !== null && r.usg[1] !== null ? `USG ${Math.round(r.usg[1])} → ${Math.round(r.usg[0])}%` : ""].filter(Boolean);
+      return `<button class="pr ir ir0 ror" data-vp="${r.pid}"${rosH(why.join(" · "))}><span class="av">${head(r.pid)}</span><div class="who"><div class="nm">${esc(nameOf(r.name))}<span class="cd">${esc(r.team)}</span></div>
         <div class="lin">${v[1]} → <b>${v[0]}</b> ${sd[2]}</div>
         <div class="ros">${why.join(" · ")}</div></div>
         <span class="rod ${up ? "up" : "dn"}">${up ? "▲" : "▼"}${Math.abs(dv).toFixed(1)}<i>${sd[3]}</i></span></button>`; }).join("");
@@ -1525,31 +1968,300 @@ function lineupsView() {
   const gs = D.games.filter(g => g.date === ST.date && (ST.gid === "all" || g.gid === ST.gid)), L = D.lineups || {};
   if (!gs.length) return '<div class="empty"><b>No games</b></div>';
   if (!gs.some(g => L[g.date + "|" + g.home] || L[g.date + "|" + g.away])) return '<div class="empty"><b>Lineups not posted yet</b></div>';
-  return gs.map(g => `<div class="lug"><div class="lugh"><span>${esc(g.away)} @ ${esc(g.home)}</span><span>${when(g)}</span></div>${[g.away, g.home].map(t => luTeam(t, L[g.date + "|" + t])).join("")}</div>`).join("");
+  return gs.map(g => `<div class="lug"><div class="lugh"><span>${esc(g.away)} @ ${esc(g.home)}</span><span>${when(g)}</span></div>${[g.away, g.home].map(t => luTeam(t, L[g.date + "|" + t], g.date + "|" + t)).join("")}</div>`).join("");
 }
-function luTeam(t, e) {
+// Projected minutes (nba_research.projected_minutes, RM2: minutes by role): a team's list stays open through every refresh
+const LMN = new Set();
+document.addEventListener("toggle", ev => { const d = ev.target; if (d.classList && d.classList.contains("lmn")) { if (d.open) LMN.add(d.dataset.k); else LMN.delete(d.dataset.k); } }, true);
+// the five first, in the tiles' order (PG to C), a line, then the bench, the most minutes first
+function luMins(e, key) {
+  if (!(e.min || []).length) return "";
+  const five = e.starters.map(s => s[0]), top = five.map(p => e.min.find(r => r[0] === p)).filter(Boolean),
+    bench = e.min.filter(r => !five.includes(r[0]));
+  const row = ([pid, name, m, b, st], sep) => { const dv = m - b;
+    return `<tr data-vp="${pid}"${sep ? ' class="lsep"' : ""}><td>${esc(nameOf(name))}${INJ_S[st] ? `<span class="tg ${INJ_C[st]}">${INJ_S[st]}</span>` : ""}</td><td>${m.toFixed(1)}</td><td>${b.toFixed(1)}</td><td class="${dv >= 1 ? "up" : dv <= -1 ? "dn" : ""}">${dv >= .05 ? "+" : dv <= -.05 ? "−" : ""}${Math.abs(dv).toFixed(1)}</td></tr>`; };
+  const rows = top.map(r => row(r, false)).join("") + bench.map((r, i) => row(r, i === 0 && top.length > 0)).join("");
+  return `<details class="lmn" data-k="${esc(key)}"${LMN.has(key) ? " open" : ""}><summary>Projected minutes</summary><div class="lmw"><table class="lmt"><thead><tr><th></th><th>MIN</th><th>L5</th><th>+/−</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+}
+// opening and closing glide: the list's height and the table ease together on the sheets' curve, from wherever a
+// second tap catches them; reduced motion: instant
+document.addEventListener("click", ev => {
+  const s = ev.target.closest(".lmn > summary,.log > summary");
+  if (!s) return;
+  ev.preventDefault();
+  const d = s.parentNode, w = d.querySelector(".lmw"), t = w.firstElementChild, shut = d.open && !d.classList.contains("shut");
+  if (REDUCED) { d.open = !d.open; return; }
+  const h0 = d.open ? w.getBoundingClientRect().height : 0, o0 = d.open ? +getComputedStyle(t).opacity : 0;
+  (d._a || []).forEach(a => a.cancel());
+  const fade = o => ({opacity: o, transform: `translateY(${(-8 * (1 - o)).toFixed(2)}px)`});
+  if (shut) {
+    d.classList.add("shut"); LMN.delete(d.dataset.k);
+    d._a = [w.animate([{height: h0 + "px"}, {height: "0px"}], {duration: 300, easing: EASE}),
+            t.animate([fade(o0), fade(0)], {duration: 220, easing: "ease-out", fill: "forwards"})];
+    d._a[0].onfinish = () => { d.open = false; d.classList.remove("shut"); d._a[1].cancel(); d._a = null; };
+  } else {
+    d.classList.remove("shut"); d.open = true; LMN.add(d.dataset.k);
+    d._a = [w.animate([{height: h0 + "px"}, {height: w.scrollHeight + "px"}], {duration: 380, easing: EASE}),
+            t.animate([fade(o0), fade(1)], {duration: 380, easing: EASE})];
+    d._a[0].onfinish = () => { d._a = null; };
+  }
+});
+// why a projected starter is in: started only the last n games (under 5), back from a missed game, or in for someone out
+function luWhy(w) {
+  if (!w) return "";
+  if (w[0] === "back") return '<s class="bk">BACK</s>';
+  if (w[0] === "in") return '<s class="in">FILL-IN</s>';
+  return w[1] >= 5 ? "" : `<s>${w[1] === 1 ? "LAST GAME" : w[1] + " IN A ROW"}</s>`;     // 5+ in a row: a settled starter, no label
+}
+function luTeam(t, e, key) {
   if (!e) return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg tn">NOT POSTED</span></div></div>`;
   const usual = new Set(e.usual), isNew = pid => usual.size > 0 && !usual.has(pid), proj = e.status === "Projected";
   const tag = st => st ? `<span class="tg ${INJ_C[st] || "tn"}">${INJ_S[st] || esc(String(st).toUpperCase())}</span>` : "";
-  // a projected five (nba_research.projected_lineups): a Questionable starter carries his Q; who comes in for whom below
-  const tiles = e.starters.map(([pid, name, pos, st]) => `<button class="lus${isNew(pid) ? " new" : ""}" data-vp="${pid}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${esc(pos)}${isNew(pid) ? " · NEW" : ""}${proj && INJ_S[st] ? ` · <em class="lq">${INJ_S[st]}</em>` : ""}</i></button>`).join("");
+  // every five carries each starter's report status (Q, DTD, DOUBT, OUT); a projected five: who comes in for whom below
+  const tiles = e.starters.map(([pid, name, pos, st]) => `<button class="lus${isNew(pid) ? " new" : ""}" data-vp="${pid}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${esc(pos)}${isNew(pid) ? " · NEW" : ""}${INJ_S[st] ? ` <span class="tg ${INJ_C[st]}">${INJ_S[st]}</span>` : ""}</i>${proj ? luWhy((e.why || {})[pid]) : ""}</button>`).join("");
   const nm = pid => (e.starters.find(x => x[0] === pid) || [, ""])[1];
-  const subs = proj && (e.subs || []).length ? `<div class="lum"><b>In for</b>${e.subs.map(([pid, out, outName]) =>
+  const subs = e.status !== "Confirmed" && (e.subs || []).length ? `<div class="lum"><b>In for</b>${e.subs.map(([pid, out, outName]) =>
     `${esc(lastName(nm(pid)))} for <button data-vp="${out}">${esc(nameOf(outName))}</button>${tag((e.missing.find(m => m[0] === out) || [])[2])}`).join(", ")}</div>` : "";
+  const back = proj && (e.back || []).length ? `<div class="lum"><b>Back</b>${e.back.map(([pid, n]) => `${esc(lastName(nm(pid)))} (missed ${n === 1 ? "last game" : n + " games"})`).join(", ")}</div>` : "";
+  const ifo = proj && (e.ifout || []).length ? `<div class="lum"><b>If sits</b>${e.ifout.map(([q, pid, name]) => `${esc(lastName(nm(q)))} → <button data-vp="${pid}">${esc(nameOf(name))}</button> starts`).join(", ")}</div>` : "";
   const miss = !proj && e.missing.length ? `<div class="lum"><b>Not starting</b>${e.missing.map(([pid, name, st]) => `<button data-vp="${pid}">${esc(nameOf(name))}</button>${st ? `<span class="tg ${INJ_C[st] || "tn"}">${INJ_S[st] || esc(String(st).toUpperCase())}</span>` : ""}`).join(", ")}</div>` : "";
   const ina = e.inactive.length ? `<div class="lum"><b>Inactive</b>${e.inactive.map(([, name]) => esc(nameOf(name))).join(", ")}</div>` : "";
   const ok = e.status === "Confirmed";
   return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg ${ok ? "tp" : proj ? "tn" : "tq"}">${ok ? "CONFIRMED" : proj ? "PROJECTED" : "EXPECTED"}</span>${ok && e.at ? `<em>${esc(mt(e.at))}</em>` : ""}</div>
-    <div class="lur">${tiles}</div>${subs}${miss}${ina}</div>`;
+    ${proj ? '<div class="luh">Last game\'s five · injured out · regulars back</div>' : ""}<div class="lur">${tiles}</div>${subs}${back}${ifo}${miss}${ina}${luMins(e, key)}</div>`;
 }
 function tabbar() {
   const tb = $("#tb"), fo = filtersOn();
-  if (!$(".tbc", tb)) tb.innerHTML = `<div class="tbc glass" role="group" aria-label="Views" data-pw="72"><span class="pill2"></span>${VIEWS.map(([k, l]) => `<button data-view="${k}" aria-pressed="${ST.view === k}">${ICON[k]}<span>${l}</span></button>`).join("")}</div><button class="tbf glass" id="filtb" aria-haspopup="dialog" aria-label="Sort and filter"></button>`;
+  if (!$(".tbc", tb)) tb.innerHTML = `<div class="tbc glass" role="group" aria-label="Views" data-n="${VIEWS.length}" data-pw="${VIEWS.length > 3 ? 64 : 72}"><span class="pill2"></span>${VIEWS.map(([k, l]) => `<button data-view="${k}" aria-pressed="${ST.view === k}">${ICON[k]}<span>${l}</span></button>`).join("")}</div><button class="tbf glass" id="filtb" aria-haspopup="dialog" aria-label="Sort and filter"></button>`;
   press("[data-view]", b => b.dataset.view === ST.view, tb);
   $("#filtb").innerHTML = ICON.menu + (fo ? `<b>${fo}</b>` : "");
   $$("[data-view]", tb).forEach(b => b.onclick = () => { if (ST.view === b.dataset.view) { window.scrollTo({top: 0, behavior: "smooth"}); return; } ST.view = b.dataset.view; save(); tabbar(); renderList(); window.scrollTo(0, 0); swapIn($("#lst")); });
   $("#filtb").onclick = filterSheet;
   slide($(".tbc", tb), !tb.dataset.on); tb.dataset.on = 1;
+}
+// ── WOWY (nba_onoff, docs/onoff/{TEAM}.json): with or without you. A teammate's production per 36 minutes with the
+// chosen player on the court and off it, this season, from every lineup the team has played: for a player who has not
+// missed a game, the only "without" there is. The team (the slate's), the player off (tonight's Out first, else the
+// most minutes) and the stat are the view's own (ST.wt, ST.wo, ST.ws); a tap on a teammate opens his page ──
+const WOWY = new Map();
+const WOWY_MIN = 1200;                    // seconds apart (20 min) before a teammate's split is shown as more than a small sample
+const WOWY_STATS = [["points", "Points"], ["usg", "Usage"], ["rebounds", "Rebounds"], ["assists", "Assists"], ["threes", "3PM"], ["pra", "PRA"],
+                    ["pts_reb", "P+R"], ["pts_ast", "P+A"], ["reb_ast", "R+A"], ["fga", "FGA"]];
+let WOWY_ME = null, WOWY_GO = false;     // the player whose prop page sent us here (toWowy): his row marked, scrolled to once
+const NHL_WOWY = [["points", "Points"], ["goals", "Goals"], ["assists", "Assists"], ["shots", "SOG"], ["attempts", "Attempts"],
+                  ["blocks", "Blocks"], ["hits", "Hits"], ["ppp", "PPP"], ["saves", "Saves"]];
+const wowyStats = () => SPORT === "nhl" ? NHL_WOWY : WOWY_STATS;
+// the With / Without sheet's shortcut: WOWY for his team with that teammate off the court, the prop's stat
+function toWowy(p, off) {
+  const g = gameOf(p.gid);
+  closeSheet();
+  Object.assign(ST, {wt: p.team, wo: String(off), q: ""}, wowyStats().some(x => x[0] === p.market) ? {ws: p.market} : {});
+  if (g && (ST.date !== g.date || (ST.gid !== "all" && ST.gid !== p.gid))) { ST.date = g.date; ST.gid = "all"; AUTO_DAY = false; }
+  WOWY_ME = p.pid; WOWY_GO = true;
+  // WOWY is drawn under the page first, so the page slides away to it (not to the list, swapped a moment later)
+  ST.view = "wowy"; render(); window.scrollTo(0, 0);
+  setTimeout(() => history.go(-Math.max(1, navDepth())), 60);
+  setTimeout(save, 480);                    // the list's own address, once the page has left
+}
+function wowyLoad(t) {                    // a team's file, again after 10 minutes (it is rebuilt every 20)
+  const k = SPORT + t, c = WOWY.get(k);
+  if (c && Date.now() - c.at < 600000) return c.p;
+  const p = getf(`${SPORT === "nhl" ? "nhlonoff" : "onoff"}/${t}.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+  WOWY.set(k, {at: Date.now(), p: p});
+  return p;
+}
+// the NHL's file (nhl_onoff): each player's time and stats in all and with y on the ice; without him is the rest. The
+// same shape as wowySplit's
+function wowyPairs(doc, y) {
+  const W = doc.with[String(y)] || {}, players = {}, zero = doc.stats.map(() => 0);
+  Object.keys(doc.toi).forEach(k => {
+    const tot = doc.toi[k], w = +k === y ? tot : W[k] || [0, zero];
+    players[+k] = {on: [w[0], w[1].slice()], off: [tot[0] - w[0], tot[1].map((v, i) => v - w[1][i])]};
+  });
+  const T = doc.total, on = doc.team_on[String(y)] || [0, 0, 0];
+  return {players: players, team: {on: on, off: [T[0] - on[0], T[1] - on[1], T[2] - on[2]]}};
+}
+// el's boxes ([element, key]) as they stand: {key: [left, top, width, height] from box's corner}, mid-move included
+function spots(box, els) {
+  const o = box.getBoundingClientRect(), at = new Map();
+  els.forEach(([e, k]) => { const r = e.getBoundingClientRect(); at.set(k, [r.left - o.left, r.top - o.top, r.width, r.height]); });
+  return at;
+}
+// the list's rows from what they showed to what they show: a teammate still on it keeps his row (his picture too) and
+// moves to his new place, his changed numbers fade over; a new one rises in, one who left fades where he was
+function wowyRows(wl, html, move) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  const key = n => n.dataset.vp || n.className, live = Array.from(wl.children).filter(n => !n.classList.contains("gone"));
+  const at = move ? spots(wl, live.map(n => [n, key(n)])) : null, was = new Map(live.map(n => [key(n), n])), fresh = [], faded = [];
+  let o = wl.firstChild;
+  Array.from(t.content.children).forEach(n => {
+    const m = was.get(key(n));
+    if (!m) { fresh.push(n); wl.insertBefore(n, o); return; }
+    was.delete(key(n));
+    if (move) $$(".lin,.ros,.rod", n).concat(n.dataset.vp ? [] : [n]).forEach(x => {
+      const y = x === n ? m : $("." + x.classList[0], m);
+      if (y && y.textContent !== x.textContent) faded.push(y); });
+    Array.from(n.attributes).forEach(a => { if (m.getAttribute(a.name) !== a.value) m.setAttribute(a.name, a.value); });
+    if (m.hasAttribute("style") && !n.hasAttribute("style")) m.removeAttribute("style");
+    morphKids(m, n);
+    if (m === o) o = o.nextSibling; else wl.insertBefore(m, o);
+  });
+  Array.from(wl.children).filter(n => n.classList.contains("gone")).forEach(n => n.remove());
+  was.forEach((n, k) => {
+    if (!move || !n.dataset.vp) { n.remove(); return; }
+    n.classList.add("gone"); n.style.top = at.get(k)[1] + "px"; delete n.dataset.vp; wl.appendChild(n);
+    const a = n.animate([{opacity: 1}, {opacity: 0}], {duration: 160, easing: "ease-out", fill: "forwards"}); a.finished.then(() => n.remove(), () => n.remove());
+  });
+  if (!move) return;
+  afterWrites(() => {
+    const kids = Array.from(wl.children).filter(n => !n.classList.contains("gone")), vh = window.innerHeight;
+    kids.forEach(n => { if (n._mv) { n._mv.cancel(); n._mv = null; } });
+    const now = spots(wl, kids.map(n => [n, key(n)])), y0 = wl.getBoundingClientRect().top, seen = y => y0 + y < vh + 80 && y0 + y > -160;
+    kids.forEach(n => {
+      const a = at.get(key(n)), b = now.get(key(n));
+      if (!a) { if (seen(b[1])) n.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: getComputedStyle(n).opacity, transform: "none"}], {duration: 300, easing: EASE}); return; }
+      const dy = a[1] - b[1];
+      if (Math.abs(dy) < 1 || (!seen(a[1]) && !seen(b[1]))) return;
+      // a place or so away: it glides there, solid; further: it fades in on its way (a whole list crossing over itself is a blur)
+      const near = Math.abs(dy) <= 100, o = +getComputedStyle(n).opacity;
+      if (near) n.classList.add("gld");
+      const mv = n._mv = n.animate(near ? [{transform: `translateY(${dy}px)`}, {transform: "none"}]
+        : [{opacity: 0, transform: `translateY(${dy > 0 ? 36 : -36}px)`}, {opacity: o, transform: "none"}], {duration: near ? 380 : 340, easing: EASE});
+      mv.finished.then(() => { if (n._mv === mv) { n._mv = null; n.classList.remove("gld"); } }, () => { if (!n._mv) n.classList.remove("gld"); });
+    });
+    faded.forEach(x => x.animate([{opacity: 0}, {opacity: 1}], {duration: 280, easing: "ease-out"}));
+  });
+}
+let WOWY_N = 0;                           // the latest draw: a slower team's file never lands over a later tap
+const WOWY_MODE = new Map();              // each chip's last badge (on the court or off), kept while it fades out
+function wowyView(swap) {
+  const el = $("#wov");
+  if (!el) return;
+  const n = ++WOWY_N;
+  const teams = D.games.filter(g => g.date === ST.date && (ST.gid === "all" || g.gid === ST.gid)).flatMap(g => [g.away, g.home]);
+  if (!teams.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
+  const t = teams.indexOf(ST.wt) >= 0 ? ST.wt : teams.indexOf(ST.team) >= 0 ? ST.team : teams[0];
+  // the team's pill answers the tap at once, its file in hand or not
+  const tl = $("#wtl", el);
+  if (tl && el.dataset.t !== t) { press("[data-wt]", b => b.dataset.wt === t, tl); slide(tl); el.classList.add("wait"); }
+  Promise.all([wowyLoad(t), playerIndex()]).then(([doc, idx]) => {
+    const el = $("#wov");
+    if (!el || ST.view !== "wowy" || n !== WOWY_N) return;
+    // how it moves: "first" (a skeleton until now) rises in; another team, its chips and list rise in; else (a teammate,
+    // on / off, a stat, a refresh) everything goes from where it is
+    const first = !$("#wtl", el), other = !first && el.dataset.t !== t, still = REDUCED || document.hidden, move = !first && !other && !still;
+    el.dataset.t = t;
+    const who = new Map((idx || []).map(r => [r[0], r]));
+    const nm = p => (who.get(p) || [, (doc && doc.names && doc.names[p]) || "#" + p])[1];
+    if (doc && doc.heads) Object.keys(doc.heads).forEach(k => { if (!D.heads[k]) D.heads[k] = doc.heads[k]; });   // the NHL's faces
+    const out = p => { const i = D.injuries[ST.date + "|" + p], s = i && i.official && i.official.status; return s === "Out" || s === "Doubtful"; };
+    const mins = new Map();
+    if (doc && doc.toi) Object.keys(doc.toi).forEach(p => mins.set(+p, doc.toi[p][0]));
+    else ((doc && doc.lineups) || []).forEach(L => L[0].forEach(p => mins.set(p, (mins.get(p) || 0) + L[1])));
+    // his team now (a player traded away keeps his lineups, not a place on the list), 30+ minutes, most first
+    const roster = [...mins.keys()].filter(p => (!who.get(p) || who.get(p)[2] === t) && mins.get(p) >= 1800).sort((a, b) => mins.get(b) - mins.get(a));
+    // who is off (or on) the court: one to three teammates (ST.wo, wowySel), the NHL one; none chosen: tonight's Out first
+    const hk = SPORT === "nhl", lim = hk ? 1 : 3;
+    let sel = wowySel(ST.wo).filter(s => roster.indexOf(s[0]) >= 0).slice(0, lim);
+    if (!sel.length && roster.length) sel = [[roster.find(out) || roster[0], false]];
+    const ys = sel.map(s => s[0]), y = ys[0];
+    const setSel = s => { ST.wo = s.map(x => x[0] + (x[1] ? "+" : "")).join(","); save(); wowyView(true); };
+    const WS = wowyStats();
+    const ws = WS.some(x => x[0] === ST.ws) ? ST.ws : WS.some(x => x[0] === ST.market) ? ST.market : "points";
+    const lab = WS.find(x => x[0] === ws)[1], parts = ws === "fga" ? ["fga"] : MARKET_PARTS[ws] || [ws];
+    const mpg = p => doc.gp && doc.gp[p] ? Math.round(mins.get(p) / 60 / doc.gp[p]) + (hk ? " TOI" : " mpg") : Math.round(mins.get(p) / 60) + " min";
+    const ice = hk ? "ice" : "court";
+    const chip = p => { const k = ys.indexOf(p), s = k >= 0 ? sel[k] : null;
+      if (s) WOWY_MODE.set(p, s[1]);
+      const on = !!WOWY_MODE.get(p);
+      return `<button class="lus" data-wo="${p}" aria-pressed="${!!s}"><s class="wyb${on ? " on" : ""}${s ? "" : " no"}"${s ? "" : ' aria-hidden="true"'}>${on ? "ON" : "OFF"}</s><span class="av">${head(p)}</span><b${fitw(lastName(nm(p)), 60, 12, 600)}>${esc(lastName(nm(p)))}</b><i>${out(p) ? '<em class="lq">OUT</em>' : mpg(p)}</i></button>`; };
+    const wm = $(".wym", el), wmH = wm ? wm.offsetHeight : 0, bits = m => $$(".wyt", m).flatMap(x => [[$("b", x), x.dataset.wp + "b"], [$(".mseg", x), x.dataset.wp + "s"]]);
+    const wmAt = wm && move ? spots(wm, bits(wm)) : null;
+    const html = `<nav class="mt rrl" aria-label="Team"><div class="mt-in" id="wtl"><span class="pill2"></span>${teams.map(x => `<button data-wt="${x}">${logo(x, "wtg")}${esc(x)}</button>`).join("")}</div></nav>` +
+      (roster.length ? `<div class="wyp" role="group" aria-label="${hk ? "On or off the ice" : "On or off the court, up to three"}">${roster.map(chip).join("")}</div>
+        <div class="wym${sel.length > 2 ? " w3" : ""}">${sel.map((s, i) => `<div class="wyt" data-wp="${s[0]}"><b>${esc(lastName(nm(s[0])))}</b><div class="seg mseg" role="group" aria-label="${esc(lastName(nm(s[0])))} on the ${ice}"><span class="pill2"></span><button data-wn="${i}" data-on="0" aria-pressed="${!s[1]}">Off</button><button data-wn="${i}" data-on="1" aria-pressed="${s[1]}">On</button></div></div>`).join("")}</div>
+        <nav class="mt rrl" aria-label="Stat"><div class="mt-in" id="wsl"><span class="pill2"></span>${WS.map(([k, l]) => `<button data-ws="${k}">${l}</button>`).join("")}</div></nav>` : "") +
+      `<div id="wol"></div>`;
+    if (first) el.innerHTML = html; else morph(el, html);
+    el.classList.remove("wait");
+    $$("[data-wt]", el).forEach(b => b.onclick = () => { if (b.getAttribute("aria-pressed") !== "true") { ST.wt = b.dataset.wt; ST.wo = ""; WOWY_ME = null; save(); wowyView(true); } });
+    // a chip: tapped in, off the court (a fourth replaces the third; the NHL's one replaces his); tapped again, out (not the last)
+    $$("[data-wo]", el).forEach(b => b.onclick = () => {
+      const p = +b.dataset.wo, k = ys.indexOf(p);
+      if (k >= 0) { if (sel.length > 1) setSel(sel.filter((_, i) => i !== k)); return; }
+      setSel(sel.slice(0, lim - 1).concat(sel.length < lim ? sel.slice(lim - 1) : [], [[p, false]]));
+    });
+    $$("[data-wn]", el).forEach(b => b.onclick = () => { const i = +b.dataset.wn, on = b.dataset.on === "1";
+      if (sel[i] && sel[i][1] !== on) setSel(sel.map((s, j) => j === i ? [s[0], on] : s)); });
+    $$("[data-ws]", el).forEach(b => b.onclick = () => { if (b.dataset.ws !== ws) { ST.ws = b.dataset.ws; save(); wowyView(true); } });
+    // each rail scrolled to its pressed button, once the list below is written too (one layout)
+    const centre = rl => { const b = $('[aria-pressed="true"]', rl), x = rl.scrollLeft;
+      if (b && (b.offsetLeft < x || b.offsetLeft + b.offsetWidth > x + rl.clientWidth)) railTo(rl, !first); };
+    [["#wtl", "[data-wt]", b => b.dataset.wt === t], ["#wsl", "[data-ws]", b => b.dataset.ws === ws]].forEach(([r, sl, on]) => {
+      const rl = $(r, el); if (!rl) return;
+      press(sl, on, rl); slide(rl, first || !$(".pill2", rl).style.width); afterWrites(() => centre(rl));
+    });
+    $$(".wym .mseg", el).forEach(m => slide(m, !$(".pill2", m).style.width));
+    const wy = $(".wyp", el), wm1 = $(".wym", el), wl = $("#wol", el);
+    if (wy) afterWrites(() => { if (other) wy.scrollLeft = 0; centre(wy); });
+    if (first) { if (!$("#lst").getAnimations().length) swapIn(el); } else if (other) [wy, wm1, wl].forEach(swapIn);
+    else if (wmAt && wm1) {                 // the Off / On switches glide to their new places as a teammate joins or leaves
+      afterWrites(() => {
+        const now = spots(wm1, bits(wm1));
+        bits(wm1).forEach(([e, k]) => {
+          const a = wmAt.get(k), b = now.get(k);
+          if (e._mv) { e._mv.cancel(); e._mv = null; }
+          if (!a) { e.animate([{opacity: 0, transform: "scale(.94)"}, {opacity: 1, transform: "none"}], {duration: 260, delay: 120, easing: EASE, fill: "backwards"}); return; }
+          if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1) return;
+          const w = k.slice(-1) === "s" ? [{width: a[2] + "px"}, {width: b[2] + "px"}] : [{}, {}];
+          const dx = a[0] - b[0] + (w[0].width && !wm1.classList.contains("w3") ? a[2] - b[2] : 0);     // beside its name, it grows leftward
+          e._mv = e.animate([{transform: `translate(${dx}px,${a[1] - b[1]}px)`, ...w[0]}, {transform: "none", ...w[1]}], {duration: 360, easing: EASE});
+        });
+      });
+      resize(wm1, () => {}, wmH);
+    }
+    if (!doc || !roster.length) { wl.innerHTML = '<div class="empty"><b>No lineups yet</b></div>'; return; }
+    const at = {}; doc.stats.forEach((k, i) => { at[k] = i; });
+    // "in": the time they are where they are wanted; "out": the rest of the team's time
+    const sp = doc.with ? (() => { const r = wowyPairs(doc, y), a = sel[0][1] ? "on" : "off", z = sel[0][1] ? "off" : "on", P = {};
+        Object.keys(r.players).forEach(k => { P[k] = {"in": r.players[k][a], out: r.players[k][z]}; });
+        return {players: P, team: {"in": r.team[a], out: r.team[z]}}; })()
+      : wowyCombo(doc.lineups, sel, doc.stats.length, ["fga", "fta", "tov"].map(k => at[k]));
+    // Usage: his share of the possessions his five used (usgOf), not a per-36 count
+    const ug = ws === "usg", use = ["fga", "fta", "tov"].map(k => at[k]);
+    const rate = s => ug ? usgOf(s, use) : s[0] ? parts.reduce((a, k) => a + s[1][at[k]], 0) / s[0] * (hk ? 3600 : 2160) : null;      // per 36 (NHL: per 60)
+    const net = s => s[0] ? (s[1] - s[2]) / s[0] * (hk ? 3600 : 2880) : null, sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+    const per = ug ? "%" : hk ? "per 60" : "per 36", PER = ug ? "USG%" : hk ? "PER 60" : "PER 36";
+    const mm = s => String(Math.round(s / 60)).replace(/\B(?=(\d{3})+$)/g, ",");   // 1,234 (toLocaleString is slow a row)
+    const q = ST.q.trim().toLowerCase(), si = doc.stats.indexOf("saves");
+    // the NHL: the skaters' stats list the skaters, saves the goalies (a goalie not on the slate: his saves say so)
+    const gk = p => (who.get(p) || [])[3] === "G" || (si >= 0 && !!doc.toi && !!doc.toi[p] && doc.toi[p][1][si] > 0);
+    const rows = roster.filter(p => ys.indexOf(p) < 0 && sp.players[p] && (!hk || gk(p) === (ws === "saves")) && (!q || nm(p).toLowerCase().indexOf(q) >= 0)).map(p => {
+      const o = sp.players[p], a = rate(o.in), b = rate(o.out);
+      return {p: p, a: a, b: b, inS: o.in[0], outS: o.out[0], d: a !== null && b !== null ? a - b : null};
+    });
+    const sure = r => r.d !== null && r.outS >= WOWY_MIN && r.inS >= WOWY_MIN;
+    rows.sort((a, b) => (sure(b) - sure(a)) || (sure(a) ? b.d - a.d : b.inS - a.inS));
+    // the words: one ("without Brunson", against "With") or more ("without Brunson & Towns", "with Hart, without Towns & Bridges", against "Rest")
+    const T = sp.team, L = s => esc(lastName(nm(s[0]))), one = sel.length === 1, s0 = sel[0];
+    const ons = sel.filter(s => s[1]), offs = sel.filter(s => !s[1]), and = a => a.length < 2 ? a.map(L).join("") : a.slice(0, -1).map(L).join(", ") + " & " + L(a[a.length - 1]);
+    const filt = one ? `${s0[1] ? "with" : "without"} ${L(s0)}`
+      : !offs.length ? `with ${and(sel)}` : !ons.length ? `without ${and(sel)}` : `with ${and(ons)}, without ${and(offs)}`;
+    const base = one ? (s0[1] ? "Without" : "With") : "Rest";
+    const title = one ? `<b>${esc(nameOf(nm(y)))}</b> ${s0[1] ? "on" : "off"} the ${ice} ${mm(T.in[0])} min, ${s0[1] ? "off" : "on"} ${mm(T.out[0])}`
+      : `<b>${filt.charAt(0).toUpperCase() + filt.slice(1)}</b> ${mm(T.in[0])} min, the rest ${mm(T.out[0])}`;
+    const wyWhy = r => `${r.inS ? `${mm(r.inS)} min ${one ? filt : "then"} · ${mm(r.outS)} ${base.toLowerCase()}` : `Never on the ${ice} ${filt}`}${sure(r) || !r.inS ? "" : " · small sample"}`;
+    const nets = net(T.in) !== null && net(T.out) !== null ? ` · ${esc(t)} ${sgn(net(T.in))} ${one ? (s0[1] ? "with him" : "without him") : "then"}, ${sgn(net(T.out))} ${one ? (s0[1] ? "without" : "with") : "the rest"} (net ${hk ? "goals per 60" : "per 48"})` : "";
+    wowyRows(wl, `<div class="wyh">${title}${nets}</div>
+      <div class="lhd wyl"><span>${rows.length} teammates · ${esc(lab)} ${per}</span><span>${base} → ${filt}</span></div>` +
+      (rows.length ? rows.map(r => `<button class="pr ir ir0 ror${sure(r) ? "" : " wys"}${r.p === WOWY_ME ? " wme" : ""}" data-vp="${r.p}"${rosH(wyWhy(r))}><span class="av">${head(r.p)}</span><div class="who"><div class="nm">${esc(nameOf(nm(r.p)))}<span class="cd">${esc(t)}</span></div>
+        <div class="lin">${r.b === null ? "—" : r.b.toFixed(1)} → <b>${r.a === null ? "—" : r.a.toFixed(1)}</b> ${ug ? "% usage" : esc(lab.toLowerCase())}</div>
+        <div class="ros">${esc(wyWhy(r))}</div></div>
+        ${r.d === null ? "" : `<span class="rod ${r.d >= 0 ? "up" : "dn"}">${r.d >= 0 ? "▲" : "▼"}${Math.abs(r.d).toFixed(1)}<i>${PER}</i></span>`}</button>`).join("")
+      : '<div class="empty"><b>No teammates</b></div>'), move);
+    const me = $(".wme", wl);
+    if (me && WOWY_GO) { WOWY_GO = false; requestAnimationFrame(() => me.scrollIntoView({block: "center", behavior: REDUCED || CUR ? "auto" : "smooth"})); }
+  });
 }
 function bindTop() {
   const q = $("#q"), sx = q.closest(".sx"), qx = $("#qx");
@@ -1563,12 +2275,17 @@ function bindTop() {
   $("#dvpb").onclick = () => dvpSheet();
 }
 function bindHead() {
-  $$("[data-market]").forEach(b => b.onclick = () => { if (ST.market === b.dataset.market) return; ST.market = b.dataset.market; save(); press("[data-market]", x => x === b); slide($("#mtl")); renderList(); swapIn($("#lst")); });
+  $$("[data-market]").forEach(b => b.onclick = () => { if (ST.market === b.dataset.market) return; ST.market = b.dataset.market; save(); press("[data-market]", x => x === b); slide($("#mtl")); renderList(); swapIn($("#lst")); afterWrites(() => railTo($("#mtl"), true)); });
   const gcs = $("#gcs");
-  $$("[data-gid]", gcs).forEach(b => b.onclick = () => { ST.gid = ST.gid === b.dataset.gid ? "all" : b.dataset.gid; save(); press("[data-gid]", x => x.dataset.gid === ST.gid, gcs); renderList(); swapIn($("#lst")); });
+  const toDay = (d, gid) => { AUTO_DAY = false; ST.date = d; ST.gid = gid; save(); render(); swapIn($("#lst"));
+    const on = $('.gc[aria-pressed="true"]', gcs); afterWrites(() => { gcs.scrollLeft = on ? on.offsetLeft - 60 : 0; }); };
+  $$("[data-gid]", gcs).forEach(b => b.onclick = () => {
+    if (b.dataset.gd && b.dataset.gd !== ST.date) return toDay(b.dataset.gd, b.dataset.gid);
+    ST.gid = ST.gid === b.dataset.gid ? "all" : b.dataset.gid; save(); press("[data-gid]", x => x.dataset.gid === ST.gid, gcs); renderList(); swapIn($("#lst")); });
+  $$("[data-date]", gcs).forEach(b => b.onclick = () => toDay(b.dataset.date, "all"));
   $("#dayb").onclick = daySheet;
 }
-function resetFilters() { Object.assign(ST, {team: "all", book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", q: "", gid: "all"}); const q = $("#q"); if (q) { q.value = ""; q.closest(".sx").classList.remove("has"); $("#qx").hidden = true; } save(); render(); }
+function resetFilters() { Object.assign(ST, {team: "all", book: "all", lmin: "", lmax: "", omin: "", omax: "", watch: "", trend: "", moved: "", q: "", gid: "all"}); const q = $("#q"); if (q) { q.value = ""; q.closest(".sx").classList.remove("has"); $("#qx").hidden = true; } save(); render(); }
 // ── sheets ──
 let SHEET_FOCUS = null, SHEET_T = null, SHEET_N = 0;
 function openSheet(html, bind) {
@@ -1586,7 +2303,7 @@ function openSheet(html, bind) {
   const go = () => {
     if (s.hidden || s.classList.contains("on")) return;
     s.classList.add("on"); sc.classList.add("on");
-    if (!REDUCED && !document.hidden) s.animate([{transform: "translateY(100%)"}, {transform: "none"}], {duration: 420, easing: EASE});
+    if (!REDUCED && !document.hidden) glide(s, "Y", "none", 420);
   };
   requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 150);
   const f = TOUCH ? s : s.querySelector("button, select, input, [tabindex]"); if (f) f.focus({preventScroll: true});
@@ -1594,13 +2311,13 @@ function openSheet(html, bind) {
 function closeSheet() {
   const s = $("#sheet"), sc = $("#scrim");
   if (s.hidden || s.dataset.closing) return;
-  const from = s.style.transform || "none";
   s.dataset.closing = 1;
+  const out = REDUCED || document.hidden ? null : glide(s, "Y", "off", 340);      // from where it is: at rest, dragged, or still rising
   s.classList.remove("on"); sc.classList.remove("on"); s.style.transform = "";
   const n = SHEET_N, done = () => { if (n !== SHEET_N || !s.dataset.closing) return; delete s.dataset.closing; s.hidden = sc.hidden = true; s.innerHTML = ""; };
   // the timer also ends it where animations are held (a background tab), so a clear scrim can never be left blocking taps
-  if (REDUCED || document.hidden) done();
-  else { s.animate([{transform: from}, {transform: "translateY(100%)"}], {duration: 340, easing: EASE}).finished.then(done, done); SHEET_T = setTimeout(done, 400); }
+  if (!out) done();
+  else { out.finished.then(done, done); SHEET_T = setTimeout(done, 400); }
   if (!TOUCH && SHEET_FOCUS && document.body.contains(SHEET_FOCUS)) SHEET_FOCUS.focus({preventScroll: true});
 }
 // drag a sheet down from its top (or anywhere once it is scrolled to the top) to dismiss it
@@ -1614,14 +2331,14 @@ function sheetDrag() {
   s.addEventListener("touchmove", e => {
     if (y0 === null) return;
     dy = e.touches[0].clientY - y0;
-    if (!live && dy > 6 && s.scrollTop <= 0) { live = true; s.classList.add("drag"); }
+    if (!live && dy > 6 && s.scrollTop <= 0) { live = true; s.classList.add("drag"); $("#scrim").style.transition = "none"; }
     if (live) { e.preventDefault(); s.style.transform = `translateY(${Math.max(0, dy)}px)`; $("#scrim").style.opacity = Math.max(0, 1 - dy / 400); }
   }, {passive: false});
   const end = e => {
     if (y0 === null) return;
     y0 = null;
     if (!live) return;
-    s.classList.remove("drag"); $("#scrim").style.opacity = "";
+    s.classList.remove("drag"); $("#scrim").style.transition = $("#scrim").style.opacity = "";
     const v = dy / Math.max(1, e.timeStamp - t0);
     if (dy > 110 || v > .45) closeSheet();
     else { const from = s.style.transform; s.style.transform = ""; if (!REDUCED) s.animate([{transform: from}, {transform: "none"}], {duration: 300, easing: EASE}); }
@@ -1629,31 +2346,31 @@ function sheetDrag() {
   s.addEventListener("touchend", end); s.addEventListener("touchcancel", end);
 }
 function filterSheet() {
-  const dr = Object.assign({}, ST), teams = {};
+  const dr = Object.assign({}, ST, {sort: sortKey(ST.sort)}), teams = {};
   D.props.forEach(p => { if ((gameOf(p.gid) || {}).date === ST.date && p.team) teams[p.team] = 1; });
-  const opt = (v, lab, cur) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(lab)}</option>`;
   openSheet(`<h2 id="sht">Sort &amp; filter</h2>
-    <div class="sg"><span>Side</span><div class="seg" role="group" aria-label="Side"><button data-sd="over" aria-pressed="${dr.side === "over"}">Over</button><button data-sd="under" aria-pressed="${dr.side === "under"}">Under</button></div></div>
-    <div class="sg"><span>Show</span><div class="seg" role="group" aria-label="Show"><button data-wl="" aria-pressed="${!dr.watch}">All</button><button data-wl="1" aria-pressed="${!!dr.watch}">${ICON.star}Watchlist</button></div></div>
-    <div class="sg"><span>Sort by</span><div class="chips">${SORTS.map(([k, lab]) => `<button class="chip" data-sort="${k}" aria-pressed="${k === dr.sort}">${lab.replace(" hit rate", "").replace("Head-to-head", "H2H")}<span class="ar">${k === dr.sort ? (dr.dir === "desc" ? " ↓" : " ↑") : ""}</span></button>`).join("")}</div></div>
-    <label class="fl"><span>Team</span><select id="f-team">${opt("all", "All teams", dr.team)}${Object.keys(teams).sort().map(t => opt(t, t, dr.team)).join("")}</select></label>
-    <label class="fl"><span>Sportsbook</span><select id="f-book">${opt("all", "Both", dr.book)}${opt("fd", "FanDuel", dr.book)}${opt("dk", "DraftKings", dr.book)}</select></label>
-    <div class="two"><label class="fl"><span>Line from</span><input id="f-lmin" type="number" inputmode="decimal" step="0.5" value="${esc(dr.lmin)}"></label>
-    <label class="fl"><span>Line to</span><input id="f-lmax" type="number" inputmode="decimal" step="0.5" value="${esc(dr.lmax)}"></label></div>
-    <div class="two"><label class="fl"><span>Odds from</span><input id="f-omin" type="number" inputmode="numeric" placeholder="-200" value="${esc(dr.omin)}"></label>
-    <label class="fl"><span>Odds to</span><input id="f-omax" type="number" inputmode="numeric" placeholder="+150" value="${esc(dr.omax)}"></label></div>
+    <div class="sg"><span>Side</span><div class="seg" role="group" aria-label="Side"><span class="pill2"></span><button data-sd="over" aria-pressed="${dr.side === "over"}">Over</button><button data-sd="under" aria-pressed="${dr.side === "under"}">Under</button></div></div>
+    <div class="sg"><span>Sportsbook</span><div class="seg" role="group" aria-label="Sportsbook"><span class="pill2"></span>${[["all", "Both"], ["fd", "FanDuel"], ["dk", "DraftKings"]].map(([k, lab]) => `<button data-fb="${k}" aria-pressed="${dr.book === k}">${lab}</button>`).join("")}</div></div>
+    <div class="sg"><span>Show only</span><div class="chips">${[["watch", ICON.star + "Watchlist"], ["trend", "Trending"], ["moved", "Line moved"]].map(([k, lab]) => `<button class="chip" data-only="${k}" aria-pressed="${!!dr[k]}">${lab}</button>`).join("")}</div></div>
+    <div class="sg"><span>Sort by</span><div class="chips">${SORTS.filter(([k]) => k !== "cup" || cupSort()).map(([k, lab]) => `<button class="chip" data-sort="${k}" aria-pressed="${k === dr.sort}">${lab.replace(" hit rate", "").replace("Head-to-head", "H2H")}<span class="ar">${k === dr.sort ? (dr.dir === "desc" ? " ↓" : " ↑") : ""}</span></button>`).join("")}</div></div>
+    <div class="sg"><span>Team</span><div class="chips frl2">${["all"].concat(Object.keys(teams).sort()).map(t => `<button class="chip" data-ft="${esc(t)}" aria-pressed="${dr.team === t}">${t === "all" ? "All" : logo(t, "") + esc(t)}</button>`).join("")}</div></div>
+    <div class="two">${[["l", "Line", "decimal", ' step="0.5"', "Min", "Max"], ["o", "Odds", "numeric", "", "-200", "+150"]].map(([k, lab, im, st, a, b]) => `<div class="sg"><span>${lab}</span><div class="seg frg"><input id="f-${k}min" type="number" inputmode="${im}"${st} placeholder="${a}" aria-label="${lab} from" value="${esc(dr[k + "min"])}"><i>to</i><input id="f-${k}max" type="number" inputmode="${im}"${st} placeholder="${b}" aria-label="${lab} to" value="${esc(dr[k + "max"])}"></div></div>`).join("")}</div>
     <div class="acts stk"><button class="btn" id="f-reset">Reset</button><button class="btn pri" id="f-ok"></button></div>`, s => {
-    const read = () => { dr.team = $("#f-team", s).value; dr.book = $("#f-book", s).value; ["lmin", "lmax", "omin", "omax"].forEach(k => dr[k] = $("#f-" + k, s).value); };
-    const upd = () => { read(); const f = favs(), n = sortProps(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book).length; $("#f-ok", s).textContent = ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
-    $$("[data-sd]", s).forEach(b => b.onclick = () => { dr.side = b.dataset.sd; press("[data-sd]", x => x === b, s); upd(); });
-    $$("[data-wl]", s).forEach(b => b.onclick = () => { dr.watch = b.dataset.wl; press("[data-wl]", x => x === b, s); upd(); });
+    s.dataset.kind = "filt";
+    const segs = now => $$(".seg", s).forEach(b => slide(b, now)), read = () => { ["lmin", "lmax", "omin", "omax"].forEach(k => dr[k] = $("#f-" + k, s).value); };
+    const upd = () => { read(); const f = favs(), n = sortProps(onlyShow(filterProps(D.props, Object.assign({}, dr, {market: ALL_TABS.indexOf(dr.market) >= 0 ? "all" : dr.market}), gameOf, logsOf).filter(p => !dr.watch || f.indexOf(p.pid) >= 0), dr), dr.sort, dr.dir, logsOf, dr.side, D.season, dr.book, D.cup).length; $("#f-ok", s).textContent = ALL_TABS.indexOf(ST.market) >= 0 ? "Apply" : `Show ${n} prop${n === 1 ? "" : "s"}`; };
+    $$("[data-sd]", s).forEach(b => b.onclick = () => { dr.side = b.dataset.sd; press("[data-sd]", x => x === b, s); segs(); upd(); });
+    $$("[data-fb]", s).forEach(b => b.onclick = () => { dr.book = b.dataset.fb; press("[data-fb]", x => x === b, s); segs(); upd(); });
+    $$("[data-ft]", s).forEach(b => b.onclick = () => { dr.team = b.dataset.ft; press("[data-ft]", x => x === b, s); upd(); });
+    const tr = $(".frl2", s), t0 = $('[aria-pressed="true"]', tr); segs(true); if (t0) tr.scrollLeft = t0.offsetLeft - 60;
+    $$("[data-only]", s).forEach(b => b.onclick = () => { const k = b.dataset.only; dr[k] = dr[k] ? "" : "1"; b.setAttribute("aria-pressed", !!dr[k]); upd(); });
     $$("[data-sort]", s).forEach(b => b.onclick = () => {
       const k = b.dataset.sort;
       if (k === dr.sort) dr.dir = dr.dir === "desc" ? "asc" : "desc"; else { dr.sort = k; dr.dir = k === "player" || k === "line" ? "asc" : "desc"; }
       press("[data-sort]", x => x.dataset.sort === dr.sort, s); $$("[data-sort] .ar", s).forEach(a => a.textContent = a.parentNode.dataset.sort === dr.sort ? (dr.dir === "desc" ? " ↓" : " ↑") : "");
     });
-    $$("select,input", s).forEach(e => e.onchange = e.oninput = upd);
-    $("#f-ok", s).onclick = () => { read(); Object.assign(ST, {side: dr.side, sort: dr.sort, dir: dr.dir, team: dr.team, book: dr.book, lmin: dr.lmin, lmax: dr.lmax, omin: dr.omin, omax: dr.omax, watch: dr.watch}); save(); closeSheet(); renderList(); tabbar(); };
+    $$("input", s).forEach(e => e.onchange = e.oninput = upd);
+    $("#f-ok", s).onclick = () => { read(); Object.assign(ST, {side: dr.side, sort: dr.sort, dir: dr.dir, team: dr.team, book: dr.book, lmin: dr.lmin, lmax: dr.lmax, omin: dr.omin, omax: dr.omax, watch: dr.watch, trend: dr.trend, moved: dr.moved}); save(); closeSheet(); renderList(); tabbar(); };
     $("#f-reset", s).onclick = () => { Object.assign(ST, {side: "over", sort: "hit10", dir: "desc"}); closeSheet(); resetFilters(); };
     upd();
   });
@@ -1678,13 +2395,13 @@ function scoreSheet() {
   openSheet('<h2 id="sht">Scorecard <span class="tg tf">NOT A BET</span></h2><div class="note" style="font-size:14px">Loading…</div>', () => {});
   const s = $("#sheet"), n = SHEET_N;
   s.dataset.kind = "score";
-  const fill = html => { if (SHEET_N === n && !s.hidden) { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Scorecard <span class="tg tf">NOT A BET</span></h2>' + html; const d = $("#sc-ok", s); if (d) d.onclick = closeSheet; } };
+  const fill = html => { if (SHEET_N === n && !s.hidden) { sheetSize(s, () => { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Scorecard <span class="tg tf">NOT A BET</span></h2>' + html; }); const d = $("#sc-ok", s); if (d) d.onclick = closeSheet; } };
   const pc = x => (x * 100).toFixed(1) + "%";
-  fetch("nba_research_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
+  getf(SPORT + "_research_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
     if (!j.props) { fill('<div class="empty"><b>No graded games yet</b></div><div class="acts stk"><button class="btn pri" id="sc-ok">Done</button></div>'); return; }
     const b = j.brier || {};
-    const rows = j.signals.map(x => `<div class="scr"><div><b>${esc(x.signal)}</b><i class="vd ${x.verdict === "helps" ? "g" : x.verdict === "hurts" ? "r" : ""}">${esc(x.verdict)}</i></div><div class="num">${x.n || "–"}</div><div class="num">${x.n ? `${pc(x.rate)}<span>vs ${pc(x.implied)}</span>` : "–"}</div><div class="num ${x.roi > 0 ? "up" : x.roi < 0 ? "mu" : ""}">${x.n ? (x.roi > 0 ? "+" : "") + pc(x.roi) : "–"}</div></div>`).join("");
-    fill(`<div class="ssl">${j.props.toLocaleString()} props · ${j.nights} nights · ${esc(j.from.slice(5).replace("-", "/"))}–${esc(j.to.slice(5).replace("-", "/"))}</div>
+    const rows = j.signals.filter(x => x.signal !== "Value > 0").map(x => `<div class="scr"><div><b>${esc(x.signal)}</b><i class="vd ${x.verdict === "helps" ? "g" : x.verdict === "hurts" ? "r" : ""}">${esc(x.verdict)}${x.followed !== undefined ? ` · followed ${pc(x.followed)}` : ""}</i></div><div class="num">${x.n || "–"}</div><div class="num">${x.n ? `${pc(x.rate)}<span>vs ${pc(x.implied)}</span>` : "–"}</div><div class="num ${x.roi > 0 ? "up" : x.roi < 0 ? "mu" : ""}">${x.n ? (x.roi > 0 ? "+" : "") + pc(x.roi) : "–"}</div></div>`).join("");
+    fill(`<div class="ssl">${j.props.toLocaleString()} props · ${j.nights} ${esc(j.nights_label || "nights")} · ${esc(j.from.slice(5).replace("-", "/"))}–${esc(j.to.slice(5).replace("-", "/"))}</div>
       <div class="scr hd"><div>Signal</div><div class="num">Picks</div><div class="num">Won</div><div class="num">Return</div></div>${rows}
       <div class="sg"><span>Accuracy · lower is better</span></div><div class="kv"><span>Price</span><b class="num">${b["price (no-vig)"]}</b></div><div class="kv"><span>L10 hit rate</span><b class="num">${b["L10 hit rate"]}</b></div><div class="kv"><span>Coin flip</span><b class="num">${b["coin flip"]}</b></div>
       <div class="acts stk"><button class="btn pri" id="sc-ok">Done</button></div>`);
@@ -1692,6 +2409,7 @@ function scoreSheet() {
 }
 function leagueSheet() {
   if (SPORT === "nfl") return nflLeagueSheet();
+  if (SPORT === "nhl") return nhlLeagueSheet();
   const b = D.sources.books, bk = k => b[k] ? (b[k].stale ? `${Math.round(b[k].age_min)} min old` : "live") : "—";
   openSheet(`<h2 id="sht">Pickz</h2><div class="kv"><span>League</span><b>NBA ✓</b></div>
     <div class="kv"><span>Props updated</span><b id="upd">${ago(D.generated_at)}</b></div>
@@ -1712,7 +2430,7 @@ function dvpSheet(grp, mkt) {
   const t = (tbl[grp] || {})[mkt] || {}, order = Object.keys(t).sort((a, b) => t[b] - t[a]);
   const rows = order.map(team => { const r = t[team], cl = {good: "up", bad: "dn", mid: "md"}[rankCls(r, n, "over")];
     const val = ((rk.val || {})[grp] || {})[mkt] || {};
-    return `<div class="dvt"><b class="${cl}">${ord(r)}</b><span>${logo(team, "").replace("<img ", '<img loading="lazy" ')}${esc((TEAMS[team] || [team])[0])}</span><span>${val[team] !== undefined ? `<em class="dvv">${r1(val[team])}</em>` : ""}${team}</span></div>`; }).join("");
+    return `<div class="dvt"><b class="${cl}">${ord(r)}</b><span>${logo(team, "").replace("<img ", '<img loading="lazy" ')}${esc((TEAMS[team] || [team])[0])}</span><span>${val[team] !== undefined ? `<em class="dvv">${SPORT === "nhl" ? (+val[team]).toFixed(1) : r1(val[team])}</em>` : ""}${team}</span></div>`; }).join("");
   const html = `<h2 id="sht">Defense vs Position</h2>
     <div class="seg" role="group" aria-label="Position">${DVP_GRPS().map(([k, l]) => `<button data-dg="${k}" aria-pressed="${k === grp}">${l}</button>`).join("")}</div>
     <div class="chips">${mks.map(m => `<button class="chip" data-dm="${m}" aria-pressed="${m === mkt}">${TAB[m]}</button>`).join("")}</div>
@@ -1723,7 +2441,7 @@ function dvpSheet(grp, mkt) {
     $("#dv-ok", s).onclick = closeSheet;
   };
   const redraw = (g2, m2) => { const s = $("#sheet"), y = s.scrollTop; dvpSheet(g2, m2); s.scrollTop = y; };
-  if (!$("#sheet").hidden && $("#sheet").dataset.kind === "dvp") { $("#sheet").innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; bind($("#sheet")); }
+  if (!$("#sheet").hidden && $("#sheet").dataset.kind === "dvp") { sheetSize($("#sheet"), () => morph($("#sheet"), '<div class="grab" aria-hidden="true"></div>' + html)); bind($("#sheet")); }
   else { openSheet(html, bind); $("#sheet").dataset.kind = "dvp"; }
 }
 // ── player page ──
@@ -1737,14 +2455,14 @@ function allLines(p) {
 const VPL = new Map();
 let PIDX = null, VP = new Map(), SRCH_N = 0;
 function playerIndex() {
-  if (SPORT === "nfl") return Promise.resolve(nflIndex());
-  if (!PIDX) PIDX = fetch("player/index.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => j ? j.players : []);
+  if (SPORT !== "nba") return Promise.resolve(nflIndex());
+  if (!PIDX) PIDX = getf("player/index.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => j ? j.players : []);
   return PIDX;
 }
 function playerLoad(pid) {
-  if (SPORT === "nfl") return nflPlayerLoad(pid);
+  if (SPORT !== "nba") return nflPlayerLoad(pid);
   if (VPL.has(pid)) return Promise.resolve(VPL.get(pid));
-  return fetch(`player/${pid}.json`).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => { VPL.set(pid, j); return j; });
+  return getf(`player/${pid}.json`).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => { VPL.set(pid, j); return j; });
 }
 // a prop by id, or a player page: "v|<pid>|<market>" (his next game on the slate, if any, for the opponent and ranks)
 function propFor(id) {
@@ -1755,7 +2473,10 @@ function propFor(id) {
   if (!v || !NAME[market]) return null;
   const g = D.games.filter(x => (x.home === v.team || x.away === v.team) && x.state !== "final" && x.state !== "postponed")
     .sort((a, b) => a.tip < b.tip ? -1 : 1)[0];
-  const opp = g ? (g.home === v.team ? g.away : g.home) : null, grp = MU_GROUP(v.pos), rk = g ? (D.ranks || {})[g.date] || {} : {};
+  const opp = g ? (g.home === v.team ? g.away : g.home) : null, rk = g ? (D.ranks || {})[g.date] || {} : {};
+  // his spot in the game's lineup, else his usual one, as nba_research.tonight_spots
+  const st = SPORT === "nba" && g ? (((D.lineups || {})[g.date + "|" + v.team] || {}).starters || []).find(x => x[0] === pid) : null;
+  const spot = st && st[2] || v.pos, grp = SPORT === "nba" && GRPN[spot] ? spot : MU_GROUP(v.pos);
   const vp = {id: id, v: true, gid: g ? g.gid : "none:" + v.team, pid: pid, market: market, player: v.name, team: v.team, opp: opp,
     home: g ? g.home === v.team : null, books: {}, main: null, hist: {}, proj: null, flag: null, live: null, summary: null,
     ctx: {pos: v.pos, group: grp, teams: rk.teams || 0, rank_n: g && rk.n ? rk.n[opp] : null,
@@ -1794,19 +2515,21 @@ function openProp(id, push) {
   const same = was && who(CUR) === who(id);              // another stat of the same player: his filters and window stay
   CUR = id;
   if (fresh) Object.assign(DT, {line: p.v ? vLine(p) : p.main !== null ? p.main : allLines(p)[0], fresh: null}, same ? {} : {
-                                 win: windowed(logsOf(p), "season", D.season).length ? "season" : "l10", home: null, starter: null, blow: null,
-                                 result: null, rest: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []});
+                                 win: windowed(logsOf(p), "season", D.season).length ? "season" : "l10", home: null, starter: null, blow: null, fav: null, wind: null,
+                                 result: null, rest: null, cup: null, cupWin: null, ranges: {}, without: {}, with: {}, def: false,
+                                 open: {}, ovs: [], q: null, qFrom: null});
+  if (fresh && same && DT.q) { DT.qFrom = DT.line; DT.line = quarterLine(DT.line); }   // the quarter stays: its line too
   if (push !== false) history.pushState({p: id, d: navDepth() + 1}, "", hashState());
   const pg = $("#pg");
   pg.hidden = false;                        // (off-screen until it slides in; it must lay out for the pills to measure)
-  if (fresh) { renderProp(was ? undefined : "open"); pg.scrollTop = 0; }
+  if (fresh) { renderProp(was ? undefined : "open"); afterWrites(() => { pg.scrollTop = 0; }); }
   if (was) return;
   // the page lays out off-screen for a frame, then slides in as a Web Animation (on the compositor, no forced layout);
   // the timer covers a background tab, where no frames come
   const go = () => {
     if (!CUR || pg.classList.contains("on")) return;
     pg.classList.add("on"); $(".shade").classList.add("on");
-    if (!REDUCED && !document.hidden) pg.animate([{transform: "translateX(100%)"}, {transform: "none"}], {duration: 440, easing: EASE});
+    if (!REDUCED && !document.hidden) glide(pg, "X", "none", 440);
   };
   requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 150);
   if (!TOUCH) setTimeout(() => { const b = $("#pg .bk"); if (b) b.focus({preventScroll: true}); }, 50);
@@ -1820,10 +2543,11 @@ const swapIn = el => { if (el && !REDUCED && !document.hidden) el.animate([{opac
 function closeProp(instant) {
   const pg = $("#pg"), sh = $(".shade");
   clearTimeout(PX && PX.lazy);
-  const done = () => { if (!CUR && !pg.hidden) { pg.hidden = true; pg.innerHTML = ""; PX = null; } };
+  // hidden at once; its DOM torn down when the phone is idle (a big page freed in the slide's last frame drops frames)
+  const done = () => { if (!CUR && !pg.hidden) { pg.hidden = true; PX = null; idle(() => { if (!CUR && pg.hidden) pg.innerHTML = ""; }); } };
   pg.classList.remove("on");
   if (instant || REDUCED) { sh.classList.add("snap"); sh.classList.remove("on"); void sh.offsetWidth; sh.classList.remove("snap"); done(); }
-  else { sh.classList.remove("on"); pg.animate([{transform: "none"}, {transform: "translateX(100%)"}], {duration: 380, easing: EASE}).finished.then(done, done); setTimeout(done, 440); }
+  else { sh.classList.remove("on"); glide(pg, "X", "off", 380).finished.then(done, done); setTimeout(done, 440); }
   const id = CUR; CUR = null;
   const b = !TOUCH && id && document.querySelector(`.pr[data-id="${CSS.escape(id)}"]`); if (b) b.focus({preventScroll: true});
 }
@@ -1839,20 +2563,21 @@ let TEAMS = {ATL: ["Atlanta Hawks", "#C8102E"], BOS: ["Boston Celtics", "#007A33
   TOR: ["Toronto Raptors", "#CE1141"], UTA: ["Utah Jazz", "#4B2C82"], WAS: ["Washington Wizards", "#002B5C"]};
 let POSN = {PG: "Point Guard", SG: "Shooting Guard", SF: "Small Forward", PF: "Power Forward", C: "Center", G: "Guard",
   F: "Forward", "G-F": "Guard-Forward", "F-G": "Forward-Guard", "F-C": "Forward-Center", "C-F": "Center-Forward"};
-let TAB_ORDER = ["points", "assists", "rebounds", "threes", "pts_ast", "pts_reb", "reb_ast", "pra"];
-let TAB = {live: "Live", trends: "Trends", movers: "Movers", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A"};
-let GRPN = {G: "guards", F: "forwards", C: "centers"};
+let TAB_ORDER = ["points", "assists", "rebounds", "threes", "pts_ast", "pts_reb", "reb_ast", "pra", "double_double"];
+let TAB = {live: "Live", stale: "Stale", points: "Points", rebounds: "Rebs", assists: "Assists", threes: "3PTM", pra: "PRA", pts_reb: "P+R", pts_ast: "P+A", reb_ast: "R+A", double_double: "Dbl-Dbl"};
+let GRPN = {G: "guards", F: "forwards", C: "centers", PG: "point guards", SG: "shooting guards", SF: "small forwards", PF: "power forwards"};
 const ICON = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3Z"/><path d="m10 13 4.5-4.5"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>',
   pm: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 1.5v8M4 5.5h8M4 14h8"/></svg>',
+  cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5Z"/><path d="M7 5.5H3.5a3.5 3.5 0 0 0 4 4.4M17 5.5h3.5a3.5 3.5 0 0 1-4 4.4M12 14v4.5M8 20.5h8"/></svg>',
   bars: '<svg viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M1.5 1.5v13h15"/><path stroke-width="2.2" d="M5.5 11.5v-4M9 11.5v-7M12.5 11.5v-5M16 11.5V9"/></svg>',
   menu: '<svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h18M5 8h12M8 13h6"/></svg>',
   search: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="7.5" cy="7.5" r="5.5"/><path d="m12 12 4.5 4.5"/></svg>',
   props: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 5.5H21M8.5 12H21M8.5 18.5H21"/><circle cx="3.6" cy="5.5" r=".6" fill="currentColor"/><circle cx="3.6" cy="12" r=".6" fill="currentColor"/><circle cx="3.6" cy="18.5" r=".6" fill="currentColor"/></svg>',
-  flags: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.6 4.5L17.5 13h-12"/></svg>',
   people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.6-.3 4.3 1.3 4.8 4.3"/></svg>',
+  wowy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8.8" cy="12" r="6.3"/><circle cx="15.2" cy="12" r="6.3"/></svg>',
   injuries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M10 6.5h4V10h3.5v4H14v3.5h-4V14H6.5v-4H10z"/></svg>',
   ham: '<svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 2.5h18M2 8h18M2 13.5h18"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 10.5v8"/><circle cx="12" cy="6.2" r=".9" fill="currentColor" stroke="none"/></svg>',
@@ -1875,19 +2600,27 @@ function oppSet(table, tier, n) {
   return out;
 }
 function grade(p, side) {
-  const c = p.ctx || {}, r = c.dvp_rank || c.def_rank, n = c.teams;
+  const c = p.ctx || {}, dvp = !!c.dvp_rank, r = c.dvp_rank || c.def_rank, n = c.teams;
   if (!r || !n || n < 2) return null;
-  let q = (r - 1) / (n - 1);                       // 0 = the toughest, 1 = the softest
-  if (side === "under") q = 1 - q;
-  return {q: q, g: q >= .8 ? "A" : q >= .6 ? "B" : q >= .4 ? "C" : q >= .2 ? "D" : "F"};
+  const q = (r - 1) / (n - 1), k = rankCls(r, n, side);        // q: 0 = the toughest defense, 1 = the softest (flipped for an under)
+  return {q: side === "under" ? 1 - q : q, r: r, n: n, k: k, c: {good: "up", mid: "md", bad: "dn"}[k], w: {good: "Good", mid: "Average", bad: "Tough"}[k] + " matchup",
+          vs: `${p.opp || ""} vs ${dvp ? GRPN[c.group] || "his position" : "everyone"}`};
 }
-function gauge(gr) {
-  const R = 31, C = 2 * Math.PI * R, arc = C * .75, col = !gr ? "#48484a" : gr.q >= .6 ? "#28da8e" : gr.q >= .4 ? "#ffd60a" : "#ff3b30";
-  const fill = gr ? arc * Math.max(.06, gr.q) : 0;
-  return `<svg viewBox="0 0 80 80" width="53" height="53" aria-hidden="true"><g transform="rotate(135 40 40)">` +
-    `<circle cx="40" cy="40" r="${R}" fill="none" stroke="#1d3a2e" stroke-width="7" stroke-linecap="round" stroke-dasharray="${arc} ${C}"/>` +
-    `<circle cx="40" cy="40" r="${R}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${fill} ${C}"/></g>` +
-    `<text x="40" y="51" text-anchor="middle" font-size="31" font-weight="500" fill="${col}">${gr ? gr.g : "–"}</text></svg>`;
+// the player page's wheel: the opponent's rank, in the matchup's color, and the arc filled by how good it is for the side shown
+function muWheel(gr) {
+  const R = 35, C = 2 * Math.PI * R, arc = C * .75, fill = gr ? arc * Math.max(.06, gr.q) : 0;
+  const ring = (col, len) => `<circle cx="39" cy="39" r="${R}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/>`;
+  return `<svg class="${gr ? gr.c : ""}" viewBox="0 0 78 78" aria-hidden="true"><g transform="rotate(135 39 39)">${ring("#3a3a3a", arc)}${gr ? ring("currentColor", fill) : ""}</g>` +
+    `<text class="gn num" x="39" y="46.5">${gr ? ord(gr.r) : "–"}</text></svg>`;
+}
+const muTrack = gr => `<div class="mus-t" aria-hidden="true">${["bad", "mid", "good"].map(k => `<i class="${k}${k === gr.k ? " on" : ""}"></i>`).join("")}<u style="left:${(gr.q * 100).toFixed(1)}%"></u></div>`;
+// how good the matchup is for the side shown, in words and on a Tough - Good scale: the opponent's rank against his
+// position in this stat, colored by thirds as the list's DvP box is
+function muScale(gr) {
+  if (!gr) return '<div class="mus"><div class="mus-h"><b>Matchup</b><span>Not ranked yet</span></div></div>';
+  return `<div class="mus"><div class="mus-h"><b class="${gr.c}">${gr.w}</b><span>${esc(gr.vs)}</span></div>
+    ${muTrack(gr)}
+    <div class="mus-f"><span>Tough</span><b class="num">${ord(gr.r)} of ${gr.n}</b><span>Good</span></div></div>`;
 }
 // ov = the log key drawn as white outline boxes over the stat bars (min / fga / fg3a / fta / usg), or null
 function chart2(logs, market, line, ov, grow) {
@@ -1899,54 +2632,61 @@ function chart2(logs, market, line, ov, grow) {
   // points); NFL overlays on another scale (snap %, target share, the spread, the total, the margin, or volume far off
   // the stat's size) get their own: the tallest box near the top, each box labelled with its own value (signed ones by size)
   const stTop = Math.max(line, ...vals.filter(num), 1), oMax = Math.max(0, ...ovs.filter(num).map(Math.abs));
-  const own = SPORT === "nfl" && !!ov && oMax > 0 && (OWN_OV.has(ov) || oMax > stTop * 1.25 || oMax < stTop * .35);
+  const own = SPORT !== "nba" && !!ov && oMax > 0 && (OWN_OV.has(ov) || oMax > stTop * 1.25 || oMax < stTop * .35);
   const top = own ? stTop : Math.max(stTop, ...ovs.filter(num));
   // measured from the reference: bars start 35 pt in and the plot is 144.6 pt tall; a slot is a fifth of the width until
   // there are more than 5 games (5 or fewer: 69 pt slots, 8.3 pt gaps; 10: 34 pt, 3 pt; 20 scroll sideways)
-  const W0 = Math.min(window.innerWidth, 520) - 30.6, AX = 35, ne = Math.max(n, 5);
+  // T: room for the line's own number (it sits above the line) when the line is over every bar
+  const W0 = Math.min(VW, 520) - 30.6, AX = 35, ne = Math.max(n, 5);
   const gap = Math.max(2.4, 8.3 - (ne - 5) * 1.06), slot = Math.max(30, (W0 - AX + gap) / ne);
-  const W = Math.max(W0, AX + n * slot - gap), T = 8, B = T + 144.6, H = B + 38;
+  const W = Math.max(W0, AX + n * slot - gap), T = 18, B = T + 144.6, H = B + 38;
   const y = v => B - v / top * (B - T), ym = own ? v => B - Math.abs(v) / (oMax / .86) * (B - T) : y;
   const oname = ov ? OVL[ov] : "";
   const o = [`<svg class="c2${grow ? " grow" : ""}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(NAME[market])}${ov ? " and " + oname : ""} by game, ${n} games, line ${line}">`];
   // the top label stays off when the line sits at the top: its own label is there
-  o.push(`${y(line) - y(top) < 14 ? "" : `<text class="ax" x="0" y="${y(top) + 7.1}">${r1(top)}</text>`}<text class="ax" x="0" y="${B - 3.5}">0</text>`);
+  const axis = `${y(line) - y(top) < 14 ? "" : `<text class="ax" x="0" y="${y(top) + 7.1}">${r1(top)}</text>`}<text class="ax" x="0" y="${B - 3.5}">0</text>`;
+  const pin = W > W0;                                   // it scrolls: the labels go in a strip that stays put
+  if (!pin) o.push(axis);
   logs.forEach((l, i) => {
     const v = vals[i], m = ov ? ovs[i] : null, x = AX + i * slot, w = slot - gap, cx = x + w / 2;
     const res = v === null ? "none" : v > line ? "over" : v < line ? "under" : "push";
     const fill = res === "over" ? "var(--grn)" : res === "under" ? "var(--red)" : "#8e8e93";
     const d = iso(l.date + "T12:00:00Z").toLocaleDateString("en-US", {month: "numeric", day: "numeric", timeZone: "UTC"});
     const ovTxt = ov && num(m) ? `, ${r1(m)} ${oname}` : "";
-    const desc = `${d} ${l.home ? "vs" : "at"} ${l.opp}: ${v === null ? "no value" : v} ${short(market)}${ovTxt || (SPORT === "nfl" ? (l.snap_pct !== null && l.snap_pct !== undefined ? `, ${l.snap_pct}% of snaps` : "") : ` in ${l.min} minutes`)}, ${res} ${line}`;
+    const desc = l.dnp ? `${d} ${l.home ? "vs" : "at"} ${l.opp}: did not play (0 snaps), not in the hit rate` : `${d} ${l.home ? "vs" : "at"} ${l.opp}: ${v === null ? "no value" : v} ${short(market)}${ovTxt || (SPORT === "nfl" ? (l.snap_pct !== null && l.snap_pct !== undefined ? `, ${l.snap_pct}% of snaps` : "") : ` in ${l.min} minutes`)}, ${res} ${line}`;
     let g = `<g class="br" tabindex="0" role="button" aria-label="${esc(desc)}, box score" data-gid="${esc(l.gid)}" data-tm="${esc(l.team)}" style="--d:${Math.min(i, 19) * 14}ms"><title>${esc(desc)}</title>`;
     const hv = v !== null && v > 0 ? B - y(v) : 0;
     if (hv) g += `<rect class="bv" x="${x}" y="${y(v)}" width="${w}" height="${hv}" fill="${fill}"/>`;
     // the stat's label: inside the bar's foot when it fits, else just above the bar
-    let vy = hv >= 18 ? B - 3.5 : B - hv - 4, vin = hv >= 18;
+    const vin = hv >= 18, vy = vin ? B - 3.5 : B - hv - 4;
     if (num(m)) {
       const hm = B - ym(m);
       g += hm > 0 ? `<rect class="bm" x="${x + .65}" y="${ym(m) + .65}" width="${w - 1.3}" height="${Math.max(0, hm - .65)}" fill="none" stroke="#fff" stroke-width="1.1"/>`
         : `<line class="bm" x1="${x}" x2="${x + w}" y1="${B - .55}" y2="${B - .55}" stroke="#fff" stroke-width="1.1"/>`;
       // its label: inside the box's top when the box clears the bar by 34+, else just above the box's top
       let my = hm - hv >= 34 ? ym(m) + 18 : ym(m) - 5;
-      if (hm < hv && hm >= 34) my = ym(m) + 17;           // a tall box inside the bar: its label at its top, the stat's at the foot
-      else if (hm < hv && vin) {                         // a short box would cover the stat's label at the foot:
-        if (hv >= 40) {                                  // move that label to the bar's top, and this one inside its box
-          vy = B - hv + 16;                              // when the box fits it (else just above, below the stat's)
-          my = hm >= 16 ? ym(m) + 14 : Math.max(ym(m) - 5, vy + 13);
-        } else if (my > B - 20) my = B - hv - 5;         // or, in a short bar, put this one above the bar
+      if (hm < hv && hm >= 34) my = ym(m) + 17;           // a tall box inside the bar: its label at its top
+      else if (hm < hv && vin) {                         // a short box: its label just above it, clear of the stat's,
+        my = Math.min(ym(m) - 5, B - 19);                // which is always at the foot
+        if (B - my + 11 > hv) my = B - hv - 5;           // no room left in the bar: above the bar
       }
       if (!vin && Math.abs(my - vy) < 13) my = Math.min(my, vy) - 13;   // both above a short bar: stack them
+      if (v === null && l.dnp) my = Math.min(my, B - 20);                // above the DNP
       my = Math.max(my, T + 9);                                          // never above the plot
       g += `<text class="mn" x="${cx}" y="${my}" text-anchor="middle">${ov === "min" || ov === "usg" ? r1(m) : SIGNED_OV.has(ov) && m > 0 ? "+" + r1(m) : r1(m)}</text>`;
     }
     if (v !== null) g += `<text class="${vin ? "vv" : "vw"}" x="${cx}" y="${vy}" text-anchor="middle">${v}</text>`;
+    else if (l.dnp) g += `<rect class="bdn" x="${x}" y="${B - 2}" width="${w}" height="2"/><text class="vw dnl" x="${cx}" y="${B - 7}" text-anchor="middle">DNP</text>`;
     g += `<text class="xl" x="${cx}" y="${B + 17.4}" text-anchor="middle">${d}</text><text class="xl" x="${cx}" y="${B + 30.5}" text-anchor="middle">${l.home ? "" : "@"}${esc(l.opp)}</text></g>`;
     o.push(g);
   });
-  o.push(`<line x1="0" x2="${W}" y1="${y(line)}" y2="${y(line)}" stroke="#fff" stroke-width=".9"/>`);
-  o.push(`<text class="lx" x="0" y="${y(line) - 5.2}">${line}</text></svg>`);
-  return o.join("");
+  const ln = `<g class="ln" style="transform:translateY(${y(line).toFixed(2)}px)">`;
+  o.push(`${ln}<line x1="0" x2="${W}" y1="0" y2="0" stroke="#fff" stroke-width=".9"/>`);
+  const lab = `<text class="lx" x="0" y="-5.2">${line}</text>`;
+  if (!pin) { o.push(lab + "</g></svg>"); return o.join(""); }
+  o.push("</g></svg>");
+  // the strip covers the scroller's side margin too (15.3), so nothing scrolls past on its left
+  return `<div class="c2s"><svg class="c2 c2y" width="${AX + 15.3}" height="${H}" aria-hidden="true"><g transform="translate(15.3 0)">${axis}${ln}<line x1="0" x2="${AX}" y1="0" y2="0" stroke="#fff" stroke-width=".9"/>${lab}</g></g></svg>${o.join("")}</div>`;
 }
 // every rung either book posts: the hit rate there (this window and filters), the fair price, each book's price on
 // the side. Tap a rung to use it. Green = better than fair; the HIT colors follow the list's rule (hbox).
@@ -1974,7 +2714,7 @@ function projCard(p, line, side) {
   if (M.error || !pr) return head + `<div class="box0 pj"><div class="note" style="margin:0">${esc(M.error ? "Unavailable" : "Not projected yet")}</div></div>`;
   const at = projAt(p, line, side), sd = side === "under" ? "Under" : "Over";
   // the pmf as bars, the selected line marked
-  const vals = pr.pmf[1], start = pr.pmf[0], mx = Math.max(...vals), W = Math.min(window.innerWidth, 520) - 56, H = 54;
+  const vals = pr.pmf[1], start = pr.pmf[0], mx = Math.max(...vals), W = Math.min(VW, 520) - 56, H = 54;
   const bw = W / vals.length, xL = (line - start + .5) * bw;
   const bars = vals.map((v, i) => { const k = start + i, h = mx ? v / mx * (H - 4) : 0, win = side === "under" ? k < line : k > line;
     return `<rect x="${(i * bw).toFixed(2)}" y="${(H - h).toFixed(2)}" width="${Math.max(bw - 1, .6).toFixed(2)}" height="${h.toFixed(2)}" fill="${win ? "#4a8f6f" : "#3a3a3c"}"/>`; }).join("");
@@ -2008,8 +2748,8 @@ function projScoreSheet() {
   }).join("");
   const vds = (B.verdicts || []).map(v => { const m = /^(.*):\s*(YES|NO)\b\s*(.*?)\.?$/.exec(v);
     return m ? `<div class="kv"><span>${esc(m[1])}${m[3] ? ` <small>${esc(m[3])}</small>` : ""}</span><b class="${m[2] === "YES" ? "up" : "dn"}">${m[2]}</b></div>` : `<div class="kv"><span>${esc(v)}</span></div>`; }).join("");
-  const fill = html => { if (SHEET_N === n && !s.hidden) { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Model scorecard <span class="tg tf">NOT A BET</span></h2>' + html; const d = $("#ps-ok", s); if (d) d.onclick = closeSheet; } };
-  fetch("nba_proj_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  const fill = html => { if (SHEET_N === n && !s.hidden) { sheetSize(s, () => { s.innerHTML = '<div class="grab" aria-hidden="true"></div><h2 id="sht">Model scorecard <span class="tg tf">NOT A BET</span></h2>' + html; }); const d = $("#ps-ok", s); if (d) d.onclick = closeSheet; } };
+  getf("nba_proj_score.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     const fwd = j && j.graded ? `<div class="kv"><span>graded since ${esc(j.from || "")}</span><b>${j.graded} props</b></div>
       <div class="kv"><span>log loss</span><b>model ${f4(j.model_logloss)} · blend ${f4(j.blend_logloss)}${j.close_logloss != null ? " · close " + f4(j.close_logloss) : ""}</b></div>
       ${j.blend_minus_close ? `<div class="kv"><span>blend − close</span><b>${ci(j.blend_minus_close)}</b></div>` : ""}
@@ -2034,7 +2774,7 @@ function histChart(p) {
   const vals = books.flatMap(([b]) => H[b].map(x => x[1]));
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi - lo < 1) { lo -= .5; hi += .5; }
-  const W = Math.min(window.innerWidth, 520) - 30.6, Hh = 92, AX = 30, x = t => AX + (W - AX - 6) * (ms(t) - t0) / Math.max(1, end - t0);
+  const W = Math.min(VW, 520) - 30.6, Hh = 92, AX = 30, x = t => AX + (W - AX - 6) * (ms(t) - t0) / Math.max(1, end - t0);
   const y = v => 10 + (Hh - 22) * (hi - v) / (hi - lo);
   const o = [`<svg class="hc" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Main line over time">`];
   [hi, lo].forEach(v => o.push(`<text x="0" y="${y(v) + 4}">${v}</text><line x1="${AX}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#262626"/>`));
@@ -2058,13 +2798,14 @@ function histChart(p) {
 // row and the prop's stat columns marked; the name column stays put while the stats scroll sideways
 const BXC = ["MIN", "PTS", "REB", "AST", "FG", "3PT", "FT", "STL", "BLK", "TO", "PF", "+/-"];
 const BX_HI = {points: ["PTS"], rebounds: ["REB"], assists: ["AST"], threes: ["3PT"], pra: ["PTS", "REB", "AST"],
-               pts_reb: ["PTS", "REB"], pts_ast: ["PTS", "AST"], reb_ast: ["REB", "AST"]};
+               pts_reb: ["PTS", "REB"], pts_ast: ["PTS", "AST"], reb_ast: ["REB", "AST"], double_double: ["PTS", "REB", "AST", "STL", "BLK"]};
 // a player row [pid, name, starter, min, pts, reb, ast, fgm, fga, fg3m, fg3a, ftm, fta, stl, blk, tov, pf, pm]; a team's
 // tot [pts, reb, ast, fgm, fga, fg3m, fg3a, ftm, fta, stl, blk, tov, pf]
 const bxRow = r => [r[3], r[4], r[5], r[6], r[7] + "-" + r[8], r[9] + "-" + r[10], r[11] + "-" + r[12], r[13], r[14], r[15], r[16], (r[17] > 0 ? "+" : "") + r[17]];
 const bxTot = t => ["", t[0], t[1], t[2], t[3] + "-" + t[4], t[5] + "-" + t[6], t[7] + "-" + t[8], t[9], t[10], t[11], t[12], ""];
 function bxTable(t, p) {
   if (SPORT === "nfl") return nflBxTable(t, p);
+  if (SPORT === "nhl") return nhlBxTable(t, p);
   const hi = BX_HI[p.market] || [], td = (v, i) => `<td${hi.indexOf(BXC[i]) >= 0 ? ' class="hi"' : ""}>${v}</td>`;
   const row = r => `<tr data-vp="${r[0]}"${r[0] === p.pid ? ' class="me"' : ""}><td>${esc(nameOf(r[1]))}</td>${bxRow(r).map(td).join("")}</tr>`;
   const st = t.players.filter(r => r[2]), bn = t.players.filter(r => !r[2]);
@@ -2077,7 +2818,7 @@ function bxTable(t, p) {
 // fetched while the page is idle, so a tap usually finds the box already here
 const BOXC = new Map();
 function boxGet(gid) {
-  if (!BOXC.has(gid)) BOXC.set(gid, fetch(`${SPORT === "nfl" ? "nflbox" : "box"}/${encodeURIComponent(gid)}.json`)
+  if (!BOXC.has(gid)) BOXC.set(gid, getf(`${SPORT === "nfl" ? "nflbox" : SPORT === "nhl" ? "nhlbox" : "box"}/${encodeURIComponent(gid)}.json`)
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .catch(e => { BOXC.delete(gid); throw e; }));
   return BOXC.get(gid);
@@ -2118,7 +2859,7 @@ function boxSheet(gid, team, p) {
   const cur0 = b => b.teams.some(t => t.tri === team) ? team : b.teams[1].tri, n0 = SHEET_N, at = CUR, mu = MUP;
   Promise.race([pr, wait]).then(b => {
     if (SHEET_N !== n0 || CUR !== at || MUP !== mu) return;
-    if (b) { openSheet(frame(boxHtml(b, cur0(b), p)), s => bind(s, b)); $("#sheet").dataset.kind = "box"; return; }
+    if (b) { openSheet(frame(boxHtml(b, cur0(b), p)), s => { s.dataset.kind = "box"; bind(s, b); }); return; }    // its .seg placed before the pill is measured
     openSheet(frame('<div class="bxsk"><i></i><i></i><i></i>' + "<b></b>".repeat(12) + "</div>"), s => bind(s, null));
     const s = $("#sheet"), n = SHEET_N;
     s.dataset.kind = "box";
@@ -2149,30 +2890,33 @@ function renderProp(mode) {
   // availability
   const rpE = p.v && (((D.inj_report || {})[g.date + "|" + p.team] || {}).players || []).find(e => e.pid === p.pid);
   const inj = D.injuries[g.date + "|" + p.pid] || (rpE ? {official: {status: rpE.status, reason: rpE.reason}, listed_team: true} : {}), rep = D.sources.report[g.date];
-  const prac = SPORT === "nfl" && inj.official && inj.official.practice ? `<div class="kv"><span>Practice</span><b>${esc(inj.official.practice)}</b></div>` : "";
+  const prac = SPORT === "nfl" && inj.official && inj.official.practice ? `<div class="kv"><span>Practice</span><b>${esc(practice(inj.official.practice))}</b></div>` : "";
   const arows = [`<div class="kv"><span>Injury report${rep ? ` <small>${mt((inj.official || {}).published || rep.published, true)}</small>` : ""}</span><b>${inj.official ? esc(inj.official.status) + (inj.official.reason ? " · " + esc(inj.official.reason.replace("Injury/Illness - ", "")) : "") : rep ? (inj.listed_team ? "Not listed" : "Team not listed yet") : "Not out yet"}</b></div>`];
   if (prac) arows.push(prac);
   if (SPORT === "nfl") arows.push(nflDepthRow(p));
-  (inj.news || []).forEach(n => arows.push(`<div class="kv"><span>News · ${esc(n.source)}</span><b>${esc(n.headline || n.status || "")} · ${mt(n.detected)}</b></div>`));
+  if (SPORT === "nhl") arows.push(nhlDepthRow(p));
+  (inj.news || []).forEach(n => arows.push(`<div class="kv nws"><span>News · ${esc(n.source)} <small>${mt(n.detected)}</small></span><p>${esc(n.headline || n.status || "")}</p></div>`));
   if (without.length) arows.push(`<div class="kv"><span>Teammates out</span><b>${without.map(w => esc(w.name) + (w.status === "Out" ? "" : " (" + esc(w.status) + ")")).join(", ")}</b></div>`);
   const rel = (D.related[p.id] || []).map(r => {
     const o = D.props.find(x => x.id === r.id); if (!o) return "";
     return `<button class="rc" data-rel="${esc(o.id)}"><div class="nm">${esc(o.player.split(" ").slice(-1)[0])} ${esc(short(o.market))}</div><div class="sub">${o.main === null ? "alt lines" : "O/U " + o.main}</div></button>`;
   }).join("");
   const live = p.live && g.state !== "pregame" ? `<div class="box0" style="margin:12px 15.3px 0" role="status"><div class="live"><span class="tg ${g.state === "live" ? "tl" : "tn"}">${g.state === "live" ? "LIVE" : "FINAL"}</span>${p.live.value} ${esc(short(p.market))}${SPORT === "nfl" ? "" : ` in ${p.live.min} min`}</div><div class="note">${esc(g.label || "")}${g.score ? " · " + esc(g.away) + " " + g.score[0] + " – " + esc(g.home) + " " + g.score[1] : ""} · box score ${ago(g.updated)}</div></div>` : "";
-  pg.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
+  const body = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
       <div class="ph-t"><b>${esc(p.player)}</b><span>${esc(team[0])}</span></div><span class="sp2"></span>
       ${p.v ? "" : `<button class="cb" id="cmb" aria-label="Add to combo" aria-pressed="${inCombo(p.id)}">${ICON.combo}</button>`}<button class="cb" id="shr" aria-label="Share">${ICON.share}</button><button class="cb${fav ? " fav" : ""}" id="fav" aria-label="Favorite" aria-pressed="${fav}">${ICON.star}</button></div>
-    <nav class="mt" aria-label="Markets"><div class="mt-in">${mkts.map(m => `<button data-mk="${m}" aria-pressed="${m === p.market}">${TAB[m]}</button>`).join("")}</div></nav>
-    <div class="hro"><div class="hro-l"><h2>${esc(p.player)}</h2><div class="hro-s">${esc(team[0])}</div><div class="hro-s">${esc(POSN[c.pos] || c.pos || "")}</div>
+    <nav class="mt" aria-label="Markets"><div class="mt-in" id="pml"><span class="pill2"></span>${mkts.map(m => `<button data-mk="${m}" aria-pressed="${m === p.market}">${TAB[m]}</button>`).join("")}</div></nav>
+    <div class="hro"><div class="hro-l"><h2>${esc(p.player)}</h2><div class="hro-s">${esc(team[0])}</div><div class="hro-s">${esc((SPORT === "nba" && VS_GRP.some(x => x[0] === c.group) ? POSN[c.group] : POSN[c.pos]) || c.pos || "")}</div>
       <div class="tlg" style="background:${team[1]}">${logo(p.team, "")}</div></div>
       <img class="hro-i" alt="" decoding="async" src="${heroSrc(p.pid)}" onerror="this.style.visibility='hidden'"></div>
     <div class="sg2" id="pcells"></div>
     ${live}
     <div class="c2w" id="chw"></div>
     <div class="wrow"><div class="wcap" id="wcap" role="group" aria-label="Games window"><span class="pill2"></span>${wins.map(([k, lab]) => `<button class="wc" data-win="${k}"><i>${lab}</i><b></b></button>`).join("")}</div><button class="cb fb" id="pf" aria-label="All filters">${ICON.menu}</button></div>
+    ${SPORT === "nba" ? `<div class="qrow"><div class="wcap qcap" id="qcap" role="group" aria-label="Quarter"><span class="pill2"></span>${QTRS.map(([q, lab]) => `<button class="wc" data-q="${q}" aria-label="${q ? ord(q) + " quarter" : "Full game"}" aria-pressed="${(DT.q || 0) === q}"><i>${lab}</i></button>`).join("")}</div></div>` : ""}
     <div class="sr" id="psr" role="status"></div>
     <div class="cf" id="pcf"></div>
+    ${trendCard(p)}
     <div class="sec2" id="pgs"></div>
     <div class="sec2" id="psc"></div>
     <div class="sec2" id="pproj"></div>
@@ -2180,15 +2924,20 @@ function renderProp(mode) {
     <div id="pstat"></div>
     <div class="sec2" id="plog"></div>
     <div class="end"></div>`;
+  // another stat of the same player, or a refresh: the page stays and only what differs changes
+  const kept = mode !== "open" && !!PX && PX.p.pid === p.pid && !!$("#pml", pg);
+  if (kept) morph(pg, body); else pg.innerHTML = body;
+  slide($("#pml"), !kept); afterWrites(() => railTo($("#pml"), kept));
   const stat = `<div class="sec2"><h3>Availability</h3><div class="box0">${arows.join("")}</div></div>
     ${rel ? `<div class="sec2"><h3>Related Props</h3><div class="rel" style="margin:0;padding:0">${rel}</div></div>` : ""}
     ${p.flag ? `<div class="sec2"><h3>Engine</h3><div class="box0"><span class="tg tf" style="margin:0 6px 0 0">SHADOW · NOT A BET</span>${esc(p.flag.tier)} at ${p.flag.line} · ${p.flag.card === 1 ? "on the card" : "logged only" + (p.flag.why ? " (" + esc(p.flag.why.toLowerCase()) + ")" : "")}</div></div>` : ""}
     ${flagsOf(p.id).length ? `<div class="sec2"><h3>Flags</h3><div class="box0"><span class="tg tf" style="margin:0 0 4px">SHADOW · NOT A BET</span>${flagsOf(p.id).map(f =>
       `<div class="kv shr"><span>🔵 UNDER<small>${esc(flagInfo(f))}${f.at ? " · " + esc(flagWhen(f.at)) : ""}</small></span><b>Under ${f.line} · ${f.price ? american(f.price) : "–"}</b></div>`).join("")}</div></div>` : ""}`;
   clearTimeout(PX && PX.lazy);
-  PX = {p: p, g: g, logs: logs, c: c, without: without, wins: wins, stat: stat, statDone: false};
+  if (DT.q && !QD.get(p.pid)) { DT.line = DT.qFrom === null ? DT.line : DT.qFrom; Object.assign(DT, {q: null, qFrom: null}); }
+  PX = {p: p, g: g, full: logs, logs: DT.q ? quarterLogs(logs, QD.get(p.pid), DT.q) : logs, c: c, without: without, wins: wins, stat: stat, statDone: false};
   $("#pg .bk").onclick = () => history.back();
-  const ph = $(".ph", pg); pg.onscroll = () => ph.classList.toggle("tt", pg.scrollTop > 150);
+  const ph = $(".ph", pg); pg.onscroll = () => ph.classList.toggle("tt", pg.scrollTop > 150); if (kept) pg.onscroll();
   ph.onclick = e => { if (!e.target.closest("button")) pg.scrollTo({top: 0, behavior: REDUCED ? "auto" : "smooth"}); };
   $("#fav", pg).onclick = () => { toggleFav(p.pid); const f = $("#fav", pg), on = favs().indexOf(p.pid) >= 0; f.classList.toggle("fav", on); f.setAttribute("aria-pressed", on); f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop"); if (ST.watch && ST.view !== "injuries") renderList(); };
   const cmb = $("#cmb", pg);
@@ -2200,11 +2949,49 @@ function renderProp(mode) {
   };
   $$("[data-mk]", pg).forEach(b => b.onclick = () => { const id = (p.v ? "v" : p.gid) + "|" + p.pid + "|" + b.dataset.mk; if (id !== p.id) { openProp(id, false); history.replaceState({p: id}, "", hashState()); } });
   $$("[data-win]", pg).forEach(b => b.onclick = () => { if (DT.win === b.dataset.win || b.disabled) return; DT.win = b.dataset.win; updateProp(); });
-  $("#pf", pg).onclick = () => playerFilters(p, logs, without);
+  $("#pf", pg).onclick = () => playerFilters(p, PX.logs, without);
+  $$("[data-q]", pg).forEach(b => b.onclick = () => quarterTo(+b.dataset.q || null));
+  const qc = $("#qcap", pg); if (qc) qc.onpointerdown = () => { quarterLoad(p.pid); };
   const cw = $("#chw");
   cw.onclick = e => { const gb = e.target.closest("g.br"); if (gb) boxSheet(gb.dataset.gid, gb.dataset.tm, p); };
   cw.onpointerdown = e => { const gb = e.target.closest("g.br"); if (gb) boxGet(gb.dataset.gid).catch(() => {}); };
   updateProp(mode || true);
+  paceLoad();
+}
+// ── the quarter filter (Full · 1Q · 2Q · 3Q · 4Q): the page's logs become that quarter's (quarterLogs, docs/quarters,
+// nba_quarters): the chart, the hit rates, the cards and the game log. The line starts at about a quarter of the game's
+// (quarterLine) and goes back when Full is picked; the range filters are cleared both ways (their units change). The
+// books, alt lines and the projection are the full game's, so a quarter hides them ──
+const QTRS = [[0, "Full"], [1, "1Q"], [2, "2Q"], [3, "3Q"], [4, "4Q"]];
+const QD = new Map(), QP = new Map();                     // pid -> his quarter file; the fetches, every 10 minutes
+let Q_N = 0;
+function quarterLoad(pid) {
+  const t = Math.floor(Date.now() / 600000), k = pid + "|" + t;
+  if (!QP.has(k)) QP.set(k, getf(`quarters/${pid}.json?t=${t}`).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => { if (d && d.games) QD.set(pid, d); return QD.get(pid) || null; }));
+  return QP.get(k);
+}
+function quarterTo(q) {
+  if (!PX || (DT.q || null) === q) return;
+  const p = PX.p, tok = ++Q_N;
+  if (q && !QD.get(p.pid)) {
+    busy(true);
+    quarterLoad(p.pid).then(d => {
+      busy(false);
+      if (tok !== Q_N || !PX || PX.p !== p) return;
+      if (d && quarterLogs(PX.full, d, q).length) quarterTo(q);
+      else toast("No quarter stats for him yet");
+    });
+    return;
+  }
+  const was = DT.q;
+  if (!was && q) { DT.qFrom = DT.line; DT.line = quarterLine(DT.line); }
+  if (was && !q) { if (DT.qFrom !== null) DT.line = DT.qFrom; DT.qFrom = null; }
+  if (!was !== !q) { const keep = o => Object.fromEntries(Object.entries(o).filter(([k]) => isRk(k)));   // the opponent's ranks mean the same in a quarter
+    Object.assign(DT, {ranges: keep(DT.ranges), open: keep(DT.open), ovs: []}); }
+  DT.q = q;
+  PX.logs = q ? quarterLogs(PX.full, QD.get(p.pid), q) : PX.full;
+  updateProp();
 }
 // teammates on his team now, most minutes first: [{key, pid, name, since, played, mpg, gp, team}] (D.mates,
 // nba_research.team_mates), then any teammate out tonight the roster list lacks (D.absences)
@@ -2215,26 +3002,71 @@ function matesAll(p, without) {
   const ms = (T ? T.list : []).filter(m => m.pid !== p.pid);
   return ms.concat(without.filter(a => !ms.some(m => m.key === a.key)));
 }
+// every team's DvP (k "dvp": at his position and the prop's stat) or pace rank, this season and last: {cur, prev: {team:
+// rank}, n, r: tonight's opponent's}; null where there is none. The NBA's pace ranks come in the payload (ranks[date].pace),
+// or from docs/nba_pace.json while the payload has none
+let PACE = null;
+const paceLoad = () => SPORT !== "nba" || PACE || Object.keys(D.ranks || {}).some(d => D.ranks[d].pace) ? null
+  : PACE = getf("nba_pace.json?t=" + Math.floor(Date.now() / 3600000)).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(j => { PACE = {then: 1, j: j}; if (j && PX && CUR && SPORT === "nba") updateProp(); });
+function rankOf(p, k) {
+  const c = p.ctx || {}, R = D.ranks || {}, prevS = (+D.season.slice(0, 4) - 1) + "-" + D.season.slice(2, 4);
+  const now = R[(gameOf(p.gid) || {}).date] || R[(D.dates || [])[0]] || {}, was = R[prevS] || {};
+  const at = (t, s) => k === "dvp" ? ((t.dvp || {})[c.group] || {})[p.market] : t.pace || (SPORT === "nba" && PACE && PACE.j && PACE.j[s]);
+  const cur = at(now, D.season), n = cur ? Object.keys(cur).length : 0;
+  return n < 2 ? null : {cur: cur, prev: at(was, prevS), n: n, r: k === "dvp" ? c.dvp_rank : c.pace_rank};
+}
+// a range slider's ends: the ranks 1 to the number of teams, else the least and most of the stat in his logs
+const rangeEnds = (p, logs, k) => { if (!isRk(k)) return bounds(logs, k); const R = rankOf(p, k); return R ? [1, R.n] : null; };
+const endLabs = (k, b) => { const x = RK_RANGES.find(r => r[0] === k); return `<span>${b[0]}${x ? ` <small>${x[3]}</small>` : ""}</span><span>${x ? `<small>${x[4]}</small> ` : ""}${b[1]}</span>`; };
+// the teammates out tonight who matter: starters, and bench players of 20+ minutes a game (NFL: 40%+ of the snaps), the most
+// minutes first (D.absences: the NBA's 20+ minute players over two seasons). Only ones with games for the team to compare
+function keyOut(p, g, ms, without, logs) {
+  const rep = ((D.inj_report || {})[g.date + "|" + p.team] || {}).players || [], big = SPORT === "nfl" ? 40 : SPORT === "nhl" ? 14 : 20;
+  const of = m => rep.find(e => e.pid === +m.key), 
+    old = m => logs.some(l => seasonOf(l.date) === D.season && m.played.indexOf(l.gid) >= 0) ? 0 : 1;   // no game beside him this season (his chip changes nothing there): last
+  return ms.filter(m => { const e = of(m), a = without.find(w => w.key === m.key);
+    return (e && (e.status === "Out" || e.status === "Doubtful") && (e.starter || e.mpg >= big)) || (a && SPORT === "nba"); })
+    .sort((a, b) => old(a) - old(b) || ((of(b) || b).mpg || 0) - ((of(a) || a).mpg || 0));
+}
 // the chart's filters from DT; dr overrides keys (a sheet's draft). with / without: {teammate key: true}
 function chartF(p, g, c, without, dr) {
   const x = Object.assign({}, DT, dr || {});
   const prevS = (+D.season.slice(0, 4) - 1) + "-" + D.season.slice(2, 4);
   const rkCur = (D.ranks || {})[g.date] || {}, rkPrev = (D.ranks || {})[prevS] || {};
-  const dvpT = c.group && rkCur.dvp ? tierOf(c.dvp_rank, c.teams) : null, defT = tierOf(c.def_rank, c.teams);
+  const defT = tierOf(c.def_rank, c.teams);
   const oppSets = [];
-  if (x.dvp && dvpT) { const s = {}; s[D.season] = oppSet(rkCur.dvp[c.group][p.market], dvpT, rkCur.teams);
-    if (rkPrev.dvp && rkPrev.teams) s[prevS] = oppSet(rkPrev.dvp[c.group][p.market], dvpT, rkPrev.teams); oppSets.push(s); }
+  RK_RANGES.forEach(([k]) => { const r = x.ranges[k], R = r && rankOf(p, k); if (!R) return;      // the opponent's rank that season is in the range
+    const s = {}, within = t => Object.keys(t || {}).filter(o => t[o] >= r[0] && t[o] <= r[1]);
+    s[D.season] = within(R.cur); s[prevS] = within(R.prev); oppSets.push(s); });
   if (x.def && defT) { const s = {}; s[D.season] = oppSet(rkCur.def, defT, rkCur.teams);
     if (rkPrev.def && rkPrev.teams) s[prevS] = oppSet(rkPrev.def, defT, rkPrev.teams); oppSets.push(s); }
   const ms = matesAll(p, without), ranges = {};
-  Object.keys(x.ranges).forEach(k => { if (forMarket(k, p.market)) ranges[k] = x.ranges[k]; });   // potential assists: kept, off on points
-  return {home: x.home, starter: x.starter, blow: x.blow, result: x.result, rest: x.rest, ranges: ranges, oppSets: oppSets,
-          with: ms.filter(m => x.with[m.key]), without: ms.filter(m => x.without[m.key])};
+  Object.keys(x.ranges).forEach(k => { if (!isRk(k) && forMarket(k, p.market)) ranges[k] = x.ranges[k]; });   // potential assists: kept, off on points
+  return {home: x.home, starter: x.starter, blow: x.blow, fav: x.fav, wind: x.wind, wx: D.wx || null, result: x.result, rest: x.rest, ranges: ranges, oppSets: oppSets,
+          cup: x.cup && D.cup ? D.cup : null, with: ms.filter(m => x.with[m.key]), without: ms.filter(m => x.without[m.key])};
 }
+// the NBA Cup filter: shown for a player with a Cup game in his logs (D.cup: {gid: group or round}, NBA only)
+const hasCup = logs => !!D.cup && logs.some(l => D.cup[l.gid]);
+// his Cup games are few and span two seasons, so turning the filter on widens a window that would hide some of them to
+// L20 (every Cup game he has), and turning it off puts that window back: the window ({win, cupWin}) after the filter
+// goes from was to now. A sheet counts its games with it, so its Show button says what the chart will show
+function cupWin(was, now) {
+  const w = {win: DT.win, cupWin: DT.cupWin};
+  if (!PX || !was === !now) return w;
+  if (now) {
+    const all = filterLogs(PX.logs, {cup: D.cup});
+    return windowed(all, DT.win, D.season, PX.p.opp).length < all.length ? {win: "l20", cupWin: DT.win} : w;
+  }
+  return DT.cupWin ? {win: DT.win === "l20" ? DT.cupWin : DT.win, cupWin: null} : w;
+}
+const cupWindow = was => Object.assign(DT, cupWin(was, DT.cup));
 function updateProp(mode) {
   if (!PX) return;
   const first = !!mode && mode !== "rest", opening = mode === "open", rest = mode === "rest";
   const {p, g, logs, c, without, wins} = PX, pg = $("#pg"), line = DT.line, side = ST.side;
+  const cw = $("#chw"), sl = first ? 0 : cw.scrollLeft, atEnd = first || sl + cw.clientWidth >= cw.scrollWidth - 4;   // reads, before any write
+  const fl = $$("#pcf .fcs").map(x => x.scrollLeft), fh = first ? 0 : $("#pcf").offsetHeight;
   const f = chartF(p, g, c, without);
   const base = filterLogs(logs, f);
   const win = windowed(base, DT.win, D.season, p.opp);
@@ -2248,19 +3080,22 @@ function updateProp(mode) {
   const ovOn = k => forMarket(k, p.market) && !!(DT.open[k] || DT.ranges[k]);
   const ov = DT.ovs.slice().reverse().find(ovOn) || Object.keys(OVL).find(ovOn) || null;
   // cells
-  if (!rest) $("#pcells").innerHTML = `<div class="cells">
-      <div><i>${esc(winLab)} AVG</i><b>${s.avg === null ? "–" : tri(s.avg > line) + r1(s.avg)}</b></div>
-      <button id="lnb"><i>LINE</i><b>${line}<span class="cv">›</span></b></button>
-      <div><i>PROP</i><b>${esc(NAME[p.market])}</b></div>
+  if (!rest) morph($("#pcells"), `<div class="lnr"><button class="lstp" data-lst="-1" aria-label="Lower the line">−</button>
+      <button id="lnb" aria-haspopup="dialog" aria-label="Line ${line}, all lines">${side === "under" ? "Under" : "Over"} <b>${line}</b> ${esc(NAME[p.market])}${ICON.down}</button>
+      <button class="lstp" data-lst="1" aria-label="Raise the line">+</button></div>
+    <div class="stm"><div class="cells">
+      <div><i>${esc(winLab)}${DT.q ? " " + DT.q + "Q" : ""} AVG</i><b>${s.avg === null ? "–" : tri(s.avg > line) + r1(s.avg)}</b></div>
       <div><i>HIT RATE</i><b class="${hr.c === "sm" ? "sm" : ""}">${hr.c === "up" ? tri(true) : hr.c === "dn" ? tri(false) : ""}${hr.t}</b></div>
       <button id="psb"><i>POS RANK</i><b>${c.pos_rank ? ord(c.pos_rank) : "–"}<span class="cv">›</span></b></button>
       <div><i>OPPONENT</i><b>${opp}</b></div></div>
-      <button class="muc" id="mub">${gauge(gr)}<span>Matchup <span class="cv">›</span></span></button>`;
+    <button class="muc" id="mub" aria-label="Matchup${gr ? ": " + esc(gr.w) + ", " + ord(gr.r) + " of " + gr.n : ""}">${muWheel(gr)}<span>MATCHUP<span class="cv">›</span></span></button></div>`);
   // chart
   if (!rest) {
-  const cw = $("#chw"), sl = cw.scrollLeft, atEnd = first || sl + cw.clientWidth >= cw.scrollWidth - 4;
-  cw.innerHTML = chart2(win, p.market, line, ov, !first);
-  cw.scrollLeft = atEnd ? cw.scrollWidth : sl;
+  // the same games again (a line, a stat, an overlay): the bars and the line move to their new places; other games grow in
+  const games = win.map(l => l.gid).join(), again = !!win.length && cw.dataset.g === games && !!$("svg", cw);
+  if (again) morph(cw, chart2(win, p.market, line, ov, false)); else cw.innerHTML = chart2(win, p.market, line, ov, !first);
+  cw.dataset.g = games;
+  afterWrites(() => { cw.scrollLeft = atEnd ? cw.scrollWidth : sl; });
   boxWarm(win);
   // window capsule
   wins.forEach(([k]) => {
@@ -2270,50 +3105,58 @@ function updateProp(mode) {
     v.textContent = h.t; v.className = h.c;
   });
   slide($("#wcap"), first);
-  $("#psr").textContent = `${side === "under" ? "Under" : "Over"} ${line}: ${rate === null ? "no games" : Math.round(rate * 100) + "% of " + s.n + " games"}.${ov ? " White boxes = " + OVL[ov] + "." : ""}`;
+  $$("[data-q]", pg).forEach(b => b.setAttribute("aria-pressed", (DT.q || 0) === +b.dataset.q));
+  slide($("#qcap"), first);
+  $("#psr").textContent = `${DT.q ? ord(DT.q) + " quarter · " : ""}${side === "under" ? "Under" : "Over"} ${line}: ${rate === null ? "no games" : Math.round(rate * 100) + "% of " + s.n + (s.n === 1 ? " game" : " games")}.${ov ? " White boxes = " + OVL[ov] + "." : ""}`;
   }
-  // chart filter chips, one scrolling row: the adjustable ranges, Starter, Blowouts, DvP, Def Rank, then Home … B2B;
-  // the teammates on a row of their own just below: the With / Without button, then tonight's news and the ones set
+  // chart filters in three scrolling rows: the adjustable ones (a tap opens a slider), the on / off ones, then the teammates:
+  // the With / Without button, a W/O chip for every regular out tonight (keyOut), and the ones set in its sheet
   const on = (k, v) => DT[k] === v;
   const chip = (attrs, lab, active) => `<button class="fc${active ? " on" : ""}" ${attrs} aria-pressed="${!!active}">${lab}</button>`;
   const rangeOn = k => !!DT.ranges[k];
-  const chips = [], mchips = [];
-  const rchip = k => { if (!forMarket(k, p.market)) return; const b = bounds(logs, k), abbr = RANGES.find(r => r[0] === k)[2]; if (b && b[0] !== b[1]) chips.push(chip(`data-r="${k}"`, `${OVL[k] ? ICON.bars : ICON.pm}${abbr}`, rangeOn(k) || DT.open[k])); };
+  const rchips = [], chips = [], mchips = [];
+  const rchip = k => { if (!forMarket(k, p.market)) return; const b = bounds(logs, k), abbr = RANGES.find(r => r[0] === k)[2]; if (b && b[0] !== b[1]) rchips.push(chip(`data-r="${k}"`, `${OVL[k] ? ICON.bars : ICON.pm}${abbr}`, rangeOn(k) || DT.open[k])); };
   const tchip = (k, v, lab) => chips.push(chip(`data-k="${k}" data-v="${v}"`, lab, on(k, v)));
-  (SPORT === "nfl" ? NFL_RCHIPS : ["min", "fga", "fg3a", "fta", "usg", "pot_ast", "reb_ch"]).forEach(rchip);   // the adjustable filters first
+  const kchip = k => { const R = rankOf(p, k), abbr = RK_RANGES.find(r => r[0] === k)[2]; if (R) rchips.push(chip(`data-r="${k}"`, `${ICON.pm}${abbr}${R.r ? ` <em class="${rankCls(k === "pace" ? R.n + 1 - R.r : R.r, R.n, side)}">${ord(R.r)}</em>` : ""}`, rangeOn(k) || DT.open[k])); };
+  rangeOrder().forEach(k => isRk(k) ? kchip(k) : rchip(k));
+  if (hasCup(logs)) chips.push(chip('data-k="cup" data-v="true"', `${ICON.cup}NBA Cup`, on("cup", true)));   // his NBA Cup games only
   if (logs.some(l => l.starter === 1)) tchip("starter", true, "Starter");     // only the games he started
   if (logs.some(l => Math.abs(l.margin) >= 15)) tchip("blow", "b", "Blowouts"); // only games decided by 15+
-  if (c.dvp_rank) chips.push(chip('data-t="dvp"', `DvP <em class="${rankCls(c.dvp_rank, c.teams, side)}">${ord(c.dvp_rank)}</em>`, DT.dvp));
   if (c.def_rank) chips.push(chip('data-t="def"', `Def Rank <em class="${rankCls(c.def_rank, c.teams, side)}">${ord(c.def_rank)}</em>`, DT.def));
-  const ms = matesAll(p, without), fresh = k => without.some(w => w.fresh && w.key === k);
+  tchip("home", true, "Home"); tchip("home", false, "Away");
+  tchip("result", "W", "Win"); tchip("result", "L", "Loss");
+  if (SPORT === "nfl" && logs.some(l => l.spr !== null && l.spr !== undefined && l.spr !== 0)) { tchip("fav", "f", "Favored"); tchip("fav", "d", "Underdog"); }
+  if (SPORT === "nfl" && D.wx && logs.some(l => D.wx[l.gid])) { tchip("wind", "w", "Windy"); tchip("wind", "c", "Not windy"); }
+  if (SPORT === "nfl") { if (logs.some(l => l.rest !== null && l.rest <= 4)) tchip("rest", "short", "Short wk"); if (logs.some(l => l.rest >= 10)) tchip("rest", "bye", "Off bye"); }
+  else tchip("rest", "b2b", "B2B");
+  const ms = matesAll(p, without), outs = keyOut(p, g, ms, without, logs), auto = k => outs.some(m => m.key === k);
   if (ms.length) mchips.push(chip('id="mts" aria-haspopup="dialog"', `${ICON.people}With / Without`, false));
-  without.filter(w => w.fresh).forEach(w => mchips.push(chip(`data-wo="${w.key}"`, "W/O " + esc(lastName(w.name)), DT.without[w.key])));   // tonight's news
+  outs.forEach(m => mchips.push(chip(`data-wo="${m.key}"`, "W/O " + esc(lastName(m.name)), DT.without[m.key])));
   // the With / Without filters set in the teammates sheet show as chips that are on (a tap clears one)
   ms.filter(m => DT.with[m.key]).forEach(m => mchips.push(chip(`data-mw="${m.key}"`, "With " + esc(lastName(m.name)), true)));
-  ms.filter(m => DT.without[m.key] && !fresh(m.key)).forEach(m => mchips.push(chip(`data-mo="${m.key}"`, "W/O " + esc(lastName(m.name)), true)));
-  tchip("home", true, "Home"); tchip("home", false, "Away"); rchip("margin");
-  tchip("result", "W", "Win"); tchip("result", "L", "Loss");
-  if (SPORT === "nfl") { rchip("spr"); rchip("tot"); if (logs.some(l => l.rest !== null && l.rest <= 4)) tchip("rest", "short", "Short wk"); if (logs.some(l => l.rest >= 10)) tchip("rest", "bye", "Off bye"); }
-  else tchip("rest", "b2b", "B2B");
-  const panels = RANGES.filter(([k]) => (DT.open[k] || rangeOn(k)) && forMarket(k, p.market)).map(([k, lab]) => {
-    const b = bounds(logs, k); if (!b || b[0] === b[1]) return "";
+  ms.filter(m => DT.without[m.key] && !auto(m.key)).forEach(m => mchips.push(chip(`data-mo="${m.key}"`, "W/O " + esc(lastName(m.name)), true)));
+  const panels = allRanges().filter(([k]) => (DT.open[k] || rangeOn(k)) && forMarket(k, p.market)).map(([k, lab]) => {
+    const b = rangeEnds(p, logs, k); if (!b || b[0] === b[1]) return "";
     const cur = DT.ranges[k] || b;
-    return `<div class="rp${DT.fresh === k ? " in" : ""}" data-rk="${k}" data-lo="${b[0]}" data-hi="${b[1]}"><div class="rp-h"><span>${RANGES.find(r => r[0] === k)[2]}</span><b class="rv"${DT.ranges[k] ? "" : " hidden"}>${cur[0]} – ${cur[1]}</b></div>
+    return `<div class="rp${DT.fresh === k ? " in" : ""}" data-rk="${k}" data-lo="${b[0]}" data-hi="${b[1]}"><div class="rp-h"><span>${allRanges().find(r => r[0] === k)[2]}</span><b class="rv"${DT.ranges[k] ? "" : " hidden"}>${cur[0]} – ${cur[1]}</b></div>
       <div class="dual2"><div class="fil"></div>${thumbs(lab, b)}</div>
-      <div class="rp-b"><span>${b[0]}</span><span>${b[1]}</span></div></div>`;
+      <div class="rp-b">${endLabs(k, b)}</div></div>`;
   }).join("");
   DT.fresh = null;
-  const anyF = DT.dvp || DT.def || DT.home !== null || DT.starter !== null || DT.blow !== null || DT.result !== null || DT.rest !== null ||
+  const anyF = DT.def || DT.home !== null || DT.starter !== null || DT.blow !== null || DT.fav !== null || DT.wind !== null || DT.result !== null || DT.rest !== null || !!DT.cup ||
     Object.keys(DT.ranges).some(k => forMarket(k, p.market)) || Object.keys(DT.without).some(k => DT.without[k]) ||
     Object.keys(DT.with).some(k => DT.with[k]) || Object.keys(DT.open).some(k => DT.open[k] && forMarket(k, p.market));
-  if (!rest) { const fl = $$("#pcf .fcs").map(x => x.scrollLeft);
-    $("#pcf").innerHTML = `<div class="cf-h"><h3>Chart Filters</h3><button class="ca" id="clr"${anyF ? "" : " hidden"}>Clear All</button></div>
-      <div class="fcs">${chips.join("")}</div>${mchips.length ? `<div class="fcs fcw">${mchips.join("")}</div>` : ""}${panels}`;
-    $$("#pcf .fcs").forEach((x, i) => x.scrollLeft = fl[i] || 0); }   // each row keeps its place when a chip re-renders it
-  if (!rest) { $("#pgs").innerHTML = gameScript(p, g, logs, line, side); $("#psc").innerHTML = schedCard(p, g, logs, line, side); if (SPORT === "nba") refsRow(p, g); }
-  if (opening) { PX.lazy = setTimeout(() => { if (PX && PX.p === p) updateProp("rest"); }, 470); bindLive(p, logs, without); return; }
+  if (!rest) {
+    const cf = `<div class="cf-h"><h3>Chart Filters</h3><button class="ca" id="clr"${anyF ? "" : " hidden"}>Clear All</button></div>
+      ${rchips.length ? `<div class="fcs">${rchips.join("")}</div>` : ""}<div class="fcs${rchips.length ? " fcw" : ""}">${chips.join("")}</div>${mchips.length ? `<div class="fcs fcw">${mchips.join("")}</div>` : ""}${panels}`;
+    if (first) morph($("#pcf"), cf); else resize($("#pcf"), () => morph($("#pcf"), cf), fh);
+    const fx = $$("#pcf .fcs"); afterWrites(() => fx.forEach((x, i) => { x.scrollLeft = fl[i] || 0; })); }   // each row keeps its place when a chip re-renders it
+  // below the fold: drawn once the page has slid in (opening), so the tap's frame holds only what shows
+  if (!opening) { $("#pgs").innerHTML = gameScript(p, g, logs, line, side); $("#psc").innerHTML = schedCard(p, g, logs, line, side); if (SPORT === "nba") refsRow(p, g); }
+  if (opening) { PX.lazy = setTimeout(() => idle(() => { if (PX && PX.p === p) updateProp("rest"); }), 500); bindLive(p, logs, without); return; }
   if (!PX.statDone) { $("#pstat").innerHTML = PX.stat; PX.statDone = true; $$("[data-rel]", pg).forEach(b => b.onclick = () => openProp(b.dataset.rel)); }
   if (p.v) { $("#pproj").innerHTML = ""; $("#pbk").innerHTML = ""; }      // a player page: no line posted, no books
+  else if (DT.q) { $("#pproj").innerHTML = ""; $("#pbk").innerHTML = `<div class="sec2"><div class="box0 qnt">The books, alt lines and projection are for the full game. Tap <b>Full</b> to see them.</div></div>`; }
   else {
   // books
   const fair = fairAt(p, line);
@@ -2326,10 +3169,10 @@ function updateProp(mode) {
     return `<div class="bkr2${here ? "" : " alt"}"><span>${name}${D.sources.books[b] && D.sources.books[b].stale ? ' <span class="tg tq">STALE</span>' : ""}</span><button class="bl" data-pl="${l}" aria-label="Use line ${l}">${l === null ? "—" : l}</button>${px("over", 1)}${px("under", 2)}</div>`;
   }).join("");
   const fr = fair.p === null ? "" : `<div class="bkr2 fr"><span>Fair</span><span class="bl">${line}</span><span>${american(1 / fair.p)}</span><span>${american(1 / (1 - fair.p))}</span></div>`;
-  $("#pproj").innerHTML = SPORT === "nfl" ? nflUsageCard(p, win) : projCard(p, line, side);
-  $("#pbk").innerHTML = `<div class="bkh"><span>BOOKS</span><button class="lnp" id="lnp" aria-haspopup="dialog" aria-label="Line ${line}">LINE${ICON.down}</button><span>OVER</span><span>UNDER</span></div>${bk}${fr}
+  $("#pproj").innerHTML = SPORT === "nfl" ? nflUsageCard(p, win) : SPORT === "nhl" ? nhlUsageCard(p, win) : projCard(p, line, side);
+  morph($("#pbk"), `<div class="bkh"><span>BOOKS</span><button class="lnp" id="lnp" aria-haspopup="dialog" aria-label="Line ${line}">LINE${ICON.down}</button><span>OVER</span><span>UNDER</span></div>${bk}${fr}
     <div class="sec2"><h3>Alt Lines · ${side === "under" ? "Under" : "Over"}</h3>${ladder(p, win, side, line, (wins.find(w => w[0] === DT.win) || ["", "L10"])[1])}</div>
-    <div class="sec2"><h3>Line Movement</h3>${histChart(p)}</div>`;
+    <div class="sec2"><h3>Line Movement</h3>${histChart(p)}</div>`);
   }
   // game log
   const logRows = win.slice().reverse().map(l => {
@@ -2338,12 +3181,13 @@ function updateProp(mode) {
     return `<tr><td>${esc(l.date.slice(5).replace("-", "/"))}</td><td>${l.home ? "" : "@"}${esc(l.opp)}${l.team !== p.team ? " <span style='color:var(--l3)'>(" + esc(l.team) + ")</span>" : ""}</td><td class="r">${lc[0][1](l) ?? "–"}</td><td class="r">${lc[1][1](l) ?? "–"}</td><td class="r"><b>${v === null ? "–" : v}</b></td><td class="r">${r}</td></tr>`;
   }).join("");
   const lg = $("#plog"), wasOpen = !!$("details", lg) && $("details", lg).open;
-  lg.innerHTML = `<details class="log"${wasOpen ? " open" : ""}><summary>Game Log · ${win.length}</summary><table><thead><tr><th>Date</th><th>Opp</th><th class="r">${logCols(p)[0][0]}</th><th class="r">${logCols(p)[1][0]}</th><th class="r">${esc(short(p.market))}</th><th class="r">${line}</th></tr></thead><tbody>${logRows || '<tr><td colspan="6">No games.</td></tr>'}</tbody></table></details>`;
+  lg.innerHTML = `<details class="log"${wasOpen ? " open" : ""}><summary>Game Log${DT.q ? " · " + DT.q + "Q" : ""} · ${win.length}</summary><div class="lmw"><table><thead><tr><th>Date</th><th>Opp</th><th class="r">${logCols(p)[0][0]}</th><th class="r">${logCols(p)[1][0]}</th><th class="r">${esc(short(p.market))}</th><th class="r">${line}</th></tr></thead><tbody>${logRows || '<tr><td colspan="6">No games.</td></tr>'}</tbody></table></div></details>`;
   bindLive(p, logs, without);
 }
 // game script: tonight's spread (FanDuel) and how he does in lopsided games: a final margin of 15+ against 10 or less
 function gameScript(p, g, logs, line, side) {
   if (SPORT === "nfl") return nflGameScript(p, g, logs, line, side);
+  if (SPORT === "nhl") return nhlGameScript(p, g, logs, line, side);
   const L = g.lines || {}, sh = L.spread_home;
   if (sh === undefined || sh === null || !p.team) return "";
   const st = l => statValue(l, p.market), avg = xs => xs.length ? r1(xs.reduce((a, b) => a + b, 0) / xs.length) : "–";
@@ -2376,7 +3220,7 @@ function schedCard(p, g, logs, line, side) {
   return `<h3>Schedule${me.b2b ? ' <span class="tg tf">BACK-TO-BACK</span>' : ""}</h3><div class="box0">
     <div class="kv"><span>${esc(p.team)}</span><b>${spotText(me)}</b></div>${op ? `<div class="kv"><span>${esc(p.opp)}</span><b>${spotText(op)}</b></div>` : ""}
     <table class="gst"><thead><tr><th></th>${cols.map(c => `<th${c[0] === cur ? ' class="on"' : ""}>${c[1]}</th>`).join("")}</tr></thead><tbody>
-    ${row("Games", xs => xs.length)}${row("Minutes", xs => avg(xs.map(l => l.min)))}${row(esc(NAME[p.market]), xs => avg(xs.map(st).filter(x => x !== null)))}
+    ${row("Games", xs => xs.length)}${row(SPORT === "nhl" ? "TOI" : "Minutes", xs => avg(xs.map(l => l.min)))}${row(esc(NAME[p.market]), xs => avg(xs.map(st).filter(x => x !== null)))}
     ${row(`${side === "under" ? "Under" : "Over"} ${line}`, rate)}</tbody></table></div>`;
 }
 // ── assists and rebounds by court zone (docs/pbp/{season}.json, nba_pbp), on the Matchup page of a prop with assists or
@@ -2386,7 +3230,7 @@ const AST_M = new Set(["assists", "pts_ast", "reb_ast", "pra"]), REB_M = new Set
 const SHOT_M = new Set(["points", "threes", "pts_reb", "pts_ast", "pra"]);     // the shot chart: props with points or threes in them
 // the side files a season at a time (docs/pbp, nba_pbp; docs/rebd, nba_rebd), fetched again every 10 minutes
 const sideJson = (dir, M) => s => { const t = Math.floor(Date.now() / 600000), k = s + "|" + t;
-  if (!M.has(k)) M.set(k, fetch(`${dir}/${encodeURIComponent(s)}.json?t=${t}`).then(r => r.ok ? r.json() : null).catch(() => null)); return M.get(k); };
+  if (!M.has(k)) M.set(k, getf(`${dir}/${encodeURIComponent(s)}.json?t=${t}`).then(r => r.ok ? r.json() : null).catch(() => null)); return M.get(k); };
 const pbpLoad = sideJson("pbp", new Map()), rebdLoad = sideJson("rebd", new Map());
 // the rebound rings (docs/rebd, NBA.com's tracking): where he secured his rebounds, 0-3 / 3-6 / 6-10 / 10+ ft from the
 // hoop, each shaded by his share against the players with rebound lines; a close-up of the court around the rim. The
@@ -2417,7 +3261,11 @@ function rebRings(r, avg, teams, opp) {                // r: [g, reb, oreb, cont
 // the Assists and Rebounds cards: a court of the shot chart's six zones (a rebound by the zone of the miss it came off),
 // the player's view (his a game in each zone, shaded by his share there against the league's share) or the opponent's
 // (allowed a game, shaded against the league's average for a team, ranked: 1st = the fewest allowed, the toughest),
-// then the opponent's zones against the league as a list; rebounds add the rings (both views) and the opponent's missed threes
+// then the opponent's zones against the league as a list; rebounds add the rings (both views) and the opponent's missed threes.
+// The Matchup view (the default): his share in each zone over the opponent's allowed a game against the league's, his
+// spots outlined, a star where his share there is also over the league's and the opponent allows ZN_SOFT more (the over;
+// under and less for the under), ZN_Z standard errors (a count's) clear of the league; the read above it
+const ZN_SOFT = .15, ZN_Z = 1.5;
 function zoneCard(kind) {
   const el = $(kind === "ast" ? "#asc" : "#rbc"); if (!el || !MUP) return;
   const p = MUP.p, key = kind + "Season", vkey = kind + "View", ast = kind === "ast";
@@ -2431,10 +3279,27 @@ function zoneCard(kind) {
     const mine = me ? Z.map((_, k) => me[off + k]) : null, tot = mine ? mine.reduce((a, b) => a + b, 0) : 0;
     const rows = Z.map((nm, k) => ({nm: nm, k: k, a: t && t[0] ? t[off + k] / t[0] : null, d: t && t[0] && L.gp ? t[off + k] / t[0] - Lk[k] / L.gp : null}))
       .filter(r => r.d !== null).sort((x, y) => y.d - x.d);
-    const def = MUP[vkey] === "def";
+    const zv = MUP[vkey] || "m", def = zv === "def", mu = zv === "m", over = ST.side !== "under";
     const sub = def ? (t && t[0] ? t[0] + " games" : "") : gp ? `${r1(tot / gp)} a game${ast ? "" : ` · ${r1(me[me.length - 1] / gp)} offensive`}` : "No games";
     const court = () => {
       const all = Object.values(j.teams).filter(x => x[0]), lt = Lk.reduce((a, b) => a + b, 0), none = {fill: shFill(null), t: "–", sub: ""};
+      if (mu) {
+        const ok = t && t[0] && L.gp, noun = ast ? "assists" : "rebounds", nm = lastName(p.player), pc = x => Math.round(x * 100) + "%";
+        const rd = SH_Z.map(nm_ => { const k = j.zones.indexOf(nm_), la = k < 0 ? 0 : Lk[k] / L.gp, sh = k >= 0 && tot ? mine[k] / tot : 0;
+          if (k < 0) return {k: k, sh: 0, me: null, d: null, z: null, a: null};
+          return {k: k, sh: sh, me: tot && lt ? sh - Lk[k] / lt : null, d: ok && la ? t[off + k] / t[0] / la - 1 : null,
+            z: ok && la ? (t[off + k] - la * t[0]) / Math.sqrt(la * t[0]) : null, a: ok ? t[off + k] / t[0] : null, la: la}; });
+        const R = courtRead(rd, ST.side, ZN_SOFT, ZN_Z), place = i => (ast ? "" : "misses from ") + SH_PLACE[i];
+        const gap = i => `${signed(rd[i].a - rd[i].la, 1)} vs avg`, rank = i => ord(1 + all.filter(x => x[off + rd[i].k] / x[0] < rd[i].a).length);
+        const box = courtBox(R, over, p.opp, nm, {verb: ast ? "assists most" : "rebounds most",
+          soft: i => `${place(i)}, ${rd[i].a.toFixed(1)} a game (${gap(i)}, ${rank(i)}).${tot ? ` ${esc(nm)}: ${pc(rd[i].sh)} of his ${noun} there.` : ""}`,
+          busy: i => `${place(i)}, ${pc(rd[i].sh)} of his ${noun}.${rd[i].a !== null ? ` ${esc(p.opp)} there: ${rd[i].a.toFixed(1)} a game (${gap(i)}).` : ""}`},
+          `No ${noun} for ${nm} in ${MUP[key].slice(0, 4)}`);
+        const zs = rd.map((z, i) => z.k < 0 ? none : {fill: shFill(z.d === null ? null : (over ? z.d : -z.d) * 50), t: tot ? pc(z.sh) : "–",
+          sub: z.a === null ? "" : signed(z.a - z.la, 1), subCls: z.d === null || Math.abs(z.d) < .05 ? "" : (z.d > 0) === over ? "up" : "dn", hi: R.his[i], star: R.star[i]});
+        return box + `<svg class="shct" viewBox="-252 -50 504 352" role="img" aria-label="${esc(p.player)} vs ${esc(p.opp)}, ${noun} by zone, ${esc(MUP[key])}">${zoneMarks(zs)}</svg>` +
+          courtKey(over, p.opp, noun, `${esc(p.opp)}'s ${ast ? "assisted baskets" : "opponents' rebounds"} a game vs avg`);
+      }
       const zs = SH_Z.map(nm => {
         const k = j.zones.indexOf(nm);
         if (k < 0) return none;
@@ -2460,8 +3325,8 @@ function zoneCard(kind) {
         <div class="shk"><span>Below league ${def ? "avg" : "share"}</span><i></i><span>Above</span></div>${extra}`;
     };
     if (view) { const v = $(".zcv", el); if (v) { v.innerHTML = court(); swapIn(v); } $(".shy > span", el).textContent = sub; return; }
-    el.innerHTML = top + `<div class="seg" role="group" aria-label="View"><span class="pill2"></span>${[["player", esc(lastName(p.player))], ["def", esc(p.opp) + " Defense"]].map(([k, l]) =>
-        `<button data-zv="${k}" aria-pressed="${def === (k === "def")}">${l}</button>`).join("")}</div>
+    el.innerHTML = top + `<div class="seg" role="group" aria-label="View"><span class="pill2"></span>${[["m", "Matchup"], ["player", esc(lastName(p.player))], ["def", esc(p.opp) + " D"]].map(([k, l]) =>
+        `<button data-zv="${k}" aria-pressed="${zv === k}">${l}</button>`).join("")}</div>
       <div class="shy" role="group" aria-label="Season">${[D.season, prevSeason(D.season)].map(x => `<button class="chip" data-pbs="${x}" aria-pressed="${x === MUP[key]}">${x.slice(0, 4)}</button>`).join("")}<span>${esc(sub)}</span></div>
       <div class="zbd"><div class="zcv">${court()}</div><h3 class="shw">${ast ? `Where ${esc(p.opp)} gives up assisted baskets` : `Where ${esc(p.opp)}'s opponents rebound`}<small>${ast ? "by where the basket was made" : "by where the missed shot came from"}</small></h3>
       ${rows.length ? rows.map(r => `<div class="kv shr"><span>${r.nm}<small>${tot ? Math.round(mine[r.k] / tot * 100) + `% of his ${ast ? "assists" : "rebounds"} · ` + (mine[r.k] / gp).toFixed(1) + "/g" : "none"}</small></span>
@@ -2470,7 +3335,7 @@ function zoneCard(kind) {
     $$("[data-pbs]", el).forEach(b => b.onclick = () => { if (MUP[key] !== b.dataset.pbs) { MUP[key] = b.dataset.pbs; draw(true); } });
     const seg = $(".seg", el);                 // the view switch slides its pill and redraws the court alone
     slide(seg, true);
-    $$("[data-zv]", el).forEach(b => b.onclick = () => { if (MUP[vkey] === b.dataset.zv) return;
+    $$("[data-zv]", el).forEach(b => b.onclick = () => { if ((MUP[vkey] || "m") === b.dataset.zv) return;
       MUP[vkey] = b.dataset.zv; $$("[data-zv]", el).forEach(x => x.setAttribute("aria-pressed", x === b)); slide(seg); draw(false, true); });
   });
   if (MUP[key]) { draw(); return; }
@@ -2485,7 +3350,7 @@ function zoneCard(kind) {
 // ── referees (docs/refs.json, nba_refs): tonight's crew and how each official's games have run against the league's,
 // both teams together a game: fouls, free throw attempts, points, possessions ──
 let REFS = null;
-const refsLoad = () => REFS || (REFS = fetch("refs.json?t=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.json() : null).catch(() => null));
+const refsLoad = () => REFS || (REFS = getf("refs.json?t=" + Math.floor(Date.now() / 600000)).then(r => r.ok ? r.json() : null).catch(() => null));
 const signed = (x, d) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d === undefined ? 1 : d);
 function crewOf(j, gid) {
   const c = j && j.games && j.games[gid];
@@ -2540,6 +3405,11 @@ function comboPill() {
   const n = D ? comboLegs().length : 0;
   if (!b) { b = document.createElement("button"); b.id = "cbp"; b.className = "cbp glass"; b.setAttribute("aria-haspopup", "dialog"); b.onclick = comboSheet; document.body.appendChild(b); }
   const was = b.hidden ? 0 : +(b.dataset.n || 0);
+  if (!n && was && !REDUCED && !document.hidden) {                    // emptied: it drops away as it came
+    document.body.classList.remove("cbon"); b.dataset.n = 0;
+    b.animate([{opacity: 1, transform: "none"}, {opacity: 0, transform: "translateY(16px) scale(.9)"}], {duration: 240, easing: EASE}).onfinish = () => { b.hidden = !comboLegs().length; };
+    return;
+  }
   b.hidden = !n; document.body.classList.toggle("cbon", n > 0);       // room under the last row for the button
   b.innerHTML = `${ICON.combo}<span>Combo</span><b>${n}</b>`; b.dataset.n = n;
   if (REDUCED || document.hidden || !n || n === was) return;
@@ -2554,15 +3424,16 @@ function comboSheet() {
     const C = comboStats(L, CMB_W, D.season);
     if (!C.n) { C.each = L.map(x => comboStats([x], CMB_W, D.season).each[0]); C.indep = C.each.every(e => e !== null) ? C.each.reduce((a, b) => a * b, 1) : null; }   // no shared games: each leg on its own
     const wins = [["l10", "L10"], ["l20", "L20"], ["season", D.season.slice(0, 4)], ["all", "All"]];
-    const legRow = ({l, p}, i) => `<div class="cbl"><span class="av">${head(p.pid)}</span><div><b>${esc(nameOf(p.player))}</b><span>${l.side === "under" ? "Under" : "Over"} ${l.line} ${esc(unit(p.market))}</span></div><em class="num">${C.each[i] === null ? "–" : Math.round(C.each[i] * 100) + "%"}</em><button class="x" data-rm="${esc(l.id)}" aria-label="Remove ${esc(p.player)}">×</button></div>`;
+    const legRow = ({l, p}, i) => `<div class="cbl"><span class="av">${head(p.pid)}</span><div><b>${esc(nameOf(p.player))}</b><span>${YES_ONLY.has(p.market) ? "Double-double" : `${l.side === "under" ? "Under" : "Over"} ${l.line} ${esc(unit(p.market))}`}</span></div><em class="num">${C.each[i] === null ? "–" : Math.round(C.each[i] * 100) + "%"}</em><button class="x" data-rm="${esc(l.id)}" aria-label="Remove ${esc(p.player)}">×</button></div>`;
     const tbl = C.n ? `<table class="gst cbt"><thead><tr><th>Game</th>${legs.map(({p}) => `<th>${esc(lastName(p.player))} <small>${esc(short(p.market))}</small></th>`).join("")}<th></th></tr></thead><tbody>
       ${C.games.slice().reverse().map(x => { const lg = logsOf(legs[0].p).find(y => y.gid === x.gid) || {};
         return `<tr><td>${esc(x.date.slice(5).replace("-", "/"))} <small>${lg.home ? "" : "@"}${esc(lg.opp || "")}</small></td>${x.vals.map((v, i) => `<td class="${x.hits[i] ? "up" : "dn"}">${v}</td>`).join("")}<td>${x.all ? "✓" : ""}</td></tr>`; }).join("")}</tbody></table>` : "";
-    s.innerHTML = `<div class="grab" aria-hidden="true"></div><h2 id="sht">Combo</h2>${legs.map(legRow).join("")}
+    const body = `<div class="grab" aria-hidden="true"></div><h2 id="sht">Combo</h2>${legs.map(legRow).join("")}
       <div class="seg cbw" role="group" aria-label="Games"><span class="pill2"></span>${wins.map(([k, lab]) => `<button data-cw="${k}" aria-pressed="${k === CMB_W}">${lab}</button>`).join("")}</div>
       <div class="cbres">${legs.length < 2 ? '<div class="empty"><b>Add another prop</b></div>' : !C.n ? `<div class="cbr"><div><b class="num">–</b><span>No games together</span></div><div><b class="num">${C.indep === null ? "–" : Math.round(C.indep * 100) + "%"}</b><span>If unrelated</span></div></div>` : `
       <div class="cbr"><div><b class="num">${C.k}/${C.n}</b><span>All hit</span></div><div><b class="num">${Math.round(C.rate * 100)}%</b><span>Together</span></div><div><b class="num">${Math.round(C.indep * 100)}%</b><span>If unrelated</span></div></div>${tbl}`}</div>
       <div class="acts stk"><button class="btn" id="cb-clr">Clear</button><button class="btn pri" id="cb-ok">Done</button></div>`;
+    sheetSize(s, () => { s.innerHTML = body; });
     $$("[data-rm]", s).forEach(b => b.onclick = () => { comboSave(comboLegs().filter(l => l.id !== b.dataset.rm)); syncCmb(); draw(s); });
     const seg = $(".cbw", s);
     if (from && from !== CMB_W) {                              // the pill slides from the window it left; the numbers rise in
@@ -2587,7 +3458,7 @@ function bindLive(p, logs, without) {
     if (DT.ranges[k] || DT.open[k]) { delete DT.ranges[k]; DT.open[k] = false; } else { DT.open[k] = true; DT.fresh = k; if (OVL[k]) DT.ovs.push(k); }
     updateProp(); keep(`[data-r="${k}"]`);
   });
-  $$("[data-k]", pg).forEach(b => b.onclick = () => { const k = b.dataset.k, raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : raw; DT[k] = DT[k] === v ? null : v; updateProp(); keep(`[data-k="${k}"][data-v="${raw}"]`); });
+  $$("[data-k]", pg).forEach(b => b.onclick = () => { const k = b.dataset.k, raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : raw, was = DT.cup; DT[k] = DT[k] === v ? null : v; cupWindow(was); updateProp(); keep(`[data-k="${k}"][data-v="${raw}"]`); });
   $$("[data-wo]", pg).forEach(b => b.onclick = () => { const k = b.dataset.wo; DT.without[k] = !DT.without[k]; if (DT.without[k]) delete DT.with[k]; updateProp(); keep(`[data-wo="${k}"]`); });
   $$("[data-mw]", pg).forEach(b => b.onclick = () => { delete DT.with[b.dataset.mw]; updateProp(); });
   $$("[data-mo]", pg).forEach(b => b.onclick = () => { delete DT.without[b.dataset.mo]; updateProp(); });
@@ -2601,8 +3472,10 @@ function bindLive(p, logs, without) {
   });
   $$("button.bl", pg).forEach(b => b.onclick = () => { const l = parseFloat(b.dataset.pl); if (isFinite(l) && DT.line !== l) { DT.line = l; updateProp(); } });
   $$("[data-ll]", pg).forEach(b => b.onclick = () => { const l = +b.dataset.ll; if (DT.line !== l) { DT.line = l; updateProp(); keep(`[data-ll="${l}"]`); } });
-  const clr = $("#clr", pg); if (clr) clr.onclick = () => { Object.assign(DT, {home: null, starter: null, blow: null, result: null, rest: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); updateProp(); };
+  const clr = $("#clr", pg); if (clr) clr.onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, def: false, open: {}, ovs: []}); cupWindow(was); updateProp(); };
   $("#lnb", pg).onclick = () => lineSheet(p);
+  // the LINE cell's − / +: half a point a tap (NFL yards from 20: 5), the hit rates, chart and books with it
+  $$("[data-lst]", pg).forEach(b => b.onclick = () => { const l = lineStep(p, DT.line, +b.dataset.lst); if (l !== DT.line) { DT.line = l; updateProp(); keep(`[data-lst="${b.dataset.lst}"]`); } });
   const lnp = $("#lnp", pg); if (lnp) lnp.onclick = () => lineSheet(p);
   $("#psb", pg).onclick = () => openSheet(`<h2 id="sht">Position rank</h2>${c.pos_rank
     ? `<div class="kv"><span>Rank</span><b>${ord(c.pos_rank)} of ${c.pos_n}</b></div><div class="kv"><span>Group</span><b>${esc((GRPN[MU_GROUP(c.pos)] || "position").replace(/^./, x => x.toUpperCase()))}</b></div><div class="kv"><span>Stat</span><b>${esc(NAME[p.market])} per game</b></div><div class="kv"><span>Season</span><b>${esc(c.pos_season || "")}</b></div>`
@@ -2660,6 +3533,11 @@ function dualRange(el, lo, hi, cur, inset, paint, done) {
   show();
 }
 let MU_GROUP = pos => ({PG: "G", SG: "G", G: "G", SF: "F", PF: "F", F: "F", C: "C"})[pos] || ({G: "G", F: "F", C: "C"})[(pos || "")[0]];
+// one step of the line from v, up (+1) or down (-1): half a point (NFL yards from 20: 5), never under 0.5, on the .5 grid
+function lineStep(p, v, dir) {
+  const stp = SPORT === "nfl" && /yds/.test(p.market) && (dir > 0 ? v >= 20 : v > 20) ? 5 : .5;
+  return Math.max(0.5, Math.round((v + dir * stp) * 2) / 2);
+}
 function lineSheet(p) {
   const lines = allLines(p);
   const rows = lines.map(l => {
@@ -2679,57 +3557,104 @@ function lineSheet(p) {
     $("#ls-ok", s).onclick = done;
   });
 }
-// ── the Matchup page (from the gauge): the grade and its parts, then "<OPP> Team Defense": the opponent's recent games
-// against players of a position group, each with his result, closing line and over price (docs/vs/{TEAM}.json, nba_vs);
-// a row opens that game's box score ──
+// ── the Matchup page (from the matchup scale): the scale and its parts, then "<OPP> Team Defense": the opponent's recent games
+// against players of a position (NBA: the five, by starting slot), each with his result, closing line and over price
+// (docs/vs/{TEAM}.json, nba_vs); a row opens that game's box score ──
 let MUP = null;
-let VS_GRP = [["G", "Guards"], ["F", "Forwards"], ["C", "Centers"]];
+let VS_GRP = [["PG", "Point Guards"], ["SG", "Shooting Guards"], ["SF", "Small Forwards"], ["PF", "Power Forwards"], ["C", "Centers"]];
+// the list opens on his own position, else the first in his group
+// (NBA: his spot tonight; a bench guard or forward who never started: both spots, neither lit on the rail)
+const vsOwn = c => VS_GRP.some(g => g[0] === c.group) ? c.group : VS_GRP.some(g => g[0] === c.pos) ? c.pos : c.group === "G" || c.group === "F" ? c.group
+  : ((c.group && VS_GRP.find(g => MU_GROUP(g[0]) === c.group)) || VS_GRP[0])[0];
 const initialName = n => { const i = String(n || "").indexOf(" "); return i > 0 ? n[0] + ". " + n.slice(i + 1) : n || ""; };
+// last season's share of a defense's rank after n games (nba_research.blend_k: BLEND_K 15, none from BLEND_UNTIL 25)
+const lastW = n => { const k = 15 * Math.max(0, 1 - n / 25); return k / (k + n); };
+// the Matchup card's boxes (the player page's): a label, its value, what the value means; a rank takes the scale's color for the side shown
+const muTile = (lab, val, sub, cls) => `<div><i>${lab}</i><b class="num${cls ? " " + cls : ""}">${val || "—"}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+function muRank(lab, r, n, side, sub) {
+  const k = r ? rankCls(r, n, side) : "", w = {good: "Good", mid: "Average", bad: "Tough"}[k];
+  return muTile(lab, r ? ord(r) : "", [w, sub].filter(Boolean).join(" · "), {good: "up", mid: "md", bad: "dn"}[k]);
+}
+// the prop as the position on the rail sees it: that position's DvP rank (NFL: when the stat is ranked for it)
+function muAs(p) {
+  const c = p.ctx || {}, rk = (D.ranks || {})[gameOf(p.gid).date] || {}, of = t => ((t || {})[MUP.grp] || {})[p.market];
+  const t = of(rk.dvp);
+  if (MUP.grp === c.group || !t && SPORT !== "nba") return p;
+  return Object.assign({}, p, {ctx: Object.assign({}, c, {group: MUP.grp, dvp_rank: t && t[p.opp] || null, allow: (of(rk.val) || {})[p.opp], lg: of(rk.lg)})});
+}
+// the positions the defense's games are listed for: a rail like the page's others
+const muRail = () => `<div class="seg mprl" id="mpr" role="group" aria-label="Position"><span class="pill2"></span>${VS_GRP.map(([k, n]) =>
+  `<button data-gr="${k}" aria-label="${esc(n)}" aria-pressed="${k === MUP.grp}">${esc(SPORT === "nba" ? k : n)}</button>`).join("")}</div>`;
+function muRailOn(mp) {
+  const rail = $("#mpr", mp);
+  slide(rail, true);
+  $$("[data-gr]", rail).forEach(b => b.onclick = () => {
+    if (b.dataset.gr === MUP.grp) return;
+    const from = MUP.grp;
+    MUP.grp = b.dataset.gr; MUP.more = false;
+    if (SPORT !== "nba") {                                     // its stats differ by position: a new page, the pill sliding from the old one
+      renderMatchup();
+      const rl = $("#mpr", mp);
+      press("[data-gr]", x => x.dataset.gr === from, rl); slide(rl, true);
+      press("[data-gr]", x => x.dataset.gr === MUP.grp, rl); requestAnimationFrame(() => slide(rl)); swapIn($("#vst"));
+      return;
+    }
+    press("[data-gr]", x => x === b, rail); slide(rail); $("#mpk", mp).innerHTML = muCard(); vsTable(); swapIn($("#vst"));
+  });
+}
 function openMatchup(p, push) {
   if (!p) return;
-  MUP = {p: p, grp: VS_GRP.some(g => g[0] === (p.ctx || {}).group) ? p.ctx.group : "G", mkt: p.market, more: false, rows: null,
-         shView: "player", shSeason: null, shMode: "shots", astView: "player", rebView: "player"};
+  MUP = {p: p, grp: vsOwn(p.ctx || {}), mkt: p.market, more: false, rows: null,
+         shView: "m", shSeason: null, shMode: "shots", astView: "m", rebView: "m"};
   if (push !== false) history.pushState({p: p.id, mu: 1, d: navDepth() + 1}, "", hashState());
   const mp = $("#mp");
   mp.hidden = false;
   renderMatchup();
   mp.scrollTop = 0;
-  (SPORT === "nfl" ? Promise.resolve({rows: (D.vs || {})[p.opp] || []}) : fetch(`vs/${encodeURIComponent(p.opp || "")}.json`).then(r => r.ok ? r.json() : null).catch(() => null))
-    .then(j => { if (MUP && MUP.p === p) { MUP.rows = j && j.rows || []; vsTable(); } });
+  // NFL: every game this season with the lines (docs/nflvs, nfl_vs); the payload's last 8 games stand in when it can't load
+  (SPORT === "nhl" ? Promise.resolve(null) : getf(`${SPORT === "nfl" ? "nflvs" : "vs"}/${encodeURIComponent(p.opp || "")}.json`).then(r => r.ok ? r.json() : null).catch(() => null))
+    .then(j => j || (SPORT === "nba" ? null : {rows: (D.vs || {})[p.opp] || []}))
+    .then(j => { if (MUP && MUP.p === p) { MUP.rows = j && j.rows || []; vsTable(); swapIn($("#vst")); } });
   const go = () => {
     if (!MUP || mp.classList.contains("on")) return;
     mp.classList.add("on");
-    if (!REDUCED && !document.hidden) mp.animate([{transform: "translateX(100%)"}, {transform: "none"}], {duration: 440, easing: EASE});
+    if (!REDUCED && !document.hidden) glide(mp, "X", "none", 440);
   };
   requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 150);
 }
 function closeMatchup(instant) {
-  const mp = $("#mp"), done = () => { if (!MUP && !mp.hidden) { mp.hidden = true; mp.innerHTML = ""; } };
+  const mp = $("#mp"), done = () => { if (!MUP && !mp.hidden) { mp.hidden = true; idle(() => { if (!MUP && mp.hidden) mp.innerHTML = ""; }); } };
   MUP = null;
   mp.classList.remove("on");
   if (instant || REDUCED) done();
-  else { mp.animate([{transform: "none"}, {transform: "translateX(100%)"}], {duration: 380, easing: EASE}).finished.then(done, done); setTimeout(done, 440); }
+  else { glide(mp, "X", "off", 380).finished.then(done, done); setTimeout(done, 440); }
+}
+// the card's scale and boxes, for the position on the rail
+function muCard() {
+  const p = muAs(MUP.p), c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side);
+  return `<div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
+      <div class="mpx">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side)}
+      ${muRank("Def Rank · points allowed", c.def_rank, c.teams, side)}
+      ${muTile("Pace", c.pace_rank ? ord(c.pace_rank) : "", c.pace_rank ? "fastest" : "")}
+      ${g.lines ? muTile("Game", g.lines.total ? "Total " + g.lines.total : "", g.lines.spread_home !== undefined ? esc(g.home) + " " + (g.lines.spread_home > 0 ? "+" : "") + g.lines.spread_home : "") : ""}</div>`;
 }
 function renderMatchup() {
   if (SPORT === "nfl") return nflMatchup();
-  const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp");
-  const rk = (r, n) => r ? `<span class="rk ${rankCls(r, n, side) === "good" ? "g" : rankCls(r, n, side) === "bad" ? "r" : "n"}">${ord(r)}</span>` : "—";
+  if (SPORT === "nhl") return nhlMatchup();
+  const p = MUP.p, c = p.ctx || {}, mp = $("#mp");
   const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
-    <select data-dd="${k}" aria-label="${k === "grp" ? "Position" : "Stat"}">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
-      <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
+      <div class="ph-t"><b${fitw(p.player + " vs " + (p.opp || ""), VW - 220, 14.3, 600)}>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mps" aria-label="Search">${ICON.search}</button><button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg">${gauge(gr)}<div><b>${gr ? "Grade " + gr.g : "Not graded yet"}</b><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span></div></div>
-      <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}</b></div>
-      <div class="kv"><span>Def Rank · points allowed</span><b>${rk(c.def_rank, c.teams)}</b></div>
-      <div class="kv"><span>Pace</span><b>${c.pace_rank ? ord(c.pace_rank) + " fastest" : "—"}</b></div>
-      ${g.lines ? `<div class="kv"><span>Game</span><b>${g.lines.total ? "Total " + g.lines.total : ""}${g.lines.spread_home !== undefined ? " · " + esc(g.home) + " " + (g.lines.spread_home > 0 ? "+" : "") + g.lines.spread_home : ""}</b></div>` : ""}
+      <div id="mpk">${muCard()}</div>
       <div class="mpft"><div><span>Regular Season</span><b>${esc(D.season.slice(0, 4))}</b></div>
         <button class="cb" id="mpi" aria-label="How the ranks are built">${ICON.info}</button><button class="cb" id="mpsh" aria-label="Share">${ICON.share}</button></div>
     </div>
     <h2 class="mpt">${esc(p.opp || "")} Team Defense</h2>
-    <div class="mpf"><span>Recent Games vs</span>${dd("grp", VS_GRP, MUP.grp)}${dd("mkt", TAB_ORDER.map(m => [m, NAME[m]]), MUP.mkt)}</div>
+    ${muRail()}
+    <div class="mpf"><span>Recent Games</span>${dd("mkt", TAB_ORDER.map(m => [m, NAME[m]]), MUP.mkt)}</div>
     <div id="vst"></div>
     <div class="shc wg" id="wgd"></div>
     ${AST_M.has(p.market) ? '<div class="shc wg" id="asc"></div>' : ""}${REB_M.has(p.market) ? '<div class="shc wg" id="rbc"></div>' : ""}
@@ -2743,7 +3668,8 @@ function renderMatchup() {
   $("#mpi", mp).onclick = () => openSheet(`<h2 id="sht">Ranks</h2>
     <div class="kv"><span>Teams ranked</span><b>${c.teams || "—"}</b></div>
     <div class="kv"><span>${esc(p.opp || "")} games this season</span><b>${c.rank_n != null ? c.rank_n : c.opp_games || 0}</b></div>
-    <div class="kv"><span>Last season's weight</span><b>${c.rank_n != null ? Math.round(15 / (15 + c.rank_n) * 100) + "%" : "—"}</b></div>
+    <div class="kv"><span>DvP</span><b>what starters at that spot did</b></div>
+    <div class="kv"><span>Last season's weight</span><b>${c.rank_n != null ? Math.round(lastW(c.rank_n) * 100) + "%" : "—"}</b></div>
     <div class="kv"><span>1st</span><b>the toughest</b></div>
     <div class="acts"><button class="btn pri" id="mpi-ok">Done</button></div>`, s => { $("#mpi-ok", s).onclick = closeSheet; });
   guardCard();
@@ -2761,26 +3687,32 @@ function renderMatchup() {
     $("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;
     vsTable();
   });
+  muRailOn(mp);
   vsTable();
 }
 function vsTable() {
   if (SPORT === "nfl") return nflVsTable();
+  if (SPORT === "nhl") return nhlVsTable();
   const el = $("#vst");
   if (!el || !MUP) return;
   if (!MUP.rows) { el.innerHTML = '<div class="vsk">' + '<div class="sk"></div>'.repeat(5) + "</div>"; return; }
-  const all = MUP.rows.filter(r => r[5] === MUP.grp), rows = all.slice(0, MUP.more ? 10 : 5), mk = MUP.mkt;
+  const all = MUP.rows.filter(r => r[5] === MUP.grp || ({G: ["PG", "SG"], F: ["SF", "PF"]}[MUP.grp] || []).indexOf(r[5]) >= 0), rows = all.slice(0, MUP.more ? 10 : 5), mk = MUP.mkt;
   if (!rows.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
   const tr = r => {
     const v = statValue({pts: r[7], reb: r[8], ast: r[9], fg3m: r[10]}, mk), ln = (r[11] || {})[mk];
-    const res = !ln ? "" : v > ln[0] ? '<i class="up">▲</i>' : v < ln[0] ? '<i class="dn">▼</i>' : "";
+    const c = !ln || v === null ? "" : v > ln[0] ? "up" : v < ln[0] ? "dn" : "";
     const d = r[0].slice(5).split("-").map(Number).join("/");
-    return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td>${res}${v === null ? "–" : v}</td>
-      <td>${ln ? ln[0] : "–"}</td><td>${ln ? american(ln[1]) : "–"}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`;
+    return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb ${c}">${c ? `<i class="${c}">${c === "up" ? "▲" : "▼"}</i>` : ""}${v === null ? "–" : v}</span></td>
+      <td${ln ? "" : ' class="nil"'}>${ln ? ln[0] : "–"}</td><td${ln ? "" : ' class="nil"'}>${ln ? american(ln[1]) : "–"}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`;
   };
-  el.innerHTML = `<table class="vs"><colgroup><col style="width:35.5%"><col style="width:16%"><col style="width:15.5%"><col style="width:16%"><col></colgroup>
+  // the last ten at a glance: their average, and how many beat the line they had
+  const xs = all.slice(0, 10).map(r => [statValue({pts: r[7], reb: r[8], ast: r[9], fg3m: r[10]}, mk), (r[11] || {})[mk]]).filter(x => x[0] !== null), wl = xs.filter(x => x[1]);
+  const sum = !xs.length || mk === "double_double" ? "" : `<div class="mpx mpsm">${muTile(`Last ${xs.length} average`, r1(xs.reduce((a, x) => a + x[0], 0) / xs.length))}${
+    muTile("Went over their line", wl.length ? `${wl.filter(x => x[0] > x[1][0]).length} of ${wl.length}` : "")}</div>`;
+  el.innerHTML = `${sum}<table class="vs"><colgroup><col style="width:35.5%"><col style="width:16%"><col style="width:15.5%"><col style="width:16%"><col></colgroup>
     <thead><tr><th>PLAYER</th><th>RESULT</th><th>LINE</th><th>ODDS</th><th>DATE</th></tr></thead><tbody>${rows.map(tr).join("")}</tbody></table>
     ${all.length > 5 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
-  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
+  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };
   $$("tr[data-g]", el).forEach(t => { t.onclick = () => boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid});
     t.onpointerdown = () => boxGet(t.dataset.g).catch(() => {}); });
 }
@@ -2789,7 +3721,7 @@ function vsTable() {
 // zones where the opponent gives up the most points a game over the league's average, beside how often he shoots there
 const SHOTS = new Map();
 function shotLoad(season) {
-  if (!SHOTS.has(season)) SHOTS.set(season, fetch(`shots/${encodeURIComponent(season)}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  if (!SHOTS.has(season)) SHOTS.set(season, getf(`shots/${encodeURIComponent(season)}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
   return SHOTS.get(season);
 }
 const prevSeason = s => (+s.slice(0, 4) - 1) + "-" + s.slice(2, 4);
@@ -2804,18 +3736,38 @@ const SH_PATH = [
   `M-250,${SH_B}H-${SH_CX}V${SH_CY}H-250Z`,
   `M${SH_CX},${SH_B}H250V${SH_CY}H${SH_CX}Z`,
   `M-250,${SH_CY}H-${SH_CX}A${SH_R3},${SH_R3} 0 0 0 ${SH_CX},${SH_CY}H250V${SH_BOT}H-250Z`];
-const SH_LAB = [[0, 6], [0, 104], [0, 186], [-235, 40], [235, 40], [0, 268]];
+const SH_LAB = [[0, 6], [0, 104], [0, 186], [-232, 40], [232, 40], [0, 268]];      // the corners' a little in: "10%" fits
 const SH_LINES = '<g class="shl"><path d="M-250,-47.5H250"/><path d="M-80,-47.5V142.5H80V-47.5"/><path d="M-60,142.5A60,60 0 0 0 60,142.5"/>' +
   `<path d="M-${SH_CX},-47.5V${SH_CY}A${SH_R3},${SH_R3} 0 0 0 ${SH_CX},${SH_CY}V-47.5"/><path d="M-30,-7.5H30"/><circle cx="0" cy="0" r="7.5"/>` +
   '<path d="M-40,0A40,40 0 0 0 40,0"/></g>';
-// the six zones shaded, the court's lines, each zone's number and the line under it; zs: [{fill, t, sub}] in SH_Z's order
+// the six zones shaded, the court's lines, each zone's number and the line under it; zs: [{fill, t, sub}] in SH_Z's order.
+// The Matchup view adds subCls (the line's colour), hi (his spot: a blue outline over the lines) and star (★ by the number)
+const SH_STAR = [[0, -17], [-48, 104], [-48, 186], [-232, 17], [232, 17], [-48, 268]];
 const zoneMarks = zs => zs.map((z, k) => `<path d="${SH_PATH[k]}" fill="${z.fill}" fill-rule="evenodd"/>`).join("") + SH_LINES +
+  zs.map((z, k) => z.hi ? `<path d="${SH_PATH[k]}" class="shhi" fill-rule="evenodd"/>` : "").join("") +
   zs.map((z, k) => `<text x="${SH_LAB[k][0]}" y="${SH_LAB[k][1]}" class="shv${k === 3 || k === 4 ? " sm" : ""}">${z.t}</text>` +
-    (z.sub ? `<text x="${SH_LAB[k][0]}" y="${SH_LAB[k][1] + (k === 3 || k === 4 ? 19 : 23)}" class="shs">${esc(z.sub)}</text>` : "")).join("");
+    (z.sub ? `<text x="${SH_LAB[k][0]}" y="${SH_LAB[k][1] + (k === 3 || k === 4 ? 19 : 23)}" class="shs${z.subCls ? " " + z.subCls : ""}">${esc(z.sub)}</text>` : "") +
+    (z.star ? `<text x="${SH_STAR[k][0]}" y="${SH_STAR[k][1]}" class="shst">★</text>` : "")).join("");
+// the Matchup view's box over the court: the verdict for the side shown, then where the defense gives up the most (and
+// how much of his is there) and where he goes the most (and what the defense gives up there), the NFL field's read
+const SH_PLACE = ["the restricted area", "the paint", "mid-range", "the left corner", "the right corner", "above the break"];
+function courtBox(R, over, opp, nm, lines, empty) {
+  const v = {main: over ? `★ His main spot is soft for ${esc(opp)}` : `★ ${esc(opp)} defends his main spot well`,
+    one: over ? `★ One of his spots is soft for ${esc(opp)}` : `★ ${esc(opp)} defends one of his spots well`,
+    warn: over ? `⚠ His main spot is one ${esc(opp)} defends well` : `⚠ His main spot is soft for ${esc(opp)}`,
+    none: "No clear edge", empty: esc(empty)}[R.verdict];
+  const c = R.verdict === "main" || R.verdict === "one" ? "g" : R.verdict === "warn" ? "r" : "n";
+  return `<div class="frd v-${c}"><b>${v}</b>${R.softest !== null ? `<p><em>${esc(opp)} gives up the most:</em> ${lines.soft(R.softest)}</p>` : ""}` +
+    (R.busiest !== null && R.busiest !== R.softest ? `<p><em>${esc(nm)} ${lines.verb}:</em> ${lines.busy(R.busiest)}</p>` : "") + "</div>";
+}
+// the key under it: the shading for the side shown, his spot, the star
+const courtKey = (over, opp, noun, small) => `<div class="fkey"><span><i class="kg"></i>${esc(opp)} gives up ${over ? "more" : "less"} than avg</span><span><i class="kr"></i>${over ? "less" : "more"}</span>` +
+  `<span><i class="kb"></i>his spot (15%+ of his ${noun})</span><span><b class="kst">★</b>he's ${over ? "above" : "below"} avg there too</span></div>` +
+  `<div class="fkey s">Big number: his share of ${noun} · small: ${small}</div>`;
 // each player's shots, for the dots (docs/shots/p/{pid}.json, nba_shots): {s: {season: [x, y, made, ...]}}
 const SHOTP = new Map();
 function shotDots(pid) {
-  if (!SHOTP.has(pid)) SHOTP.set(pid, fetch(`shots/p/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  if (!SHOTP.has(pid)) SHOTP.set(pid, getf(`shots/p/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
   return SHOTP.get(pid);
 }
 const pctOf = z => z && z[1] ? z[0] / z[1] : null;
@@ -2824,42 +3776,57 @@ function shFill(d) {                                   // d = FG% minus the leag
   const a = Math.min(1, Math.abs(d) / 12);
   return d >= 0 ? `rgba(40,218,142,${(.12 + .5 * a).toFixed(3)})` : `rgba(255,69,58,${(.12 + .5 * a).toFixed(3)})`;
 }
+const SH_MIN = 15, SH_SOFT = 2;                         // the star: his shots in a zone to judge him; FG% points
 function shotCard() {
   const el = $("#shc");
   if (!el || !MUP || !MUP.shSeason) return;
-  const p = MUP.p, season = MUP.shSeason;
-  const dotsOn = MUP.shView !== "def" && MUP.shMode !== "zones";
+  const p = MUP.p, season = MUP.shSeason, view = MUP.shView || "m";
+  const dotsOn = view === "player" && MUP.shMode !== "zones";
   Promise.all([shotLoad(season), dotsOn ? shotDots(p.pid) : null]).then(([j, dots]) => {
     if (!MUP || MUP.p !== p || MUP.shSeason !== season) return;
     const t = j && j.teams[p.opp], me = j && j.players[String(p.pid)];
     if (!j || !t) { el.innerHTML = '<div class="shh">SHOT CHART</div><div class="empty"><b>No shot data</b></div>'; return; }
-    const lg = j.league.map(pctOf), opp = t.opp, def = MUP.shView === "def";
+    const lg = j.league.map(pctOf), opp = t.opp, def = view === "def", mu = view === "m", over = ST.side !== "under";
     // ranks among the teams by the FG% they allow in each zone: 1st = the lowest (the toughest), as the other ranks
     const all = Object.values(j.teams), rk = k => 1 + all.filter(x => pctOf(x.opp[k]) < pctOf(opp[k])).length;
     const zs = SH_Z.map((_, k) => {
       const z = def ? opp[k] : me && me[k], f = pctOf(z);
       return {f: f, d: f === null || lg[k] === null ? null : (f - lg[k]) * 100, sub: def ? (opp[k][1] ? ord(rk(k)) : "") : z && z[1] ? `${z[0]}/${z[1]}` : ""};
     });
+    // the Matchup view: his share of his shots in each zone over the FG% the defense allows there against the league's,
+    // his spots outlined, a star where he also shoots at or over the league there (SH_MIN shots) and the defense allows
+    // SH_SOFT points more (the over; less and under for the under), beyond one standard error of its attempts
+    const nsh = me ? me.reduce((a, z) => a + z[1], 0) : 0, allowed = k => pctOf(opp[k]);
+    const rd = SH_Z.map((_, k) => { const f = allowed(k), l = lg[k], m = me && me[k], mf = pctOf(m), ok = f !== null && l > 0 && l < 1;
+      return {sh: nsh ? m[1] / nsh : 0, me: m && m[1] >= SH_MIN && mf !== null && l !== null ? mf - l : null,
+        d: ok ? (f - l) * 100 : null, z: ok ? (f - l) / Math.sqrt(l * (1 - l) / opp[k][1]) : null}; });
+    const R = courtRead(rd, ST.side, SH_SOFT, 1), last = lastName(p.player), pc = x => Math.round(x * 100) + "%";
+    const pt = x => signed(Math.round(x), 0), gap = k => `${pt(rd[k].d)} vs avg`, fgOf = k => me && me[k][1] ? `, ${pc(pctOf(me[k]))} FG` : "";
+    const box = mu ? courtBox(R, over, p.opp, last, {verb: "shoots most",
+      soft: k => `${SH_PLACE[k]}, ${pc(allowed(k))} allowed (${gap(k)}, ${ord(rk(k))}).${nsh ? ` ${esc(last)}: ${pc(rd[k].sh)} of his shots there${fgOf(k)}.` : ""}`,
+      busy: k => `${SH_PLACE[k]}, ${pc(rd[k].sh)} of his shots${fgOf(k)}.${allowed(k) !== null ? ` ${esc(p.opp)} there: ${pc(allowed(k))} allowed (${gap(k)}).` : ""}`},
+      `No shots for ${last} in ${season.slice(0, 4)}`) : "";
     // the dots: every shot he took, made (green) over missed (red rings); the zones keep only their faint lines
     const pts = dotsOn && dots && dots.s[season] || [];
     const dotSvg = () => { const miss = [], make = [];
       for (let i = 0; i + 2 < pts.length; i += 3) (pts[i + 2] ? make : miss).push(`<circle cx="${pts[i]}" cy="${pts[i + 1]}" r="4.6"/>`);
       return `<g class="shm">${miss.join("")}</g><g class="shk2">${make.join("")}</g>`; };
-    const court = `<svg class="shct" viewBox="-252 -50 504 352" role="img" aria-label="${def ? esc(p.opp) + " defense" : esc(p.player)} ${dotsOn ? "shots" : "by zone"}, ${esc(season)}"><defs><clipPath id="shclip"><rect x="-250" y="-47.5" width="500" height="347.5"/></clipPath></defs>` +
+    const court = `<svg class="shct" viewBox="-252 -50 504 352" role="img" aria-label="${def ? esc(p.opp) + " defense" : mu ? esc(p.player) + " vs " + esc(p.opp) : esc(p.player)} ${dotsOn ? "shots" : "by zone"}, ${esc(season)}"><defs><clipPath id="shclip"><rect x="-250" y="-47.5" width="500" height="347.5"/></clipPath></defs>` +
       (dotsOn ? `<rect x="-250" y="-47.5" width="500" height="347.5" fill="#131313"/>${SH_PATH.map(d => `<path d="${d}" fill="none" class="shz" fill-rule="evenodd"/>`).join("")}${SH_LINES}<g clip-path="url(#shclip)">${dotSvg()}</g>`
+      : mu ? zoneMarks(rd.map((z, k) => ({fill: shFill(z.d === null ? null : over ? z.d : -z.d), t: nsh ? pc(z.sh) : "–", sub: z.d === null ? "" : pt(z.d),
+          subCls: z.d === null || Math.abs(z.d) < 1 ? "" : (z.d > 0) === over ? "up" : "dn", hi: R.his[k], star: R.star[k]})))
       : zoneMarks(zs.map(z => ({fill: shFill(z.d), t: z.f === null ? "–" : Math.round(z.f * 100) + "%", sub: z.sub})))) + "</svg>";
     const made = (() => { let m = 0; for (let i = 2; i < pts.length; i += 3) m += pts[i]; return m; })(), att = pts.length / 3;
     // where the opponent gets scored on: points a game it allows in each zone over the league's average for a team
     const games = all.reduce((a, x) => a + x.gp, 0) || 1, mine = me ? me.reduce((a, z) => a + z[1], 0) : 0;
     const rows = SH_Z.map((nm, k) => ({nm: nm, k: k, d: t.gp ? opp[k][0] * SH_PTS[k] / t.gp - j.league[k][0] * SH_PTS[k] / games : null}))
       .filter(r => r.d !== null).sort((a, b) => b.d - a.d);
-    const last = lastName(p.player);
     el.innerHTML = `<div class="shh"><span class="av">${head(p.pid)}</span><b>SHOT CHART</b>${logo(p.opp, "shl0")}</div>
-      <div class="seg" role="group" aria-label="View"><span class="pill2"></span><button data-shv="player" aria-pressed="${!def}">${esc(last)}</button><button data-shv="def" aria-pressed="${def}">${esc(p.opp)} Defense</button></div>
+      <div class="seg" role="group" aria-label="View"><span class="pill2"></span>${[["m", "Matchup"], ["player", last], ["def", p.opp + " D"]].map(([k, l]) => `<button data-shv="${k}" aria-pressed="${view === k}">${esc(l)}</button>`).join("")}</div>
       <div class="shy" role="group" aria-label="Season">${[D.season, prevSeason(D.season)].map(s => `<button class="chip" data-shs="${s}" aria-pressed="${s === season}">${s.slice(0, 4)}</button>`).join("")}
-        ${def ? `<span>${t.gp} games</span>` : `<span class="shmd" role="group" aria-label="Show">${[["shots", "Shots"], ["zones", "Zones"]].map(([k, l]) => `<button class="chip" data-shm="${k}" aria-pressed="${(MUP.shMode || "shots") === k}">${l}</button>`).join("")}</span>`}</div>
-      ${court}
-      ${dotsOn ? `<div class="shk"><span><b class="d1"></b>Made ${made}</span><span><b class="d0"></b>Missed ${att - made}</span><span>${att ? Math.round(made / att * 100) + "% of " + att : "No shots"}</span></div>`
+        ${def ? `<span>${t.gp} games</span>` : mu ? `<span>${nsh} shots · ${esc(p.opp)} ${t.gp} games</span>` : `<span class="shmd" role="group" aria-label="Show">${[["shots", "Shots"], ["zones", "Zones"]].map(([k, l]) => `<button class="chip" data-shm="${k}" aria-pressed="${(MUP.shMode || "shots") === k}">${l}</button>`).join("")}</span>`}</div>
+      ${box}${court}
+      ${mu ? courtKey(over, p.opp, "shots", `${esc(p.opp)}'s FG% allowed vs avg, in points`) : dotsOn ? `<div class="shk"><span><b class="d1"></b>Made ${made}</span><span><b class="d0"></b>Missed ${att - made}</span><span>${att ? Math.round(made / att * 100) + "% of " + att : "No shots"}</span></div>`
         : `<div class="shk"><span>Below league avg</span><i></i><span>Above</span></div>`}
       <h3 class="shw">Where ${esc(p.opp)} gets scored on</h3>
       ${rows.map(r => { const z = me && me[r.k];
@@ -2867,7 +3834,7 @@ function shotCard() {
           <b><em class="${r.d > 0 ? "up" : "dn"}">${r.d > 0 ? "+" : ""}${r.d.toFixed(1)} pts/g</em><small>${opp[r.k][1] ? Math.round(pctOf(opp[r.k]) * 100) + "% allowed" : "–"}</small></b></div>`; }).join("")}`;
     const seg = $(".seg", el);
     slide(seg, true);
-    $$("[data-shv]", el).forEach(b => b.onclick = () => { if (MUP.shView !== b.dataset.shv) { MUP.shView = b.dataset.shv; shotCard(); } });
+    $$("[data-shv]", el).forEach(b => b.onclick = () => { if (view !== b.dataset.shv) { MUP.shView = b.dataset.shv; shotCard(); } });
     $$("[data-shs]", el).forEach(b => b.onclick = () => { if (MUP.shSeason !== b.dataset.shs) { MUP.shSeason = b.dataset.shs; shotCard(); } });
     $$("[data-shm]", el).forEach(b => b.onclick = () => { if ((MUP.shMode || "shots") !== b.dataset.shm) { MUP.shMode = b.dataset.shm; shotCard(); } });
   });
@@ -2877,7 +3844,7 @@ function shotCard() {
 // with the most possessions against them first; a row opens the defender ──
 const MATCHC = new Map();
 function matchLoad(pid) {
-  if (!MATCHC.has(pid)) MATCHC.set(pid, fetch(`matchups/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  if (!MATCHC.has(pid)) MATCHC.set(pid, getf(`matchups/${pid}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
   return MATCHC.get(pid);
 }
 function guardCard() {
@@ -2907,7 +3874,7 @@ function guardCard() {
 function activeFilters(without) {
   const out = [];
   SEGS.forEach(([k, , opts]) => { if (DT[k] !== null) out.push({key: k, label: opts.find(o => o[0] === DT[k])[1] + (k === "rest" && SPORT !== "nfl" ? " rest" : "")}); });
-  RANGES.forEach(([k, , abbr]) => { const r = DT.ranges[k]; if (r) out.push({key: "r:" + k, label: `${abbr} ${r[0]}–${r[1]}`}); });
+  allRanges().forEach(([k, , abbr]) => { const r = DT.ranges[k]; if (r) out.push({key: "r:" + k, label: `${abbr} ${r[0]}–${r[1]}`}); });
   without.forEach(w => { if (DT.without[w.key]) out.push({key: "w:" + w.key, label: "Without " + w.name.split(" ").slice(-1)[0]}); });
   return out;
 }
@@ -2926,13 +3893,15 @@ function mateRows(p, logs, without, dr) {
   return matesAll(p, without).map(m => {
     const e = rep.find(x => x.pid === +m.key), v = dr.with[m.key] ? "w" : dr.without[m.key] ? "o" : "";
     const nw = mine.filter(l => m.played.indexOf(l.gid) >= 0).length, no = mine.filter(l => l.date >= m.since && m.played.indexOf(l.gid) < 0).length;
-    return `<div class="mrr"><span class="av mav">${head(+m.key)}</span><div class="mrn"><b>${esc(m.name)}${e && INJ_C[e.status] ? `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>` : ""}</b>
-      <small>${m.mpg != null ? (+m.mpg).toFixed(1) + " MPG · " : ""}${nw} with · ${no} w/o</small></div>
+    const cnt = (m.mpg != null ? (+m.mpg).toFixed(1) + (SPORT === "nhl" ? " TOI · " : SPORT === "nfl" ? " SNAP% · " : " MPG · ") : "") + `${nw} with · ${no} w/o`;
+    return `<div class="mrr"><span class="av mav">${head(+m.key)}</span><div class="mrn"><b${fitw(m.name, VW - 232 - (e && INJ_C[e.status] ? 42 : 0), 15, 600)}>${esc(m.name)}${e && INJ_C[e.status] ? `<span class="tg ${INJ_C[e.status]}">${INJ_S[e.status]}</span>` : ""}</b>
+      <small${fitw(cnt, VW - 232, 12, 400, 60)}>${cnt}</small>${VIEWS.some(v => v[0] === "wowy") ? `<button class="lk wyk" data-wy="${m.key}">On/off ›</button>` : ""}</div>
       <div class="seg mseg" role="group" aria-label="${esc(m.name)}">${[["", "Any"], ["w", "With"], ["o", "W/O"]].map(([k, t]) =>
         `<button data-mk2="${m.key}" data-mv="${k}" aria-pressed="${v === k}">${t}</button>`).join("")}</div></div>`;
   }).join("");
 }
 function bindMates(s, dr, upd) {
+  $$("[data-wy]", s).forEach(b => b.onclick = () => toWowy(PX.p, +b.dataset.wy));
   $$("[data-mk2]", s).forEach(b => b.onclick = () => {
     const k = b.dataset.mk2, v = b.dataset.mv;
     delete dr.with[k]; delete dr.without[k];
@@ -2953,17 +3922,17 @@ function mateSheet(p, logs, without) {
   });
 }
 function playerFilters(p, logs, without) {
-  const dr = {home: DT.home, starter: DT.starter, result: DT.result, rest: DT.rest, ranges: Object.assign({}, DT.ranges),
+  const dr = {home: DT.home, starter: DT.starter, result: DT.result, rest: DT.rest, cup: DT.cup, ranges: Object.assign({}, DT.ranges),
               without: Object.assign({}, DT.without), with: Object.assign({}, DT.with)};
-  const count = () => windowed(filterLogs(logs, chartF(p, gameOf(p.gid), p.ctx || {}, without, dr)), DT.win, D.season, p.opp).length;
-  const rng = RANGES.filter(([k]) => forMarket(k, p.market)).map(([k, lab]) => {
-    const b = bounds(logs, k);
+  const count = () => windowed(filterLogs(logs, chartF(p, gameOf(p.gid), p.ctx || {}, without, dr)), cupWin(DT.cup, dr.cup).win, D.season, p.opp).length;
+  const rng = allRanges().filter(([k]) => forMarket(k, p.market)).map(([k, lab]) => {
+    const b = rangeEnds(p, logs, k);
     if (!b || b[0] === b[1]) return "";
     const cur = dr.ranges[k] || b;
     return `<div class="rg" data-rk="${k}" data-lo="${b[0]}" data-hi="${b[1]}"><div class="rg-h"><span>${lab}</span><b class="rv">${cur[0]} – ${cur[1]}</b></div>
-      <div class="dual2"><div class="fil"></div>${thumbs(lab, b)}</div><div class="rp-b"><span>${b[0]}</span><span>${b[1]}</span></div></div>`;
+      <div class="dual2"><div class="fil"></div>${thumbs(lab, b)}</div><div class="rp-b">${endLabs(k, b)}</div></div>`;
   }).join("");
-  const segs = SEGS.map(([k, lab, opts]) => `<div class="sg"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${opts.map(([v, t]) =>
+  const segs = SEGS.filter(([k]) => k !== "cup" || hasCup(logs)).map(([k, lab, opts]) => `<div class="sg"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${opts.map(([v, t]) =>
     `<button data-sk="${k}" data-sv="${v === null ? "" : v}" aria-pressed="${dr[k] === v}">${t}</button>`).join("")}</div></div>`).join("");
   const mr = mateRows(p, logs, without, dr), wo = mr ? `<div class="sg"><span>With / Without</span></div>${mr}` : "";
   openSheet(`<h2 id="sht">Filter ${esc(p.player.split(" ").slice(-1)[0])}'s games</h2>${rng}${segs}${wo}
@@ -2983,18 +3952,20 @@ function playerFilters(p, logs, without) {
       dr[k] = v; $$(`[data-sk="${k}"]`, s).forEach(x => x.setAttribute("aria-pressed", x === b)); upd();
     });
     bindMates(s, dr, upd);
-    $("#pf-reset", s).onclick = () => { Object.assign(DT, {home: null, starter: null, blow: null, result: null, rest: null, ranges: {}, without: {}, with: {}, dvp: false, def: false, open: {}, ovs: []}); closeSheet(); updateProp(); };
-    $("#pf-ok", s).onclick = () => { Object.assign(DT, {home: dr.home, starter: dr.starter, result: dr.result, rest: dr.rest, ranges: dr.ranges, without: dr.without, with: dr.with}); closeSheet(); updateProp(); };
+    $("#pf-reset", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: null, starter: null, blow: null, fav: null, wind: null, result: null, rest: null, cup: null, ranges: {}, without: {}, with: {}, def: false, open: {}, ovs: []}); cupWindow(was); closeSheet(); updateProp(); };
+    $("#pf-ok", s).onclick = () => { const was = DT.cup; Object.assign(DT, {home: dr.home, starter: dr.starter, result: dr.result, rest: dr.rest, cup: dr.cup, ranges: dr.ranges, without: dr.without, with: dr.with}); cupWindow(was); closeSheet(); updateProp(); };
     upd();
   });
 }
-// ── two sports, one page: the league button switches between the NBA (nba_props.json, nba_research) and the NFL
-// (nfl_props.json, nfl_research). Each sport's tables (markets, filters, teams, faces) are bound by useSport; each keeps
-// where you were in it, and its data stays in memory, so a switch back is instant ──
+// ── three sports, one page: the league button steps through the NBA (nba_props.json, nba_research), the NFL
+// (nfl_props.json, nfl_research) and the NHL (nhl_props.json, nhl_research). Each sport's tables (markets, filters,
+// teams, faces) are bound by useSport; each keeps where you were in it, and its data stays in memory, so a switch back
+// is instant ──
 let SPORT = "nba", SWITCHING = false, HASH_USED = false;
-const DATA = {nba: null, nfl: null}, LASTMOD = {}, SPORT_ST = {};
-const dataUrl = sp => (sp || SPORT) === "nfl" ? "nfl_props.json" : "nba_props.json";
-const LS = k => SPORT === "nfl" ? k + "_nfl" : k;            // favorites, recents and combos are kept per sport
+const SPORTS = ["nba", "nfl", "nhl"], nextSport = sp => SPORTS[(SPORTS.indexOf(sp) + 1) % SPORTS.length];
+const DATA = {nba: null, nfl: null, nhl: null}, LASTMOD = {}, SPORT_ST = {}, KEPT = {};   // KEPT: a sport's [data, rows, rates] while away
+const dataUrl = sp => (sp || SPORT) + "_props.json";
+const LS = k => SPORT === "nba" ? k : k + "_" + SPORT;      // favorites, recents and combos are kept per sport
 const NBA_CFG = {ORDER, NAME, RANGES, OVL, RANGE_FOR, SEGS, logo, heroSrc, head, MKT_TABS, VIEWS, TEAMS, POSN, TAB_ORDER, TAB,
                  GRPN, MU_GROUP, VS_GRP, ROLE_ST, ROLE_TH, MARKET_PARTS};
 // code: [name, color, ESPN's code]
@@ -3020,12 +3991,12 @@ function nflHead(pid, big) {                                  // ESPN's photo by
   return id ? espnHead(id, big) : (pl && pl.headshot) || "";
 }
 const NFL_CFG = {
-  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live", "trends", "movers"].concat(NFL_ORDER),
+  ORDER: NFL_ORDER, TAB_ORDER: NFL_ORDER, MKT_TABS: ["live"].concat(NFL_ORDER, "stale"),
   NAME: {pass_yds: "Passing Yards", pass_tds: "Passing TDs", pass_att: "Pass Attempts", pass_comp: "Completions", pass_int: "Interceptions",
          long_comp: "Longest Completion", rush_yds: "Rushing Yards", rush_att: "Rush Attempts", long_rush: "Longest Rush", rec: "Receptions",
          rec_yds: "Receiving Yards", long_rec: "Longest Reception", rush_rec_yds: "Rush + Rec Yards", pass_rush_yds: "Pass + Rush Yards",
          anytime_td: "Anytime TD", kick_pts: "Kicking Points", fg_made: "Field Goals Made", sacks: "Sacks"},
-  TAB: {live: "Live", trends: "Trends", movers: "Movers", pass_yds: "Pass Yds", pass_tds: "Pass TD", pass_att: "Pass Att", pass_comp: "Comp",
+  TAB: {live: "Live", stale: "Stale", pass_yds: "Pass Yds", pass_tds: "Pass TD", pass_att: "Pass Att", pass_comp: "Comp",
         pass_int: "INT", long_comp: "Long Comp", rush_yds: "Rush Yds", rush_att: "Carries", long_rush: "Long Rush", rec: "Rec", rec_yds: "Rec Yds",
         long_rec: "Long Rec", rush_rec_yds: "Rush+Rec", pass_rush_yds: "Pass+Rush", anytime_td: "TD", kick_pts: "Kick Pts", fg_made: "FG", sacks: "Sacks"},
   MARKET_PARTS: {pass_yds: ["pass_yds"], pass_tds: ["pass_tds"], pass_att: ["pass_att"], pass_comp: ["pass_comp"], pass_int: ["pass_int"],
@@ -3052,24 +4023,71 @@ const NFL_CFG = {
   ROLE_ST: [["snap_pct", "Snaps", "% snaps", "SNAP%"], ["targets", "Targets", "tgt", "TGT"], ["rush_att", "Carries", "car", "CAR"],
             ["tgt_share", "Target Share", "% tgt", "TGT%"], ["rz", "Red Zone", "rz looks", "RZ"]],
   ROLE_TH: {snap_pct: 12, targets: 2.5, rush_att: 4, tgt_share: 7, rz: 1.5},
-  logo: (t, c) => NFL_TEAMS[t] ? `<img class="${c || "lg"}" alt="" decoding="async" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${NFL_TEAMS[t][2]}.png&w=80&h=80">` : "",
+  logo: (t, c) => NFL_TEAMS[t] ? `<img class="${c || "lg"}" alt="" decoding="async" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500${/^(LAR|NYJ|NYG)$/.test(t) ? "-dark" : ""}/${NFL_TEAMS[t][2]}.png&w=80&h=80">` : "",
   heroSrc: pid => nflHead(pid, true),
-  head: pid => { const s = nflHead(pid); return `<img class="hs" alt="" loading="lazy" src="${esc(s)}" onerror="this.style.visibility='hidden'"${s ? "" : ' style="visibility:hidden"'}>`; },
+  head: pid => { const s = nflHead(pid); return `<img class="hs" alt="" loading="lazy" decoding="async" src="${esc(s)}" onerror="this.style.visibility='hidden'"${s ? "" : ' style="visibility:hidden"'}>`; },
 };
 const NFL_RCHIPS = ["snap_pct", "targets", "rush_att", "pass_att", "tgt_share", "air_yds", "rz_tgt", "rz_rush"];
+// ── the NHL (nhl_props.json, nhl_research): hockey's tables. Its players and pages come from the payload, as the NFL's;
+// its minutes are time on ice, so the NBA's minute-based pieces (live pace, rest, roles, rotation) read it as they are ──
+// code: [name, color]
+const NHL_TEAMS = {ANA: ["Anaheim Ducks", "#F47A38"], BOS: ["Boston Bruins", "#FFB81C"], BUF: ["Buffalo Sabres", "#003087"],
+  CAR: ["Carolina Hurricanes", "#CE1126"], CBJ: ["Columbus Blue Jackets", "#002654"], CGY: ["Calgary Flames", "#D2001C"],
+  CHI: ["Chicago Blackhawks", "#CF0A2C"], COL: ["Colorado Avalanche", "#6F263D"], DAL: ["Dallas Stars", "#006847"],
+  DET: ["Detroit Red Wings", "#CE1126"], EDM: ["Edmonton Oilers", "#FF4C00"], FLA: ["Florida Panthers", "#C8102E"],
+  LAK: ["Los Angeles Kings", "#111111"], MIN: ["Minnesota Wild", "#154734"], MTL: ["Montreal Canadiens", "#AF1E2D"],
+  NJD: ["New Jersey Devils", "#CE1126"], NSH: ["Nashville Predators", "#FFB81C"], NYI: ["New York Islanders", "#00539B"],
+  NYR: ["New York Rangers", "#0038A8"], OTT: ["Ottawa Senators", "#C52032"], PHI: ["Philadelphia Flyers", "#F74902"],
+  PIT: ["Pittsburgh Penguins", "#FCB514"], SEA: ["Seattle Kraken", "#355464"], SJS: ["San Jose Sharks", "#006D75"],
+  STL: ["St. Louis Blues", "#002F87"], TBL: ["Tampa Bay Lightning", "#002868"], TOR: ["Toronto Maple Leafs", "#00205B"],
+  UTA: ["Utah Mammoth", "#6CACE4"], VAN: ["Vancouver Canucks", "#00205B"], VGK: ["Vegas Golden Knights", "#B4975A"],
+  WPG: ["Winnipeg Jets", "#041E42"], WSH: ["Washington Capitals", "#C8102E"]};
+const NHL_ORDER = ["points", "shots", "goals", "assists", "saves", "blocks", "ppp"];
+const NHL_SK = ["points", "shots", "goals", "assists", "blocks", "ppp"];
+const nhlHead = pid => { const pl = D && D.players[String(pid)]; return (pl && pl.headshot) || (D && D.heads && D.heads[String(pid)]) || ""; };
+const NHL_CFG = {
+  ORDER: NHL_ORDER, TAB_ORDER: NHL_ORDER, MKT_TABS: ["live"].concat(NHL_ORDER),
+  NAME: {points: "Points", shots: "Shots on Goal", goals: "Goals", assists: "Assists", saves: "Saves", blocks: "Blocked Shots", ppp: "Power Play Points"},
+  TAB: {live: "Live", points: "Points", shots: "SOG", goals: "Goals", assists: "Assists", saves: "Saves",
+        blocks: "Blocks", ppp: "PPP"},
+  MARKET_PARTS: {points: ["points"], shots: ["shots"], goals: ["goals"], assists: ["assists"], saves: ["saves"], blocks: ["blocks"], ppp: ["ppp"]},
+  RANGES: [["min", "Time on ice", "TOI"], ["pp_min", "Power-play time on ice", "PP TOI"], ["shots", "Shots on goal", "SOG"],
+           ["attempts", "Shot attempts", "Attempts"], ["shifts", "Shifts", "Shifts"], ["shot_share", "Team shot share %", "SOG%"],
+           ["pp_share", "Team power-play time %", "PP%"], ["sa", "Shots against", "SA"], ["margin", "Team margin", "Margin"]],
+  OVL: {min: "TOI", pp_min: "PP TOI", shots: "SOG", attempts: "shot attempts", shifts: "shifts", shot_share: "shot share %", pp_share: "PP time %",
+        sa: "shots against"},
+  RANGE_FOR: {pp_min: NHL_SK, shots: NHL_SK, attempts: NHL_SK, shifts: NHL_SK, shot_share: NHL_SK, pp_share: NHL_SK, sa: ["saves"]},
+  SEGS: [["home", "Location", [[null, "Any"], [true, "Home"], [false, "Away"]]], ["result", "Result", [[null, "Any"], ["W", "Win"], ["L", "Loss"]]],
+         ["rest", "Rest", [[null, "Any"], ["b2b", "B2B"], ["1", "1 day"], ["2+", "2+ days"]]]],
+  VIEWS: [["props", "Props"], ["wowy", "WOWY"], ["injuries", "Injuries"]],
+  TEAMS: NHL_TEAMS,
+  POSN: {C: "Center", L: "Left Wing", R: "Right Wing", D: "Defenseman", G: "Goalie"},
+  GRPN: {C: "centers", W: "wingers", D: "defensemen", G: "goalies"},
+  MU_GROUP: pos => ({C: "C", L: "W", R: "W", D: "D", G: "G"})[pos],
+  VS_GRP: [["C", "Centers"], ["W", "Wingers"], ["D", "Defensemen"], ["G", "Goalies"]],
+  ROLE_ST: [["min", "TOI", "min", "TOI"], ["pp_min", "PP TOI", "pp min", "PP TOI"], ["shots", "Shots", "sog", "SOG"], ["attempts", "Attempts", "att", "ATT"],
+            ["pp_share", "PP Share", "% of PP", "PP%"]],
+  ROLE_TH: {min: 2.5, pp_min: 1, shots: 1, attempts: 1.5, pp_share: 20},
+  logo: (t, c) => NHL_TEAMS[t] ? `<img class="${c || "lg"}" alt="" decoding="async" src="https://assets.nhle.com/logos/nhl/svg/${t}_dark.svg">` : "",
+  heroSrc: pid => nhlHead(pid),
+  head: pid => { const s = nhlHead(pid); return `<img class="hs" alt="" loading="lazy" decoding="async" src="${esc(s)}" onerror="this.style.visibility='hidden'"${s ? "" : ' style="visibility:hidden"'}>`; },
+};
+const NHL_RCHIPS = ["min", "pp_min", "shots", "attempts", "shifts", "shot_share", "pp_share", "sa"];
 // overlays always on their own scale (percentages, betting lines, the margin), and the signed ones (labelled +/-)
-const OWN_OV = new Set(["snap_pct", "tgt_share", "spr", "tot", "margin"]), SIGNED_OV = new Set(["spr", "margin"]);
+const OWN_OV = new Set(["snap_pct", "tgt_share", "spr", "tot", "margin", "shot_share", "pp_share"]), SIGNED_OV = new Set(["spr", "margin"]);
 function useSport(sp) {
-  const c = sp === "nfl" ? NFL_CFG : NBA_CFG;
+  const c = sp === "nfl" ? NFL_CFG : sp === "nhl" ? NHL_CFG : NBA_CFG;
   ({ORDER, NAME, RANGES, OVL, RANGE_FOR, SEGS, logo, heroSrc, head, MKT_TABS, VIEWS, TEAMS, POSN, TAB_ORDER, TAB, GRPN, MU_GROUP, VS_GRP, ROLE_ST, ROLE_TH} = c);
   MARKET_PARTS = c.MARKET_PARTS;
   SPORT = sp;
   document.documentElement.dataset.sp = sp;
-  document.title = `Pickz · ${sp.toUpperCase()} Props`;
+  document.title = `__APPNAME__ · ${sp.toUpperCase()} Props`;
 }
-const DVP_GRPS = () => SPORT === "nfl" ? [["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"], ["K", "K"]] : [["G", "Guards"], ["F", "Forwards"], ["C", "Centers"]];
+const DVP_GRPS = () => SPORT === "nfl" ? [["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"], ["K", "K"]]
+  : SPORT === "nhl" ? [["C", "Centers"], ["W", "Wingers"], ["D", "Defense"], ["G", "Goalies"]] : [["PG", "PG"], ["SG", "SG"], ["SF", "SF"], ["PF", "PF"], ["C", "C"]];
 // the game log's two columns before the stat: minutes and shots (NBA); snaps and the volume behind the stat (NFL)
 function logCols(p) {
+  if (SPORT === "nhl") return [["TOI", l => l.min === null || l.min === undefined ? null : (+l.min).toFixed(1)], p.market === "saves" ? ["SA", l => l.sa] : ["SOG", l => l.shots]];
   if (SPORT !== "nfl") return [["Min", l => l.min], ["FGA", l => l.fga]];
   const m = p.market, vol = m === "anytime_td" || m === "rush_rec_yds" ? ["Tch", l => (l.targets || 0) + (l.rush_att || 0)]
     : REC_M.indexOf(m) >= 0 ? ["Tgt", l => l.targets] : RUSH_M.indexOf(m) >= 0 ? ["Car", l => l.rush_att] : PASS_M.indexOf(m) >= 0 ? ["Att", l => l.pass_att]
@@ -3077,13 +4095,14 @@ function logCols(p) {
   return [["Snap%", l => l.snap_pct], vol];
 }
 function defaultMarket(pid) {                                 // a player page with no market asked for: his position's
-  if (SPORT !== "nfl") return "points";
   const pos = ((D.players[String(pid)] || {}).pos) || "";
+  if (SPORT === "nhl") return pos === "G" ? "saves" : "points";
+  if (SPORT !== "nfl") return "points";
   return {QB: "pass_yds", RB: "rush_yds", FB: "rush_yds", WR: "rec_yds", TE: "rec_yds", K: "kick_pts"}[pos] || "rec_yds";
 }
 // ── the switch: the label rolls over in place, the slate slides out one way and the other sport's slides in ──
-const sportBtn = () => `<button class="cb tx spb" id="lgb" aria-label="${SPORT === "nfl" ? "NFL" : "NBA"}. Tap to switch to ${SPORT === "nfl" ? "the NBA" : "the NFL"}, hold for data">` +
-  '<span class="spw" aria-hidden="true"><b>NBA</b><b>NFL</b></span></button>';
+const sportBtn = () => `<button class="cb tx spb" id="lgb" aria-label="${SPORT.toUpperCase()}. Tap to switch to the ${nextSport(SPORT).toUpperCase()}, hold for data">` +
+  '<span class="spw" aria-hidden="true"><b>NBA</b><b>NFL</b><b>NHL</b></span></button>';
 function bindSport(b) {
   let t = null, held = false;
   b.onpointerdown = () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; if (navigator.vibrate) navigator.vibrate(8); leagueSheet(); }, 480); };
@@ -3093,26 +4112,28 @@ function bindSport(b) {
 }
 function switchSport() {
   if (SWITCHING || (!D && !ERR)) return;
-  const to = SPORT === "nba" ? "nfl" : "nba", dir = to === "nfl" ? 1 : -1, btn = $("#lgb");
+  const to = nextSport(SPORT), dir = to === "nba" ? -1 : 1, btn = $("#lgb");
   SWITCHING = true;
   if (!$("#sheet").hidden) closeSheet();
   document.documentElement.dataset.sp = to;                    // the label rolls (CSS) while the slate leaves
-  if (btn) { btn.setAttribute("aria-label", `${to.toUpperCase()}. Tap to switch to ${to === "nfl" ? "the NBA" : "the NFL"}, hold for data`);
+  if (btn) { btn.setAttribute("aria-label", `${to.toUpperCase()}. Tap to switch to the ${nextSport(to).toUpperCase()}, hold for data`);
     if (!REDUCED) btn.animate([{transform: "scale(1)"}, {transform: "scale(.88)"}, {transform: "scale(1)"}], {duration: 360, easing: EASE}); }
   const parts = () => ["#mtl", "#gcs", "#ban", "#lst", "#tb"].map(s => $(s)).filter(Boolean);
   const outs = REDUCED || document.hidden ? [] : parts().map(el => el.animate([{opacity: 1, transform: "none"},
     {opacity: 0, transform: `translateX(${-28 * dir}px)`}], {duration: 170, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards"}));
   const swap = () => {
     SPORT_ST[SPORT] = {market: ST.market, date: ST.date, gid: ST.gid, team: ST.team, sort: ST.sort, dir: ST.dir, view: ST.view, iv: ST.iv, rs: ST.rs, auto: AUTO_DAY};
-    LASTMOD[SPORT] = LAST_MOD;
+    LASTMOD[SPORT] = LAST_MOD; KEPT[SPORT] = [D, ROWS, RATES];
     useSport(to);
     const back = SPORT_ST[to];
-    Object.assign(ST, {sp: to === "nfl" ? "nfl" : "", gid: "all", team: "all", q: "", iv: "", rs: "", market: ORDER[0], date: null}, back || {});
+    Object.assign(ST, {sp: to === "nba" ? "" : to, gid: "all", team: "all", q: "", iv: "", rs: "", market: ORDER[0], date: null}, back || {});
     delete ST.auto;
     if (!VIEWS.some(v => v[0] === ST.view)) ST.view = "props";
     if (MKT_TABS.indexOf(ST.market) < 0) ST.market = ORDER[0];
     AUTO_DAY = back ? back.auto : true;
-    LAST_MOD = LASTMOD[to] || null; FRESH = !!DATA[to]; RATES = new Map(); ROWS = new Map(); VP = new Map(); VPL.clear(); FLAGS_D = null;
+    LAST_MOD = LASTMOD[to] || null; FRESH = !!DATA[to]; VP = new Map(); VPL.clear(); FLAGS_D = null;
+    const kept = KEPT[to] && KEPT[to][0] === DATA[to] ? KEPT[to] : null;   // its rows, built for the data still in hand
+    ROWS = kept ? kept[1] : new Map(); RATES = kept ? kept[2] : new Map();
     const q = $("#q"); if (q) { q.value = ""; q.closest(".sx").classList.remove("has"); $("#qx").hidden = true; }
     const tb = $("#tb"); tb.innerHTML = ""; delete tb.dataset.on;
     save();
@@ -3128,18 +4149,23 @@ function switchSport() {
     if (!REDUCED && !document.hidden) parts().forEach((el, i) => el.animate([{opacity: 0, transform: `translateX(${32 * dir}px)`}, {opacity: 1, transform: "none"}],
       {duration: 340, delay: i * 18, easing: EASE, fill: "backwards"}));
     SWITCHING = false;
-    load();
+    if (D && LAST_MOD) { CHECK_AT = 0; freshen(); } else load();   // in hand: a HEAD for it, the download only when newer
+    prefetchOther();                                            // and the one after it, so the next tap is instant too
   };
   if (outs.length) Promise.all(outs.map(a => a.finished)).then(swap, swap); else swap();
 }
-// the other sport's file, fetched once the page is idle, so the first switch is instant too (not on Low Data Mode)
+// the next sport's file, fetched once the page is idle, so the first switch is instant too (not on Low Data Mode)
 let OTHER_T = 0;
+const idle = f => window.requestIdleCallback ? requestIdleCallback(f, {timeout: 2000}) : setTimeout(f, 50);
 function prefetchOther() {
   clearTimeout(OTHER_T);
-  const other = SPORT === "nba" ? "nfl" : "nba";
+  const other = nextSport(SPORT);
   if (DATA[other] || (navigator.connection && navigator.connection.saveData)) return;
-  OTHER_T = setTimeout(() => fetch(dataUrl(other) + "?t=" + Date.now(), {cache: "no-store"})
-    .then(r => r.ok ? r.json() : null).then(j => { if (j && !DATA[other] && other !== SPORT) DATA[other] = j; }).catch(() => {}), 4000);
+  OTHER_T = setTimeout(() => getf(dataUrl(other) + "?t=" + Date.now(), {cache: "no-store"})
+    .then(r => { if (!r.ok) return null; const m = r.headers.get("Last-Modified"); return r.text().then(t => [t, m]); })
+    .then(x => calm(600000, 2500).then(() => x))
+    .then(x => x && idle(() => { if (DATA[other] || other === SPORT) return; DATA[other] = JSON.parse(x[0]); LASTMOD[other] = x[1] || LASTMOD[other]; }))
+    .catch(() => {}), 4000);
 }
 // ── NFL: players and pages from the payload (every slate player's logs are in it) ──
 function nflIndex() {
@@ -3163,7 +4189,8 @@ function nflLeagueSheet() {
     <div class="kv"><span>Seasons</span><b>${esc(((D.sources.logs || {}).seasons || []).map(x => x.slice(0, 4)).join(" · "))}</b></div>
     <div class="kv"><span>Projection model</span><b>None for the NFL</b></div>
     <div class="kv"><span>Picks or bets</span><b><span class="tg tf" style="margin:0">NONE · RESEARCH ONLY</span></b></div>
-    <div class="acts"><a class="btn" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Back to Pickz</a><button class="btn pri" id="lg-ok">Done</button></div>`, s => { $("#lg-ok", s).onclick = closeSheet; });
+    <button class="opt" id="lg-sc">Scorecard<span class="ck">›</span></button>
+    <div class="acts"><a class="btn" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Back to Pickz</a><button class="btn pri" id="lg-ok">Done</button></div>`, s => { $("#lg-ok", s).onclick = closeSheet; $("#lg-sc", s).onclick = scoreSheet; });
 }
 // his spot on ESPN's depth chart (WR2, RB1)
 function nflDepthRow(p) {
@@ -3209,6 +4236,13 @@ function nflUsageCard(p, win) {
   }
   return html;
 }
+// the game's weather (nfl_weather: the forecast before kickoff, Open-Meteo at the stadium): wind first, the filters' line
+function wxRow(g) {
+  const x = (D.wx || {})[g.gid];
+  if (!x) return "";
+  const t = x[3] ? "Indoors" : `Wind ${Math.round(x[0])} mph${x[1] >= 20 ? " · gusts " + Math.round(x[1]) : ""}${x[2] !== null ? " · " + x[2] + "°F" : ""}${x[0] >= WINDY ? ' <span class="tg tf">WINDY</span>' : ""}`;
+  return `<div class="kv"><span>${x[4] ? "Forecast" : "Weather"}</span><b>${t}</b></div>`;
+}
 // ── game script: the spread and total, and his stat as a favorite against as an underdog, in close games and blowouts ──
 function nflGameScript(p, g, logs, line, side) {
   const L = g.lines || {}, sh = L.spread_home;
@@ -3227,6 +4261,7 @@ function nflGameScript(p, g, logs, line, side) {
     ${mine !== null ? `<div class="kv"><span>Spread</span><b>${esc(p.team)} ${mine > 0 ? "+" : mine < 0 ? "−" : ""}${mine === 0 ? "PK" : Math.abs(mine)}${L.total ? " · Total " + L.total : ""}</b></div>` : ""}
     ${L.total && mine !== null ? `<div class="kv"><span>Implied points</span><b>${esc(p.team)} ${r1(L.total / 2 - mine / 2)} · ${esc(p.opp)} ${r1(L.total / 2 + mine / 2)}</b></div>` : ""}
     ${venue ? `<div class="kv"><span>Venue</span><b>${esc(venue)}</b></div>` : ""}
+    ${wxRow(g)}
     <table class="gst"><thead><tr><th></th>${cols.map(c => `<th${c[2] ? ' class="on"' : ""}>${c[0]}</th>`).join("")}</tr></thead><tbody>
     ${row("Games", xs => xs.length)}${row("Snap %", xs => { const v = avgOf(xs, l => l.snap_pct); return v === null ? "–" : Math.round(v); })}${row(esc(NAME[p.market]), avg)}
     ${row(`${side === "under" ? "Under" : "Over"} ${line}`, rate)}</tbody></table></div>`;
@@ -3266,29 +4301,29 @@ let BOX_COLS_OF = () => ["snap_pct", "pass_comp", "pass_att", "pass_yds", "pass_
 // ── the Matchup page, football's: the grade and its parts, the game around it, the defense's last games against his
 // group (D.vs), and for a back where the defense gives up yards ──
 function nflMatchup() {
-  const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp"), rkT = (D.ranks || {})[g.date] || {};
-  const rk = (r, n) => r ? `<span class="rk ${rankCls(r, n, side) === "good" ? "g" : rankCls(r, n, side) === "bad" ? "r" : "n"}">${ord(r)}</span>` : "—";
+  const p = MUP.p, pa = muAs(p), c = pa.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(pa, side), mp = $("#mp"), rkT = (D.ranks || {})[g.date] || {};
   const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
-    <select data-dd="${k}" aria-label="${k === "grp" ? "Position" : "Stat"}">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const L = g.lines || {}, mine = L.spread_home === undefined || L.spread_home === null ? null : p.home ? L.spread_home : -L.spread_home;
   const T = (D.teams || {})[p.opp] || {}, Tm = (D.teams || {})[p.team] || {};
   const mks = (MUP.grp && rkT.dvp && rkT.dvp[MUP.grp] ? Object.keys(rkT.dvp[MUP.grp]) : []).filter(m => NAME[m]);
   if (mks.indexOf(MUP.mkt) < 0) MUP.mkt = mks[0] || p.market;
   mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
-      <div class="ph-t"><b>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
+      <div class="ph-t"><b${fitw(p.player + " vs " + (p.opp || ""), VW - 220, 14.3, 600)}>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
       <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
     <div class="mpc">
-      <div class="mpg">${gauge(gr)}<div><b>${gr ? "Grade " + gr.g : "Not graded yet"}</b><span>${esc(NAME[p.market])} · ${side === "under" ? "Under" : "Over"} ${DT.line === null ? "" : DT.line}</span></div></div>
-      <div class="kv"><span>DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}</span><b>${rk(c.dvp_rank, c.teams)}${c.allow !== undefined ? ` <small class="mut">${r1(c.allow)} a game · league ${r1(c.lg)}</small>` : ""}</b></div>
-      <div class="kv"><span>Points allowed</span><b>${rk(c.def_rank, c.teams)}${T.pa ? ` <small class="mut">${r1(T.pa)} a game</small>` : ""}</b></div>
-      <div class="kv"><span>${esc(p.opp)} pace</span><b>${c.pace_rank ? ord(c.pace_rank) + " most plays" : "—"}${T.plays ? ` <small class="mut">${r1(T.plays)} a game</small>` : ""}</b></div>
-      <div class="kv"><span>${esc(p.team)} offense</span><b>${Tm.pts ? r1(Tm.pts) + " pts" : "—"}${Tm.neutral_pass ? ` · ${Math.round(Tm.neutral_pass * 100)}% pass` : ""}${Tm.sec_play ? ` · ${Math.round(Tm.sec_play)}s/play` : ""}</b></div>
-      ${mine !== null ? `<div class="kv"><span>Game</span><b>${esc(p.team)} ${mine > 0 ? "+" : mine < 0 ? "−" : ""}${mine === 0 ? "PK" : Math.abs(mine)}${L.total ? " · Total " + L.total : ""}</b></div>` : ""}
+      <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
+      <div class="mpx w1">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side, c.allow !== undefined ? `${r1(c.allow)} a game, league ${r1(c.lg)}` : "")}
+      ${muRank("Points allowed", c.def_rank, c.teams, side, T.pa ? r1(T.pa) + " a game" : "")}
+      ${muTile(esc(p.opp) + " pace", c.pace_rank ? ord(c.pace_rank) : "", (c.pace_rank ? "most plays" : "") + (T.plays ? `${c.pace_rank ? " · " : ""}${r1(T.plays)} a game` : ""))}
+      ${muTile(esc(p.team) + " offense", Tm.pts ? r1(Tm.pts) + " pts" : "", [Tm.neutral_pass ? Math.round(Tm.neutral_pass * 100) + "% pass" : "", Tm.sec_play ? Math.round(Tm.sec_play) + "s/play" : ""].filter(Boolean).join(" · "))}
+      ${mine !== null ? muTile("Game", `${esc(p.team)} ${mine > 0 ? "+" : mine < 0 ? "−" : ""}${mine === 0 ? "PK" : Math.abs(mine)}`, L.total ? "Total " + L.total : "") : ""}</div>
       <div class="mpft"><div><span>Regular Season</span><b>${esc(D.season.slice(0, 4))}</b></div>
         <button class="cb" id="mpi" aria-label="How the ranks are built">${ICON.info}</button><button class="cb" id="mpsh" aria-label="Share">${ICON.share}</button></div>
     </div>
     <h2 class="mpt">${esc(p.opp || "")} Team Defense</h2>
-    <div class="mpf"><span>Last games vs</span>${dd("grp", VS_GRP, MUP.grp)}${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
+    ${muRail()}
+    <div class="mpf"><span>All Games</span>${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
     <div id="vst"></div>
     <div class="shc" id="nfc"></div><div class="shc wg" id="nbg"></div><div class="shc wg" id="npr"></div>
     <div class="shc wg" id="ncv"></div><div class="shc wg" id="nmz"></div><div class="shc wg" id="nrd"></div><div class="shc wg" id="ncl"></div>`;
@@ -3299,16 +4334,16 @@ function nflMatchup() {
   $("#mpi", mp).onclick = () => openSheet(`<h2 id="sht">Ranks</h2>
     <div class="kv"><span>Teams ranked</span><b>${c.teams || "—"}</b></div>
     <div class="kv"><span>${esc(p.opp || "")} games this season</span><b>${c.rank_n != null ? c.rank_n : c.opp_games || 0}</b></div>
-    <div class="kv"><span>DvP</span><b>what the defense allowed that position a game, all its players summed</b></div>
-    <div class="kv"><span>Before 3 games</span><b>last season's rank stands in</b></div>
+    <div class="kv"><span>DvP</span><b>total allowed to the position, a game</b></div>
+    <div class="kv"><span>Before 3 games</span><b>last season's rank</b></div>
     <div class="kv"><span>1st</span><b>the toughest</b></div>
     <div class="acts"><button class="btn pri" id="mpi-ok">Done</button></div>`, s => { $("#mpi-ok", s).onclick = closeSheet; });
   $$("[data-dd]", mp).forEach(sel => sel.onchange = () => {
     MUP[sel.dataset.dd] = sel.value; MUP.more = false;
-    if (sel.dataset.dd === "grp") { renderMatchup(); return; }
     $("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;
     vsTable();
   });
+  muRailOn(mp);
   nflAdvCards(p, mp);
   vsTable();
 }
@@ -3583,17 +4618,19 @@ function nflAdvCards(p, mp) {
 function nflVsTable() {
   const el = $("#vst");
   if (!el || !MUP) return;
-  const rows0 = MUP.rows || [], mk = MUP.mkt, all = rows0.filter(r => r[5] === MUP.grp && r[6][mk] !== null && r[6][mk] !== undefined);
-  const rows = all.slice(0, MUP.more ? 24 : 8);
+  if (!MUP.rows) { el.innerHTML = '<div class="vsk">' + '<div class="sk"></div>'.repeat(8) + "</div>"; return; }
+  const mk = MUP.mkt, all = MUP.rows.filter(r => r[5] === MUP.grp && r[6][mk] !== null && r[6][mk] !== undefined);
+  const rows = MUP.more ? all : all.slice(0, 8);
   if (!rows.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
   const lgv = (((D.ranks || {})[gameOf(MUP.p.gid).date] || {}).lg || {})[MUP.grp] || {};
-  el.innerHTML = `<table class="vs"><colgroup><col style="width:44%"><col style="width:18%"><col style="width:16%"><col></colgroup>
-    <thead><tr><th>PLAYER</th><th>${esc((TAB[mk] || mk).toUpperCase())}</th><th>WEEK</th><th>DATE</th></tr></thead><tbody>${lgv[mk] !== undefined ? `<tr class="lga"><td>League avg</td><td>${r1(lgv[mk])}</td><td></td><td class="cd">a game</td></tr>` : ""}${rows.map(r => {
-      const d = r[0].slice(5).split("-").map(Number).join("/"), wk = r[1].split("_")[1];
-      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td>${r[6][mk]}</td><td>${+wk}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
+  el.innerHTML = `<table class="vs"><colgroup><col style="width:35.5%"><col style="width:18.5%"><col style="width:15.5%"><col style="width:12%"><col></colgroup>
+    <thead><tr><th>PLAYER</th><th>${esc((TAB[mk] || mk).toUpperCase())}</th><th>LINE</th><th>WEEK</th><th>DATE</th></tr></thead><tbody>${lgv[mk] !== undefined ? `<tr class="lga"><td>League avg</td><td>${r1(lgv[mk])}</td><td></td><td></td><td class="cd">a game</td></tr>` : ""}${rows.map(r => {
+      const d = r[0].slice(5).split("-").map(Number).join("/"), wk = r[1].split("_")[1], v = r[6][mk], ln = (r[7] || {})[mk];
+      const c = ln === undefined ? "" : v > ln ? "up" : v < ln ? "dn" : "";
+      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb ${c}">${c ? `<i class="${c}">${c === "up" ? "▲" : "▼"}</i>` : ""}${v}</span></td><td${ln === undefined ? ' class="nil"' : ""}>${ln === undefined ? "–" : ln}</td><td>${+wk}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
 
     ${all.length > 8 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
-  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; vsTable(); };
+  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };
   $$("tr[data-g]", el).forEach(t => { t.onclick = () => boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid});
     t.onpointerdown = () => boxGet(t.dataset.g).catch(() => {}); });
 }
@@ -3605,9 +4642,176 @@ function depthView() {
   const stat = (t, pid) => { const e = (((D.inj_report || {})[ST.date + "|" + t] || {}).players || []).find(x => x.pid === pid); return e ? e.status : null; };
   const team = t => { const d = DC[t] || {};
     const row = (k, n) => (d[k] || []).slice(0, n).map(([pid, name], i) => { const st = stat(t, pid);
-      return `<button class="lus${i === 0 ? "" : " bk2"}" data-vp="${pid}"><span class="av">${head(pid)}</span><b>${esc(lastName(name))}</b><i>${k}${i + 1}${st ? ` · <em class="lq">${INJ_S[st] || esc(st)}</em>` : ""}</i></button>`; }).join("");
+      return `<button class="lus${i === 0 ? "" : " bk2"}" data-vp="${pid}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${k}${i + 1}${st ? ` · <em class="lq">${INJ_S[st] || esc(st)}</em>` : ""}</i></button>`; }).join("");
     return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg tn">ESPN</span></div><div class="lur dcr">${row("QB", 2)}${row("RB", 3)}${row("WR", 5)}${row("TE", 2)}${row("K", 1)}</div></div>`; };
   return gs.map(g => `<div class="lug"><div class="lugh"><span>${esc(g.away)} @ ${esc(g.home)}</span><span>${when(g)}</span></div>${[g.away, g.home].map(team).join("")}</div>`).join("");
+}
+// ── the NHL's pieces: the league sheet, his line, usage, game script, box score, the Matchup page, the lines ──
+function nhlLeagueSheet() {
+  const b = D.sources.books, bk = k => b[k] ? (b[k].stale ? `${Math.round(b[k].age_min)} min old` : "live") : "—";
+  openSheet(`<h2 id="sht">Pickz</h2><div class="kv"><span>League</span><b>NHL ✓</b></div>
+    <div class="kv"><span>Props updated</span><b id="upd">${ago(D.generated_at)}</b></div>
+    <div class="kv"><span>FanDuel prices</span><b>${bk("fd")}</b></div><div class="kv"><span>DraftKings prices</span><b>${bk("dk")}</b></div>
+    <div class="kv"><span>Box scores through</span><b>${esc((D.sources.logs || {}).through || "—")}</b></div>
+    <div class="kv"><span>Seasons</span><b>${esc(((D.sources.logs || {}).seasons || []).map(x => x.slice(0, 4)).join(" · "))}</b></div>
+    <div class="kv"><span>Injuries</span><b>ESPN</b></div>
+    <div class="kv"><span>Projection model</span><b>None for the NHL</b></div>
+    <div class="kv"><span>Picks or bets</span><b><span class="tg tf" style="margin:0">NONE · RESEARCH ONLY</span></b></div>
+    <div class="acts"><a class="btn" href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Back to Pickz</a><button class="btn pri" id="lg-ok">Done</button></div>`, s => { $("#lg-ok", s).onclick = closeSheet; });
+}
+// his place in his team's last game (nhl_onoff: the forward lines and defense pairs at five on five, the power-play
+// units); a goalie: tonight's expected starter (ESPN)
+function nhlSpot(t, pid) {
+  const d = (D.depth || {})[t] || {}, a = [];
+  (d.F || []).forEach((u, i) => { if (u.some(x => x[0] === pid)) a.push("L" + (i + 1)); });
+  (d.D || []).forEach((u, i) => { if (u.some(x => x[0] === pid)) a.push("D" + (i + 1)); });
+  ["PP1", "PP2"].forEach(k => { if ((d[k] || []).some(x => x[0] === pid)) a.push(k); });
+  return a;
+}
+function nhlDepthRow(p) {
+  if ((p.ctx || {}).pos === "G" || p.market === "saves") {
+    const gl = ((gameOf(p.gid) || {}).goalies || {})[p.team];
+    if (!gl) return "";
+    return `<div class="kv"><span>Starting goalie <small>ESPN</small></span><b>${gl.pid === p.pid ? `Starting · ${esc(gl.status)}` : `${esc(nameOf(gl.name))} · ${esc(gl.status)}`}</b></div>`;
+  }
+  const a = nhlSpot(p.team, p.pid), d = (D.depth || {})[p.team];
+  if (!d) return "";
+  return `<div class="kv"><span>Last game's lines</span><b>${a.length ? a.join(" · ") : "Not on a line"}</b></div>`;
+}
+// ── usage: his ice time and shots in this window against his season, his team's power-play time or shots ──
+function nhlUsageCard(p, win) {
+  const logs = logsOf(p), cur = logs.filter(l => seasonOf(l.date) === D.season), gk = (p.ctx || {}).pos === "G" || p.market === "saves";
+  const tile = (lab, f, d, unit) => { const a = avgOf(win, f), b = avgOf(cur, f), u = unit || "";
+    const mv = a !== null && b !== null && Math.abs(a - b) >= (d ? .1 : .5) ? (a > b ? "up" : "dn") : "";
+    return t3(lab, fx(a, d) + u, mv, `${mv ? (mv === "up" ? "▲" : "▼") + fx(Math.abs(a - b), d) + " · " : ""}szn ${fx(b, d)}${u}`); };
+  const ts = gk ? [tile("TOI", l => l.min, 1), tile("Shots vs", l => l.sa, 1), tile("Saves", l => l.saves, 1), tile("Goals vs", l => l.ga, 1),
+                   t3("Starts", `${win.filter(l => l.starter === 1).length}/${win.length}`, "", "in view")]
+    : [tile("TOI", l => l.min, 1), tile("Even", l => l.ev_min, 1), tile("PP TOI", l => l.pp_min, 1), tile("SH TOI", l => l.sh_min, 1),
+       tile("Shifts", l => l.shifts, 1), tile("SOG", l => l.shots, 1), tile("Attempts", l => l.attempts, 1), tile("SOG share", l => l.shot_share, 0, "%"),
+       tile("PP share", l => l.pp_share, 0, "%")];
+  const spot = gk ? [] : nhlSpot(p.team, p.pid);
+  let html = `<h3>Usage <small class="hs2">${win.length} games in view · against his season${spot.length ? " · " + spot.join(" · ") : ""}</small></h3>${t3s(ts)}`;
+  const U = ((D.usage || {})[p.team] || []).filter(e => e.now), key = p.market === "shots" || p.market === "blocks" ? "sog" : "pp", lab = key === "sog" ? "shots" : "power-play time";
+  if (U.length && !gk) {
+    const top = U.slice().sort((a, b) => b.share[key] - a.share[key]).slice(0, 6), mx = Math.max(...top.map(e => e.share[key]), 1);
+    html += `<h3 style="margin-top:18px">${esc(p.team)} ${lab} share <small class="hs2">this season</small></h3><div class="box0 usd">${top.map(e =>
+      `<button class="usr${e.pid === p.pid ? " me" : ""}" data-vp="${e.pid}"><span>${esc(lastName(e.name))} <i>${esc(e.pos || "")}</i></span><span class="usb"><i style="width:${(e.share[key] / mx * 100).toFixed(1)}%"></i></span><b>${e.share[key]}%</b></button>`).join("")}</div>`;
+  }
+  return html;
+}
+// ── game script: tonight's moneyline and total (FanDuel), and his stat in wins and losses, one-goal games and 3+ ──
+function nhlGameScript(p, g, logs, line, side) {
+  const L = g.lines || {}, ml = L.ml;
+  if (!p.team) return "";
+  const st = l => statValue(l, p.market), avg = xs => { const v = xs.map(st).filter(x => x !== null); return v.length ? r1(v.reduce((a, b) => a + b, 0) / v.length) : "–"; };
+  const rate = xs => { const v = xs.map(st).filter(x => x !== null); return v.length ? Math.round(v.filter(x => side === "under" ? x < line : x > line).length / v.length * 100) + "%" : "–"; };
+  const win = ml ? (p.home ? ml.home : ml.away) : null, odds = ml ? (p.home ? ml.home_odds : ml.away_odds) : null;
+  const cols = [["Won", l => l.margin !== null && l.margin > 0], ["Lost", l => l.margin !== null && l.margin < 0],
+                ["1-goal", l => l.margin !== null && Math.abs(l.margin) === 1], ["3+ goals", l => l.margin !== null && Math.abs(l.margin) >= 3]];
+  const grp = cols.map(c => logs.filter(c[1]));
+  const row = (lab, f) => `<tr><td>${lab}</td>${grp.map(xs => `<td>${f(xs)}</td>`).join("")}</tr>`;
+  const tag = win !== null && win >= .65 ? '<span class="tg tf">BIG FAVORITE</span>' : win !== null && win <= .35 ? '<span class="tg tf">BIG UNDERDOG</span>' : "";
+  return `<h3>Game Script${tag ? " " + tag : ""}</h3><div class="box0">
+    ${win !== null ? `<div class="kv"><span>Moneyline</span><b>${esc(p.team)} ${Math.round(win * 100)}% to win${odds ? ` <small class="mut">${american(odds)}</small>` : ""}${L.total ? " · Total " + L.total : ""}</b></div>`
+      : L.total ? `<div class="kv"><span>Total</span><b>${L.total}</b></div>` : ""}
+    <table class="gst"><thead><tr><th></th>${cols.map(c => `<th>${c[0]}</th>`).join("")}</tr></thead><tbody>
+    ${row("Games", xs => xs.length)}${row("TOI", xs => { const v = avgOf(xs, l => l.min); return v === null ? "–" : r1(v); })}${row(esc(NAME[p.market]), avg)}
+    ${row(`${side === "under" ? "Under" : "Over"} ${line}`, rate)}</tbody></table></div>`;
+}
+// ── the box score (docs/nhlbox/{gid}.json, nhl_research.box_files): skaters, then goalies ──
+const NHL_BX = ["min", "goals", "assists", "points", "shots", "hits", "blocks", "ppp", "pm", "pim", "pp_min", "saves", "sa"];
+const NHL_BXS = [["TOI", r => r.min === null || r.min === undefined ? "" : (+r.min).toFixed(1)], ["G", r => r.goals], ["A", r => r.assists], ["PTS", r => r.points],
+                 ["SOG", r => r.shots], ["HIT", r => r.hits], ["BLK", r => r.blocks], ["PPP", r => r.ppp], ["+/-", r => r.pm === null || r.pm === undefined ? "" : (r.pm > 0 ? "+" : "") + r.pm]];
+const NHL_BXG = [["TOI", r => r.min === null || r.min === undefined ? "" : (+r.min).toFixed(1)], ["SV", r => r.saves], ["SA", r => r.sa],
+                 ["SV%", r => r.sa ? (r.saves / r.sa).toFixed(3).replace(/^0/, "") : ""]];
+const NHL_BX_HI = {points: ["PTS"], goals: ["G"], assists: ["A"], shots: ["SOG"], blocks: ["BLK"], ppp: ["PPP"], saves: ["SV"]};
+function nhlBxTable(t, p) {
+  const hi = NHL_BX_HI[p.market] || [], rows = t.players.map(x => { const r = {}; NHL_BX.forEach((c, i) => r[c] = x[3 + i]); return [x, r]; });
+  const td = (lab, v) => `<td${hi.indexOf(lab) >= 0 ? ' class="hi"' : ""}>${v === null || v === undefined ? "" : v}</td>`;
+  const tbl = (head, cols, rs) => rs.length ? `<table class="bx"><thead><tr><th>${head}</th>${cols.map(([c]) => `<th${hi.indexOf(c) >= 0 ? ' class="hi"' : ""}>${c}</th>`).join("")}</tr></thead>
+    <tbody>${rs.map(([x, r]) => `<tr data-vp="${x[0]}"${x[0] === p.pid ? ' class="me"' : ""}><td>${esc(nameOf(x[1]))} <small style="color:var(--l3)">${esc(x[2])}</small></td>${cols.map(([c, f]) => td(c, f(r))).join("")}</tr>`).join("")}</tbody></table>` : "";
+  return `<div class="bxw">${tbl("SKATERS", NHL_BXS, rows.filter(([x]) => x[2] !== "G"))}${tbl("GOALIES", NHL_BXG, rows.filter(([x]) => x[2] === "G"))}</div>`;
+}
+// ── the Matchup page, hockey's: the grade and its parts, the game around it, the defense's last games against his
+// group (D.vs) ──
+function nhlMatchup() {
+  const p = MUP.p, c = p.ctx || {}, g = gameOf(p.gid), side = ST.side, gr = grade(p, side), mp = $("#mp"), rkT = (D.ranks || {})[g.date] || {};
+  const dd = (k, opts, cur) => `<label class="dd"><span>${esc((opts.find(o => o[0] === cur) || opts[0])[1])}</span>${ICON.down}
+    <select data-dd="${k}" aria-label="Stat">${opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const L = g.lines || {}, ml = L.ml, win = ml ? (p.home ? ml.home : ml.away) : null;
+  const T = (D.teams || {})[p.opp] || {}, Tm = (D.teams || {})[p.team] || {}, gl = (g.goalies || {})[p.opp];
+  const mks = (MUP.grp && rkT.dvp && rkT.dvp[MUP.grp] ? Object.keys(rkT.dvp[MUP.grp]) : []).filter(m => NAME[m]);
+  if (mks.indexOf(MUP.mkt) < 0) MUP.mkt = mks[0] || p.market;
+  mp.innerHTML = `<div class="ph"><button class="cb bk" aria-label="Back">${ICON.back}</button>
+      <div class="ph-t"><b${fitw(p.player + " vs " + (p.opp || ""), VW - 220, 14.3, 600)}>${esc(p.player)} vs ${esc(p.opp || "")}</b><span>Matchup</span></div><span class="sp2"></span>
+      <button class="cb" id="mpm" aria-label="Menu">${ICON.ham}</button></div>
+    <div class="mpc">
+      <div class="mpg"><span>${side === "under" ? "Under" : "Over"} <b>${DT.line === null ? "" : DT.line}</b> ${esc(NAME[p.market])}</span>${muScale(gr)}</div>
+      <div class="mpx w1">${muRank(`DvP · ${esc(short(p.market))} to ${GRPN[c.group] || "his position"}`, c.dvp_rank, c.teams, side, c.allow !== undefined ? `${r1(c.allow)} a game, league ${r1(c.lg)}` : "")}
+      ${muRank("Goals allowed", c.def_rank, c.teams, side, T.ga !== undefined ? r1(T.ga) + " a game" : "")}
+      ${muRank("Shots allowed", T.sa_rank, c.teams, side, T.sa !== undefined ? r1(T.sa) + " a game" : "")}
+      ${muTile(esc(p.opp) + " pace", c.pace_rank ? ord(c.pace_rank) : "", (c.pace_rank ? "most shots" : "") + (T.pace ? `${c.pace_rank ? " · " : ""}${r1(T.pace)} both teams` : ""))}
+      ${muTile("Special teams", `${esc(p.team)} PP ${Tm.pp !== null && Tm.pp !== undefined ? Tm.pp + "%" : "–"}`, `${esc(p.opp)} PK ${T.pk !== null && T.pk !== undefined ? T.pk + "%" : "–"}`)}
+      ${gl ? muTile(esc(p.opp) + " goalie", esc(nameOf(gl.name)), esc(gl.status)) : ""}
+      ${win !== null || L.total ? muTile("Game", win !== null ? `${esc(p.team)} ${Math.round(win * 100)}% to win` : "Total " + L.total, win !== null && L.total ? "Total " + L.total : "") : ""}</div>
+      <div class="mpft"><div><span>Regular Season</span><b>${esc(D.season.slice(0, 4))}</b></div>
+        <button class="cb" id="mpi" aria-label="How the ranks are built">${ICON.info}</button><button class="cb" id="mpsh" aria-label="Share">${ICON.share}</button></div>
+    </div>
+    <h2 class="mpt">${esc(p.opp || "")} Team Defense</h2>
+    ${muRail()}
+    <div class="mpf"><span>Recent Games</span>${dd("mkt", mks.map(m => [m, TAB[m] || NAME[m]]), MUP.mkt)}</div>
+    <div id="vst"></div>`;
+  $(".bk", mp).onclick = () => history.back();
+  $(".ph", mp).onclick = e => { if (!e.target.closest("button")) mp.scrollTo({top: 0, behavior: REDUCED ? "auto" : "smooth"}); };
+  $("#mpm", mp).onclick = leagueSheet;
+  $("#mpsh", mp).onclick = () => { const url = location.href; if (navigator.share) navigator.share({title: `${p.player} vs ${p.opp}`, url: url}).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("Link copied")); };
+  $("#mpi", mp).onclick = () => openSheet(`<h2 id="sht">Ranks</h2>
+    <div class="kv"><span>Teams ranked</span><b>${c.teams || "—"}</b></div>
+    <div class="kv"><span>${esc(p.opp || "")} games this season</span><b>${c.rank_n != null ? c.rank_n : c.opp_games || 0}</b></div>
+    <div class="kv"><span>DvP</span><b>total allowed to the position, a game</b></div>
+    <div class="kv"><span>Before 5 games</span><b>last season's rank</b></div>
+    <div class="kv"><span>1st</span><b>the toughest</b></div>
+    <div class="acts"><button class="btn pri" id="mpi-ok">Done</button></div>`, s => { $("#mpi-ok", s).onclick = closeSheet; });
+  $$("[data-dd]", mp).forEach(sel => sel.onchange = () => {
+    MUP[sel.dataset.dd] = sel.value; MUP.more = false;
+    $("span", sel.parentNode).textContent = sel.options[sel.selectedIndex].text;
+    vsTable();
+  });
+  muRailOn(mp);
+  vsTable();
+}
+function nhlVsTable() {
+  const el = $("#vst");
+  if (!el || !MUP) return;
+  const rows0 = MUP.rows || [], mk = MUP.mkt, all = rows0.filter(r => r[5] === MUP.grp && r[6][mk] !== null && r[6][mk] !== undefined);
+  const rows = all.slice(0, MUP.more ? 30 : 10);
+  if (!rows.length) { el.innerHTML = '<div class="empty"><b>No games</b></div>'; return; }
+  const lgv = (((D.ranks || {})[gameOf(MUP.p.gid).date] || {}).lg || {})[MUP.grp] || {};
+  el.innerHTML = `<table class="vs"><colgroup><col style="width:44%"><col style="width:18%"><col style="width:16%"><col></colgroup>
+    <thead><tr><th>PLAYER</th><th>${esc((TAB[mk] || mk).toUpperCase())}</th><th>TOI</th><th>DATE</th></tr></thead><tbody>${lgv[mk] !== undefined ? `<tr class="lga"><td>League avg</td><td>${r1(lgv[mk])}</td><td></td><td class="cd">a game</td></tr>` : ""}${rows.map(r => {
+      const d = r[0].slice(5).split("-").map(Number).join("/");
+      return `<tr data-g="${esc(r[1])}" data-t="${esc(r[2])}" data-pid="${r[3]}"><td>${esc(initialName(r[4]))}</td><td><span class="rsb">${r[6][mk]}</span></td><td>${r[6].min === null || r[6].min === undefined ? "–" : (+r[6].min).toFixed(1)}</td><td class="cd"><b>${esc(r[2])}</b> ${d}</td></tr>`; }).join("")}</tbody></table>
+    ${all.length > 10 ? `<button class="vsm" id="vsm" aria-expanded="${MUP.more}">${MUP.more ? "Less Results" : "More Results"}${ICON.down}</button>` : ""}`;
+  const m = $("#vsm", el); if (m) m.onclick = () => { MUP.more = !MUP.more; resize(el, vsTable); };
+  $$("tr[data-g]", el).forEach(t => { t.onclick = () => boxSheet(t.dataset.g, t.dataset.t, {market: mk, pid: +t.dataset.pid});
+    t.onpointerdown = () => boxGet(t.dataset.g).catch(() => {}); });
+}
+// ── the lines (nhl_research.depth, from nhl_onoff): each slate team's forward lines, defense pairs and power-play units in
+// its last game, each with his ice time that game; tonight's expected goalie (ESPN); a listed player tagged; a tap opens him ──
+function nhlLinesView() {
+  const gs = D.games.filter(g => g.date === ST.date && (ST.gid === "all" || g.gid === ST.gid)), DC = D.depth || {};
+  if (!gs.length) return '<div class="empty"><b>No games</b></div>';
+  const stat = (t, pid) => { const e = (((D.inj_report || {})[ST.date + "|" + t] || {}).players || []).find(x => x.pid === pid); return e ? e.status : null; };
+  const team = (t, g) => { const d = DC[t], gl = (g.goalies || {})[t];
+    if (!d) return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg tn">NO GAME YET</span></div></div>`;
+    const toi = d.toi || {}, tile = (pid, name, lab) => { const st = stat(t, pid), m = toi[String(pid)];
+      return `<button class="lus" data-vp="${pid}"><span class="av">${head(pid)}</span><b${fitw(lastName(name), 58 + (VW - 402) / 5, 12, 600)}>${esc(lastName(name))}</b><i>${lab}${m !== undefined ? " · " + (+m).toFixed(1) : ""}${st ? ` · <em class="lq">${INJ_S[st] || esc(st)}</em>` : ""}</i></button>`; };
+    const units = (k, lab, cls, pre) => (d[k] || []).length ? `<div class="nhs">${lab}</div><div class="lur ${cls}">${d[k].map((u, i) => u.map(([pid, name]) => tile(pid, name, pre + (i + 1))).join("")).join("")}</div>` : "";
+    const pp = k => (d[k] || []).length ? `<div class="nhs">${k}</div><div class="lur">${d[k].map(([pid, name]) => tile(pid, name, k)).join("")}</div>` : "";
+    const dd = d.date ? (+d.date.slice(5, 7)) + "/" + (+d.date.slice(8)) : "";
+    return `<div class="lut"><div class="luth">${logo(t, "")}<b>${esc(t)}</b><span class="tg tn">LAST GAME${dd ? " " + dd : ""}</span>${gl ? `<em>G ${esc(lastName(gl.name))} · ${esc(gl.status)}</em>` : ""}</div>
+      ${units("F", "FORWARDS · EVEN STRENGTH", "nh3", "L")}${units("D", "DEFENSE", "nh2", "D")}${pp("PP1")}${pp("PP2")}</div>`; };
+  return gs.map(g => `<div class="lug"><div class="lugh"><span>${esc(g.away)} @ ${esc(g.home)}</span><span>${when(g)}</span></div>${[g.away, g.home].map(t => team(t, g)).join("")}</div>`).join("");
 }
 // ── data ──
 // what a row, a prop's rates and an open page are built from: on a refresh, props whose signature did not move keep
@@ -3621,7 +4825,7 @@ let LOADED_AT = 0, PDOWN = false, REDRAW = false, FRESH = false, SAVED_AT = 0, H
 // the slate is chosen for the user (slateDay) at a launch and on a return after 30+ minutes away, until they pick a day
 let AUTO_DAY = true;
 // the last data this phone loaded (Cache Storage), drawn at once on a launch while the fresh copy downloads
-const CACHE = "pickz-data";
+const CACHE = "pickz-data", BUILD = "__BUILD__";   // BUILD: this code's version (build_id), the worker's too
 function cacheRead() {
   try { return caches.open(CACHE).then(c => c.match(dataUrl())).then(r => r ? r.json() : null).catch(() => null); }
   catch (e) { return Promise.resolve(null); }
@@ -3639,7 +4843,8 @@ function redrawPage() {
   REDRAW = false;
   if (!CUR) return;
   const pg = $("#pg"), py = pg.scrollTop, logOpen = !!$("#plog details[open]");
-  renderProp(); pg.scrollTop = py;
+  const cx = $("#chw"), sx = cx ? cx.scrollLeft : 0;
+  renderProp(); pg.scrollTop = py; afterWrites(() => { const c2 = $("#chw"); if (c2 && cx === c2) c2.scrollLeft = sx; });
   const d = $("#plog details"); if (d && logOpen) d.open = true;
 }
 document.addEventListener("pointerdown", () => { PDOWN = true; }, true);
@@ -3649,8 +4854,9 @@ function load() {
   const boot = !FRESH;
   if (boot) { busy(true); cacheRead().then(j => { if (j && !D && !FRESH) apply(j); }); }
   const sp = SPORT;
-  return fetch(dataUrl() + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status);
+  return getf(dataUrl() + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status);
       if (sp === SPORT) LAST_MOD = r.headers.get("Last-Modified") || LAST_MOD; return r.text(); })
+    .then(text => D ? calm(4000).then(() => text) : text)            // a refresh lands between movements, never in one
     .then(text => {
       const j = JSON.parse(text);
       if (sp !== SPORT) { DATA[sp] = j; return true; }              // switched sports while it downloaded: keep it for later
@@ -3669,9 +4875,10 @@ let LAST_MOD = null, CHECK_AT = 0, CHECKING = false;
 function freshen() {
   if (!D || !FRESH || CHECKING || document.hidden || Date.now() - CHECK_AT < 8000) return;
   CHECKING = true; CHECK_AT = Date.now();
+  const sp = SPORT;
   fetch(dataUrl() + "?t=" + Date.now(), {method: "HEAD", cache: "no-store"})
-    .then(r => { const m = r.ok ? r.headers.get("Last-Modified") : null; return m && m !== LAST_MOD ? load() : null; })
-    .catch(() => null).then(() => { CHECKING = false; });
+    .then(r => { const m = r.ok ? r.headers.get("Last-Modified") : null; return sp === SPORT && m && m !== LAST_MOD ? load() : null; })
+    .catch(() => null).then(() => { CHECKING = false; if (sp !== SPORT) { CHECK_AT = 0; freshen(); } });   // the league tapped mid-check: the new one's
 }
 // a payload onto the page (the cached copy at a launch, then each fresh one)
 function apply(j) {
@@ -3686,6 +4893,7 @@ function apply(j) {
   } else { RATES = new Map(); ROWS = new Map(); }
   const y = window.scrollY;
   render(); if (!first) window.scrollTo(0, y);
+  warmRates();
   if (CUR && pageSig(CUR) !== pg0) redrawPage();
   $("#live").textContent = "Props updated";
   if (first && HASH_P && !HASH_USED) { HASH_USED = true; history.replaceState(null, "", hashState()); openProp(HASH_P); }
@@ -3722,6 +4930,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#scrim").onclick = closeSheet;
   sheetDrag();
   $("#app").addEventListener("click", e => {
+    const t = e.target.closest(".ijt[data-ix]");
+    if (t) { injToggle(t); return; }
     const b = e.target.closest(".pr[data-id],.ijb[data-id]");
     if (b) { openProp(b.dataset.id); return; }
     const v = e.target.closest("[data-vp]"); if (v) openPlayer(+v.dataset.vp);
@@ -3730,6 +4940,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // the big headshot starts loading and decoding the moment a finger lands on a row, so it is ready when the page slides in
   const warm = new Set();
   $("#app").addEventListener("pointerdown", e => {
+    const w = e.target.closest("[data-wt]"); if (w) wowyLoad(w.dataset.wt);          // WOWY's team rail: its file too
     const b = e.target.closest(".pr[data-id],.ijb[data-id],[data-vp]"), pid = b && (b.dataset.vp || b.dataset.id.split("|")[1]);
     if (!pid || warm.has(pid)) return;
     warm.add(pid); const im = new Image(); im.src = heroSrc(pid); if (im.decode) im.decode().catch(() => {});
@@ -3741,9 +4952,19 @@ document.addEventListener("DOMContentLoaded", () => {
   // a turned phone (or a resized window) re-measures every sliding pill, which sit where the buttons were laid out
   let RZ = null;
   window.addEventListener("resize", () => { clearTimeout(RZ); RZ = setTimeout(() => $$(".pill2").forEach(x => slide(x.parentElement, true)), 120); });
+  // the phone's copy of the page (pickz-sw.js): a launch opens at once, with no wait on the tunnel. A new version,
+  // once its worker has taken over, loads the next time the page goes to the background (never under a finger)
+  let SW_NEW = false;
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("__SWFILE__", {scope: "./__PAGEFILE__"}).catch(() => {});
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) SW_NEW = true; });
+  }
   // back from another app: the 2-minute timer was asleep, so catch up at once
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden && SW_NEW) { location.reload(); return; }
     if (document.hidden) { HIDDEN_AT = Date.now(); return; }
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration("./__PAGEFILE__").then(r => r && r.update()).catch(() => {});
     if (HIDDEN_AT && Date.now() - HIDDEN_AT > 1800000) AUTO_DAY = true;          // away a while: the slate may have moved on
     if (D) { CHECK_AT = 0; freshen(); }
   });
@@ -3758,9 +4979,9 @@ PAGE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pickz">
-<meta name="theme-color" content="#000000">
-<title>Pickz · NBA Props</title>
+<meta name="apple-mobile-web-app-title" content="__APPNAME__">
+<meta name="theme-color" content="#0f0f0f">
+<title>__APPNAME__ · NBA Props</title>
 <link rel="icon" href="icon-64.png?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>__CSS__</style>
@@ -3774,13 +4995,68 @@ PAGE = r"""<!doctype html>
 <div id="scrim" class="scrim" hidden></div>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht" tabindex="-1" hidden></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
-<script>__CORE__</script>
+__BADGE__<script>__CORE__</script>
 <script>__APP__</script>
 </body>
 </html>
 """
 
 
-def page():
-    return (PAGE.replace("__CSS__", CSS).replace("__CORE__", JS_CORE)
-            .replace("__APP__", JS_APP.replace("__TEAM_ID__", json.dumps(TEAM_ID))))
+# the page's service worker (docs/pickz-sw.js, written beside it by nba_research): the page opens from the phone's copy
+SW = r"""// Pickz's service worker: the page opens from the phone's copy at once, with no wait on the tunnel. Each code version
+// (BUILD) is its own worker: a new one caches its page as it installs, takes over, and the open page reloads to it the
+// next time it goes to the background. Nothing else is touched: the data files, the pictures and the other pages go
+// to the network as before (the page keeps its own copy of the data). To turn it off, delete pickz-sw.js: a 404 on
+// the browser's update check unregisters it.
+const BUILD = "__BUILD__", SHELL = "__SHELL__" + BUILD, PAGE = new URL("__PAGEFILE__", self.registration.scope).href;
+self.addEventListener("install", e => e.waitUntil(
+  fetch(PAGE, {cache: "no-store"}).then(r => {
+    if (!r.ok) throw new Error("page " + r.status);
+    return r.clone().text().then(t => {
+      if (t.indexOf('BUILD = "' + BUILD + '"') < 0) throw new Error("the page isn't this version yet");   // retried later
+      return caches.open(SHELL).then(c => c.put(PAGE, r));
+    });
+  }).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys()
+  .then(ks => Promise.all(ks.filter(k => k.startsWith("__SHELL__") && k !== SHELL).map(k => caches.delete(k))))
+  .then(() => self.clients.claim())));
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.mode !== "navigate" || new URL(r.url).pathname !== new URL(PAGE).pathname) return;   // the network, untouched
+  e.respondWith(caches.open(SHELL).then(c => c.match(PAGE)).then(hit => hit || fetch(r)).catch(() => fetch(r)));
+});
+"""
+
+
+# Pickz Beta (pickz_beta.py): the same page under its own name, beside the live one in docs/, reading the same data
+# files. Its own worker, scope and cache, so the phone keeps the two apart; a BETA tag so it's never mistaken for live.
+LIVE = {"page": "nba_props.html", "sw": "pickz-sw.js", "shell": "pickz-shell-", "name": "Pickz", "badge": "", "phtag": ""}
+BETA = {"page": "pickz-beta.html", "sw": "pickz-beta-sw.js", "shell": "pickz-beta-shell-", "name": "Pickz Beta",
+        "badge": "", "phtag": ' <i class="betatag">BETA</i>'}
+BETA_CSS = (".betatag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;background:#ff9f0a;color:#000;"
+            "font-style:normal;font-weight:800;font-size:9px;line-height:14px;letter-spacing:.4px;vertical-align:1px}")
+
+
+def _flavor(beta):
+    return BETA if beta else LIVE
+
+
+def build_id(beta=False):
+    """The page's version: a hash of its code, shared by the page and its worker (a new one replaces the phone's copy)."""
+    import hashlib
+    parts = [PAGE, CSS, JS_CORE, JS_APP, SW, json.dumps(TEAM_ID)] + ([json.dumps(BETA), BETA_CSS] if beta else [])
+    return hashlib.sha1("\0".join(parts).encode()).hexdigest()[:12]
+
+
+def page(beta=False):
+    f = _flavor(beta)
+    app = (JS_APP.replace("__TEAM_ID__", json.dumps(TEAM_ID)).replace("__BUILD__", build_id(beta))
+           .replace("__SWFILE__", f["sw"]).replace("__PAGEFILE__", f["page"])
+           .replace("__PHTAG__", f["phtag"]).replace("__APPNAME__", f["name"]))
+    return (PAGE.replace("__APPNAME__", f["name"]).replace("__BADGE__", f["badge"])
+            .replace("__CSS__", CSS + (BETA_CSS if beta else "")).replace("__CORE__", JS_CORE).replace("__APP__", app))
+
+
+def sw(beta=False):
+    f = _flavor(beta)
+    return SW.replace("__BUILD__", build_id(beta)).replace("__SHELL__", f["shell"]).replace("__PAGEFILE__", f["page"])

@@ -47,7 +47,9 @@ STAT_MAP = {
     "pts + reb": "pts_reb", "points + rebounds": "pts_reb",
     "pts + ast": "pts_ast", "points + assists": "pts_ast",
     "reb + ast": "reb_ast", "rebounds + assists": "reb_ast",
+    "double-double": "double_double", "triple-double": "triple_double",
 }
+YES_NO = {"double_double", "triple_double"}        # one "Yes" price per player (a "No" if posted): stored as o/u 0.5
 LEAGUES = {"mlb": "84240", "wnba": "94682",
            "nba": "42648"}   # NBA port P1: idles until Oct; STAT_MAP already covers bball
 
@@ -167,6 +169,8 @@ def collect_league(sport, lg):
             if side is None and pts is None and _MILESTONE.fullmatch(raw):
                 side = "over"
                 pts = float(raw[:-1]) - 0.5     # "15+" == 15 or more == over 14.5
+            if side is None and pts is None and key in YES_NO and label in ("yes", "no"):
+                side, pts = ("over" if label == "yes" else "under"), 0.5
             if side is None or pts is None or dec is None or not player:
                 continue
             # Dedupe on the RUNG, not the market. A milestone ladder is many overs inside ONE

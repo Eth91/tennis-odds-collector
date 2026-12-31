@@ -26,7 +26,7 @@ def setup(mod):
     mod.DB = d / "l.sqlite"
     game = {"status": 1, "utc": "2099-01-01T00:00:00Z", "gid": "G1", "home": "BOS", "away": "NYK",
             "home_nick": "Celtics", "away_nick": "Knicks"}
-    mod.R.schedule = lambda: [game]
+    mod.R.schedule = lambda **k: [game]
     mod.R.season_boxes = lambda sched: ({}, None)
     mod.R.player_index = lambda day: ({}, "")
     mod.R.state = lambda day, boxes, index=None: ({}, {}, {})

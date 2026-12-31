@@ -29,7 +29,10 @@ DB = HERE / "nba_matchup.sqlite"
 K_SHRINK = 10
 STATS = {"pts": ("pts",), "reb": ("reb",), "ast": ("ast",), "pra": ("pts", "reb", "ast"),
          "pts_reb": ("pts", "reb"), "pts_ast": ("pts", "ast"), "reb_ast": ("reb", "ast")}
+# the page's DvP ranks also cover threes and double-doubles; the projection's matchup factors stay STATS
+PAGE_STATS = {**STATS, "fg3m": ("fg3m",), "dd": ("dd",)}
 GROUP = {"PG": "G", "SG": "G", "G": "G", "SF": "F", "PF": "F", "F": "F", "C": "C"}
+SPOTS = ("PG", "SG", "SF", "PF", "C")     # the starting spots NBA.com's box scores list
 PLAY_TYPES = ("PRBallHandler", "PRRollman", "Isolation", "Spotup", "Postup", "Handoff", "OffScreen", "Transition",
               "Cut", "Putback")
 DDL = """
@@ -160,7 +163,7 @@ class Season:
             opp = [t for (gg, t) in poss1 if gg == g and t != team]
             if opp:
                 self.poss[(g, team)] = 0.5 * (p + poss1[(g, opp[0])])
-        rows = con.execute("SELECT p.gid, p.team, p.pid, p.pos, p.starter, p.pts, p.reb, p.ast FROM player_games p "
+        rows = con.execute("SELECT p.gid, p.team, p.pid, p.pos, p.starter, p.pts, p.reb, p.ast, p.fg3m, p.stl, p.blk FROM player_games p "
                            "JOIN games g ON g.gid = p.gid WHERE g.season=?", (season,)).fetchall()
         starts = defaultdict(list)                          # pid -> [(date, group)] of his starts
         for g, team, pid, pos, starter, *_ in rows:
@@ -169,17 +172,25 @@ class Season:
         for v in starts.values():
             v.sort()
         self.starts, self.index_pos = starts, index_pos or {}
+        spots = defaultdict(list)                           # pid -> [(date, PG..C)] of his starts, oldest first
+        for g, team, pid, pos, starter, *_ in rows:
+            if starter and pos in SPOTS:
+                spots[pid].append((self.games[g][0], pos))
+        self.spots = {pid: sorted(v, key=lambda x: x[0]) for pid, v in spots.items()}
         season_group = {pid: Counter(gr for _, gr in v).most_common(1)[0][0] for pid, v in starts.items()}
         # defense: per (team, date) what the OPPONENT's players of each group produced, and the game's possessions
         allowed = defaultdict(lambda: defaultdict(float))   # (defending team, gid) -> {(group, stat): total}
-        for g, team, pid, pos, starter, pts, reb, ast in rows:
+        for g, team, pid, pos, starter, pts, reb, ast, fg3m, stl, blk in rows:
             gr = GROUP.get(pos) if starter else season_group.get(pid) or self._index_group(pid)
             if not gr:
                 continue
             d, h, a = self.games[g]
             defender = a if team == h else h
-            for s, v in (("pts", pts), ("reb", reb), ("ast", ast)):
+            dd = int(sum(1 for v in (pts, reb, ast, stl, blk) if (v or 0) >= 10) >= 2)
+            for s, v in (("pts", pts), ("reb", reb), ("ast", ast), ("fg3m", fg3m or 0), ("dd", dd)):
                 allowed[(defender, g)][(gr, s)] += v
+                if starter and pos in SPOTS and pos != "C":  # also by the exact spot he started at ("C" is a group already)
+                    allowed[(defender, g)][(pos, s)] += v
         self.by_team = defaultdict(list)                    # team -> [(date, poss, {(group, stat): allowed})]
         for (g, team), p in self.poss.items():
             self.by_team[team].append((self.games[g][0], p, dict(allowed.get((team, g), {}))))
@@ -200,6 +211,12 @@ class Season:
         if before:
             return Counter(before).most_common(1)[0][0]
         return self._index_group(pid)
+
+    def spot(self, pid, date, last=5):
+        """His position (PG..C) as of `date`: the spot he started at most in his last `last` starts before it this
+        season (a tie goes to the more recent), else None."""
+        xs = [p for d, p in self.spots.get(pid, []) if d < date][-last:]
+        return max(set(xs), key=lambda p: (xs.count(p), max(i for i, x in enumerate(xs) if x == p))) if xs else None
 
     def _league_before(self, date):
         if date not in self._lg:
@@ -245,17 +262,17 @@ class Season:
             out = self.group_factors(opp, date, gr, lg)
         return pace, out
 
-    def group_factors(self, team, date, group, league=None):
+    def group_factors(self, team, date, group, league=None, stats=STATS):
         """{stat: factor}: what `team` allowed to `group` per possession before `date`, shrunk, / the league."""
         lg = league or self._league_before(date)
-        out = {s: 1.0 for s in STATS}
+        out = {s: 1.0 for s in stats}
         if not lg or team not in self.by_team or not group:
             return out
         lg_rate = lg[2]
         n, poss, tot = self._team_before(team, date)
         if not n:
             return out
-        for s, parts in STATS.items():
+        for s, parts in stats.items():
             lg_r = sum(lg_rate.get((group, p), 0.0) for p in parts)
             if lg_r <= 0:
                 continue

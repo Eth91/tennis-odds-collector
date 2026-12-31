@@ -11,6 +11,9 @@ Stores nba_tracking.sqlite (gitignored):
   tracking  (date, player_id) -> potential_ast, ast_trk, passes, secondary_ast, ft_ast,
             reb_chances, oreb_chances, dreb_chances, reb_trk
   fetched   (date, measure) -> rows, fetched_at        — resumable: done dates are skipped
+  posted    (date, player_id) -> potential_ast, reb_chances of a date still pending because a team that played has no
+            rows yet (2026-12-23: DEN-LAL missing, the other 14 games posted). Only the Pickz page reads it
+            (nba_research.tracking); the rules read tracking and fetched, where a missing row counts as 0.
 
 `--verify` is the prereg's INTEGRITY GATE: the tracking feed's own AST/REB must equal the box
 score's (nba_gamelogs.sqlite logs_full) on >= 99% of joined player-games, and every box player-game
@@ -59,6 +62,8 @@ CREATE TABLE IF NOT EXISTS tracking (
     reb_trk REAL, PRIMARY KEY (date, player_id));
 CREATE TABLE IF NOT EXISTS fetched (date TEXT, measure TEXT, rows INTEGER, fetched_at TEXT,
     PRIMARY KEY (date, measure));
+CREATE TABLE IF NOT EXISTS posted (
+    date TEXT, player_id INTEGER, potential_ast REAL, reb_chances REAL, PRIMARY KEY (date, player_id));
 """
 PAUSE_S = 1.0
 # AMENDMENT 33: GP = 1 did not stop 2026-04-01 (multi-game totals: 517 potential assists in 18 min) or
@@ -144,6 +149,22 @@ def missing_teams(rs, teams):
     return sorted(t for t, pids in teams.items() if not pids & ids)
 
 
+def post_part(con, d, got, missing, teams):
+    """A pending date's posted games, for the page (table posted): the players of the teams with rows in both measures."""
+    if set(got) != set(COLS) or not all(rs["rowSet"] for rs in got.values()):
+        return
+    val = {}
+    for measure, c in (("Passing", "POTENTIAL_AST"), ("Rebounding", "REB_CHANCES")):
+        rs = got[measure]
+        ix = {h: k for k, h in enumerate(rs["headers"])}
+        val[measure] = {int(r[ix["PLAYER_ID"]]): r[ix[c]] for r in rs["rowSet"]}
+    ok = {p for t, pids in teams.items() if t not in missing for p in pids}
+    con.execute("DELETE FROM posted WHERE date=?", (d,))
+    con.executemany("INSERT INTO posted VALUES (?, ?, ?, ?)",
+                    [(d, p, v, val["Rebounding"].get(p)) for p, v in val["Passing"].items() if p in ok])
+    con.commit()
+
+
 def fetch(seasons, current=False, dates=()):
     """Fetch every pending (date, measure). Returns the dates REJECTED by `implausible`: nothing of
     theirs is stored, for either measure (opp_cell would read a missing measure as 0), and they stay
@@ -180,7 +201,9 @@ def fetch(seasons, current=False, dates=()):
         if short:                                    # posted part way: storing it would mark the date done for good
             m, miss = next(iter(short.items()))
             print(f"  INCOMPLETE {d} {m}: no rows yet for {', '.join(miss)} · nothing stored, stays pending", flush=True)
+            post_part(con, d, got, {t for miss in short.values() for t in miss}, who.get(d, {}))
             continue
+        con.execute("DELETE FROM posted WHERE date=?", (d,)) if all(rs["rowSet"] for rs in got.values()) else None
         for measure, rs in got.items():
             ix = {h: k for k, h in enumerate(rs["headers"])}
             cols = COLS[measure]
